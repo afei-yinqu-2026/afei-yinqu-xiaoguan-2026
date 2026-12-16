@@ -1,0 +1,17 @@
+{
+  "name": "阿飞音趣小馆",
+  "short_name": "音趣小馆",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAF8FF",
+  "theme_color": "#BFE9FB",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
