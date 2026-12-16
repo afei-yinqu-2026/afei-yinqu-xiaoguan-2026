@@ -384,14 +384,24 @@ input,select{font-family:inherit}
 .sg-date{flex:1;min-width:0}
 .sg-edit{flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:700;color:#fff;border:0;cursor:pointer;
   padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#F4A7B9,#C9B8E8)}
-.slot-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.slot-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
 .slot-tag{flex:0 0 auto;width:42px;font-size:11.5px;font-weight:700;color:#B99BB0}
 .slot-row input{flex:1;min-width:0}
+.slot-row .slot-bv{flex:1 1 100%;font-size:11px;color:var(--muted);margin-left:50px;width:auto}
 .sd-del-mini{flex:0 0 auto;border:1px solid #E9C7CF;background:#fff;color:#C0453B;border-radius:9px;
   padding:6px 9px;font-family:inherit;font-size:11px;cursor:pointer}
 .sg-body{padding:8px 10px;display:flex;flex-direction:column;gap:7px}
 .sg-body .grow{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px}
 .sg-body .grow small{font-size:10px}
+/* B站录屏播放按钮（可爱粉色圆形） */
+.bvplay{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;margin-left:6px;border-radius:50%;text-decoration:none;
+  background:linear-gradient(135deg,#FF9EBB,#FB7BA2);color:#fff;font-size:12px;line-height:1;
+  box-shadow:0 2px 6px rgba(251,123,162,.40);transition:transform .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent}
+.bvplay:hover{transform:scale(1.12) rotate(-6deg);box-shadow:0 4px 10px rgba(251,123,162,.6)}
+.bvplay:active{transform:scale(.94)}
+.bvplay svg{width:12px;height:12px;margin-left:1px;display:block}
 
 /* 个播（阿喃专属更新版） */
 .solo-hero{display:flex;gap:12px;align-items:center;padding:11px 12px;margin:2px 0 13px;border-radius:20px;
@@ -502,6 +512,38 @@ input,select{font-family:inherit}
   padding:13px;font-size:15px;text-align:center;outline:none;margin:14px 0}
 .badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
 .badge.on{color:var(--accent);border-color:rgba(61,110,134,.35)}
+
+/* 周边管理 */
+.zb-hero{text-align:center;padding:6px 4px 14px}
+.zb-hero .ico{font-size:42px;margin-bottom:8px}
+.zb-hero h3{justify-content:center;margin:0 0 6px}
+.zb-hero p{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0}
+.zb-login{max-width:420px;margin:0 auto}
+.zb-role{display:flex;gap:10px;margin-bottom:14px}
+.zb-role button{flex:1}
+.zb-badge{font-size:10.5px;border-radius:999px;padding:3px 9px;border:1px solid var(--line);white-space:nowrap}
+.zb-badge.sent{color:#3E7A4F;border-color:rgba(62,122,79,.4);background:rgba(62,122,79,.08)}
+.zb-badge.wait{color:#B07B2E;border-color:rgba(176,123,46,.4);background:rgba(176,123,46,.08)}
+.zb-badge.pending{color:#8A6FA8;border-color:rgba(138,111,168,.4);background:rgba(138,111,168,.08)}
+.zb-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-bottom:11px}
+.zb-card .zb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.zb-card .zb-item{font-weight:700;font-size:14px;color:var(--ink)}
+.zb-card .zb-line{font-size:12px;color:var(--ink2);line-height:1.7;margin:2px 0}
+.zb-card .zb-line b{color:var(--muted);font-weight:400}
+.zb-card .zb-note{font-size:11.5px;color:var(--muted);background:var(--bg);border-radius:9px;padding:7px 9px;margin-top:7px;line-height:1.6}
+.zb-card .zb-ops{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.zb-card .zb-ops button{font-size:11.5px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer}
+.zb-card .zb-ops button.ship{background:#3E7A4F;color:#fff;border-color:#3E7A4F}
+.zb-card .zb-ops button.ok{background:var(--accent);color:#fff;border-color:var(--accent)}
+.zb-card .zb-ops button.del{color:#C0453B;border-color:rgba(192,69,59,.4)}
+.zb-stat{display:flex;gap:8px;margin-bottom:14px}
+.zb-stat .ms{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px}
+.zb-stat .ms b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-size:22px;line-height:1;color:var(--accent)}
+.zb-stat .ms small{font-size:10.5px;color:var(--muted)}
+.zb-filter{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
+.zb-filter button{font-size:11.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer}
+.zb-filter button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.zb-apply-textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px;font-size:12px;line-height:1.6;min-height:70px;-webkit-user-select:text;user-select:text;touch-action:auto}
 
 /* tabbar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:600px;margin:0 auto;
@@ -858,7 +900,8 @@ input,select{font-family:inherit}
   <button class="tab" data-go="setlist" data-inspector-id="html:d3b72785:34"><span class="ic" data-inspector-id="html:d3b72785:35">📒</span>排挡</button>
   <button class="tab" data-go="solo" data-inspector-id="html:d3b72785:36"><span class="ic" data-inspector-id="html:d3b72785:37">🎙</span>个播</button>
   <button class="tab" data-go="chronicle" data-inspector-id="html:d3b72785:38"><span class="ic" data-inspector-id="html:d3b72785:39">🦋</span>纪事</button>
-  <button class="tab" data-go="admin" data-inspector-id="html:d3b72785:40"><span class="ic" data-inspector-id="html:d3b72785:41">🔧</span>管理</button>
+  <button class="tab" data-go="zhoubian" data-inspector-id="html:d3b72785:zb"><span class="ic">🎁</span>周边</button>
+  <button class="tab" data-go="admin" data-inspector-id="html:d3b72785:40"><span class="ic">🔧</span>管理</button>
 </nav>
 
 <div class="mask" id="bigMask" style="background:#0A0C0E" data-inspector-id="html:d3b72785:42">
@@ -951,6 +994,7 @@ function cloudPayload(){
       afei_extra_v1: loadJSON("afei_extra_v1",null),
       afei_profile_v1: loadJSON("afei_profile_v1",null),
       afei_solo_v1: loadJSON("afei_solo_v1",null),
+      afei_zhoubian_v1: loadJSON("afei_zhoubian_v1",null),
       afei_lastupd_v1: loadJSON("afei_lastupd_v1","")
     }
   };
@@ -970,7 +1014,7 @@ function applyCloudData(p){
   if(!p||typeof p!=="object") throw "empty";
   var keys=p.keys;
   if(!keys||typeof keys!=="object") throw "no-keys";
-  var WRITABLE=["afei_games_v1","afei_game_tpl","afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_profile_v1","afei_solo_v1","afei_lastupd_v1"];
+  var WRITABLE=["afei_games_v1","afei_game_tpl","afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_profile_v1","afei_solo_v1","afei_zhoubian_v1","afei_lastupd_v1"];
   var cnt=0;
   WRITABLE.forEach(function(k){
     if(Object.prototype.hasOwnProperty.call(keys,k) && keys[k]!=null){
@@ -991,6 +1035,7 @@ function applyCloudData(p){
     var _c=loadJSON(KEY_CHRON,null); chron=Array.isArray(_c)?_c:[];
     var _e=loadJSON(KEY_EXTRA,null); extra=Array.isArray(_e)?_e:[];
     var _so=loadJSON(KEY_SOLO,null); solo=Array.isArray(_so)?_so:[];
+    var _zb=loadJSON(KEY_ZB,null); zbList=Array.isArray(_zb)?_zb:[];
     var _pf=loadJSON(KEY_PROFILE,null); profile=(_pf&&typeof _pf==="object")?_pf:{};
     Object.keys(SEED_PROFILE).forEach(function(k){ if(typeof profile[k]!=="string"||!profile[k]) profile[k]=SEED_PROFILE[k]; });
     rebuild();
@@ -1296,6 +1341,16 @@ function fireworks(bursts){
 
 var KEY_PROFILE="afei_profile_v1", KEY_PW="afei_admin_pw", KEY_OK="afei_admin_ok", KEY_THEME="afei_theme", KEY_EXTRA="afei_extra_v1", KEY_PICK="afei_pick_v1", KEY_WHEEL="afei_wheel_v1", KEY_GAMES="afei_games_v1", KEY_GAMETPL="afei_game_tpl", KEY_SETLIST="afei_setlist_v1", KEY_CHRON="afei_chron_v1";
 var DEFAULT_PW="123456";
+/* ================= 周边管理（简单版） ================= */
+var KEY_ZB="afei_zhoubian_v1";          /* 周边记录：发布到云端，所有人共享 */
+var KEY_ZB_ME="afei_zhoubian_me_v1";     /* 本机登录的手机号（仅本机，用于筛选“我的”） */
+var zbList=loadJSON(KEY_ZB,null); if(!Array.isArray(zbList)) zbList=[];
+var zbMe=""; try{ zbMe=localStorage.getItem(KEY_ZB_ME)||""; }catch(e){}
+var zbEditing=null;   /* 正在编辑的记录 id */
+var ZB_ITEMS=["会员","专辑","签名","明信片","娃娃","海报","徽章","其他"]; /* 常见周边类型，可直接选 */
+function saveZB(){ saveJSON(KEY_ZB,zbList); }
+function zbStatusText(s){ return s==="sent"?"已发货":s==="wait"?"未发货":"待审核"; }
+function zbStatusBadge(s){ return s==="sent"?'<span class="zb-badge sent">已发货</span>':s==="wait"?'<span class="zb-badge wait">未发货</span>':'<span class="zb-badge pending">待审核</span>'; }
 
 /* ================= 多玩法条目（转盘 / 飞行棋 / 抽签筒） ================= */
 var TPLS=["wheel","board","bomb"];
@@ -1674,9 +1729,9 @@ var route="home";
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else paint(); }
 function paint(){
   var h=(location.hash||"#home").replace("#","");
-  route=["home","picker","wheel","library","setlist","solo","chronicle","admin"].indexOf(h)>=0?h:"home";
+  route=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","admin"].indexOf(h)>=0?h:"home";
   try{window.scrollTo(0,0);}catch(e){}
-  ({home:renderHome,picker:renderPicker,wheel:renderWheel,library:renderLibrary,setlist:renderSetlist,solo:renderSolo,chronicle:renderChronicle,admin:renderAdmin})[route]();
+  ({home:renderHome,picker:renderPicker,wheel:renderWheel,library:renderLibrary,setlist:renderSetlist,solo:renderSolo,chronicle:renderChronicle,zhoubian:renderZhoubian,admin:renderAdmin})[route]();
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){ t.classList.toggle("on",t.dataset.go===route); });
   $("btnTheme").textContent = currentTheme()==="dark"?"☀️":"🌙";
   syncScrollRail();
@@ -2370,6 +2425,16 @@ function sdItems(song){
 }
 function sdFind(id){ return setlist.filter(function(x){return x.id===id;})[0]; }
 function sdRoundOf(it){ return parseRound(it)||""; }
+/* 从用户输入里提取规范的 BV 号：支持完整链接、BV 号、带空格等 */
+function normBV(raw){
+  var s=String(raw||"").trim();
+  if(!s) return "";
+  var m=s.match(/BV[0-9A-Za-z]{10}/i);
+  if(!m) return "";
+  return "BV"+m[0].slice(2);   /* 统一大写 BV 前缀，后 10 位保持原样 */
+}
+/* 生成 B 站视频播放链接 */
+function bvUrl(bv){ return "https://www.bilibili.com/video/"+bv; }
 function buildTime(hour, round){
   var h=(hour||"").toString().replace(/[^0-9]/g,"");
   if(!h||!round) return "";
@@ -2395,6 +2460,7 @@ function renderSongMask(song){
             '<button class="sd-rc'+(sdRound==="二轮"?" on":"")+'" data-sdround="二轮">二轮</button>'+
           '</div></div>'+
         '<div class="sd-row"><span class="sd-lb">歌名</span><input id="sdSong" value="'+esc(cur.song||"")+'" placeholder="歌名"></div>'+
+        '<div class="sd-row"><span class="sd-lb">B站BV</span><input id="sdBv" value="'+esc(cur.bv||"")+'" placeholder="BV号或链接(选填)" style="flex:1"></div>'+
         '<div class="sd-btns"><button class="btn primary" id="sdSave" style="flex:1">保存修改</button>'+
         '<button class="btn ghost" id="sdCancel">取消</button></div>'+
         '<div class="sd-extra">'+
@@ -2427,6 +2493,8 @@ function renderSongMask(song){
       $("sdSave").onclick=function(){
         var it=sdFind(sdEditId); if(!it) return;
         var d=$("sdDate").value, song=($("sdSong").value||"").trim();
+        var rawBv=($("sdBv")?$("sdBv").value:"").trim(), bv=normBV(rawBv);
+        if(rawBv && !bv){ toast("BV 号没认出来，请填 BV 开头加 10 位，或粘贴B站链接"); return; }
         var h=($("sdHour").value||"").replace(/[^0-9]/g,"");
         if(!d){ toast("请选择日期"); return; }
         if(h===""){ toast("请填点数，比如 13"); $("sdHour").classList.add("sd-form-err"); $("sdHour").focus(); return; }
@@ -2436,7 +2504,7 @@ function renderSongMask(song){
         // 同档同轮已有别的记录时，提示而不是覆盖
         var dup=setlist.some(function(x){ return x.id!==it.id && x.date===d && sdRoundOf(x)===sdRound && pureTime(x)===parseInt(h,10)+"点"; });
         if(dup){ toast("这个「"+d+" "+nt+"」已经有记录了，换个轮次或日期吧"); return; }
-        it.date=d; it.time=nt; it.round=""; it.song=song;
+        it.date=d; it.time=nt; it.round=""; it.song=song; it.bv=bv;
         saveSetlist(); ensureSongInLibrary(song); sdEditId=null;
         renderSetlist(); renderSongMask(sdSong); toast("已保存修改");
       };
@@ -2494,7 +2562,9 @@ function renderSlotRows(d,t){
     var label=r||"未标轮";
     return '<div class="slot-row"><span class="slot-tag">'+esc(label)+'</span>'+
       '<input class="slot-song" data-round="'+esc(r)+'" value="'+esc(it?it.song:"")+'" placeholder="'+(it?"改歌名":"未填写 · 留空不新增")+'">'+
-      (it?'<button class="sd-del-mini" data-slotdel="'+esc(r)+'">删</button>':"")+'</div>';
+      (it?'<button class="sd-del-mini" data-slotdel="'+esc(r)+'">删</button>':"")+
+      '<input class="slot-bv" data-bvround="'+esc(r)+'" value="'+esc(it&&it.bv?it.bv:"")+'" placeholder="B站录屏 BV 号 / 链接（选填）" autocomplete="off">'+
+      '</div>';
   }).join("");
   $("slotRows").innerHTML=rows;
 }
@@ -2616,7 +2686,9 @@ function renderSetlist(){
     var lines=items.map(function(it){
       var r=parseRound(it);
       var prefix=r? esc(r)+"：" : "";
-      return '<div class="grow"><span class="nm">'+prefix+esc(it.song)+'</span></div>';
+      var bv=normBV(it.bv);
+      var play=bv? '<a class="bvplay" href="'+esc(bvUrl(bv))+'" target="_blank" rel="noopener" title="点开看B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></a>' : "";
+      return '<div class="grow"><span class="nm">'+prefix+esc(it.song)+'</span>'+play+'</div>';
     }).join("");
     return '<div class="set-group"><div class="sg-head"><span class="sg-date">'+esc(date)+(time?' · '+esc(time):"")+'</span>'+
       (admin?'<button class="sg-edit" data-slotedit="'+esc(k)+'">编辑</button>':"")+'</div>'+
@@ -2750,6 +2822,9 @@ function renderSetlist(){
     }
     $("btnSetAdd").onclick=function(){
       var d=normDate($("setDate").value), rawT=$("setTime").value, song=$("setSong").value.trim();
+      var rawBv=$("setBv")?$("setBv").value:"";
+      var bv=normBV(rawBv);
+      if(rawBv.trim() && !bv){ toast("BV 号没认出来，请填 BV 开头加 10 位字符，或直接粘贴B站视频链接"); return; }
       if($("setDate").value && !d){ toast("日期看不懂，请按 2026-12-15 或 12.15 的写法"); $("setDate").classList.add("sd-form-err"); $("setDate").focus(); return; }
       if(!song){ toast("先填歌名"); return; }
       if(!d){ toast("选择日期"); return; }
@@ -2759,10 +2834,10 @@ function renderSetlist(){
       lastSetDate=d;
       if(setEditId){
         var it=setlist.find(function(x){return x.id===setEditId;});
-        if(it){ it.date=d; it.round=""; it.time=normT; it.song=song; }
+        if(it){ it.date=d; it.round=""; it.time=normT; it.song=song; it.bv=bv; }
         setEditId=null; toast("已保存修改");
       } else {
-        setlist.push({id:Date.now()+Math.random(), date:d, round:"", time:normT, song:song});
+        setlist.push({id:Date.now()+Math.random(), date:d, round:"", time:normT, song:song, bv:bv});
         toast("已登记");
       }
       ensureSongInLibrary(song);
@@ -2783,6 +2858,10 @@ function adminSetlistForm(){
       '<div class="field-hint">格式：<b>阿拉伯数字 + 点 + 一轮/二轮</b>，例：5点二轮；多字少字都会提醒</div>'+
     '</div>'+
     '<div class="field"><label>歌曲名</label><input id="setSong" placeholder="输入演唱的歌名"></div>'+
+    '<div class="field"><label>B站录屏 BV 号 <span style="font-weight:400;color:var(--muted)">（选填）</span></label>'+
+      '<input id="setBv" placeholder="粘贴 BV 号或B站视频链接" autocomplete="off">'+
+      '<div class="field-hint">填了之后，这条排档后面会出现一个粉色▶按钮，别人点一下就跳到B站看录屏。没有录屏可留空。</div>'+
+    '</div>'+
     '<button class="btn primary block" id="btnSetAdd">保存到排挡</button></div>';
 }
 
@@ -2995,6 +3074,293 @@ if(_pfv < PROFILE_VER){
 }
 function saveProfile(){ saveJSON(KEY_PROFILE,profile); }
 var pfEditing=false, chronEditing=null, extraEditing=false, extraOpen=false;
+/* ================= 周边管理页（简单版） =================
+   游客：空白/引导登录；个人：输手机号只看自己、可新增申请(待审核)；
+   管理：看全部、审核、编辑、删除(二次确认)、勾选发货+填日期。       */
+var zbFilter="all";   /* all / pending / wait / sent */
+function zbFind(id){ return zbList.filter(function(x){return String(x.id)===String(id);})[0]; }
+function zbGenId(){ return Date.now()+"_"+Math.floor(Math.random()*1e5); }
+function zbNormPhone(v){ return String(v||"").replace(/[^0-9]/g,"").slice(0,20); }
+
+function renderZhoubian(){
+  var isAdmin=Admin.isAdmin();
+  var mePhone=zbNormPhone(zbMe);
+  var isMe=!!mePhone && !isAdmin;   /* 个人身份：登了手机号且非管理 */
+
+  /* 顶部身份区：管理看全部；个人看自己；游客引导 */
+  var hero='<section class="hero zb-hero" style="justify-content:center"><div>'+
+    '<div class="ico">🎁</div>'+
+    '<h3 style="justify-content:center">周边小铺</h3>'+
+    '<p>发货进度随时查 · 你是 '+(isAdmin?"管理员":isMe?"「"+esc(mePhone)+"」":"访客")+'</p>'+
+  '</div></section>';
+
+  /* 身份切换条 */
+  var switchBar='<div class="zb-role">'+
+    (isAdmin
+      ? '<button class="btn ghost" id="zbExitAdmin">🚪 退出管理</button>'
+      : '<button class="btn ghost" id="zbAsAdmin">🔧 管理入口</button>')+
+    (isMe
+      ? '<button class="btn ghost" id="zbSwitchMe">🔄 换个手机号</button>'
+      : '<button class="btn '+(isAdmin?"ghost":"primary")+'" id="zbAsMe">👤 查我的周边</button>')+
+  '</div>';
+
+  /* 管理视图 */
+  if(isAdmin){
+    var cntP=zbList.filter(function(x){return x.status==="pending";}).length;
+    var cntW=zbList.filter(function(x){return x.status==="wait";}).length;
+    var cntS=zbList.filter(function(x){return x.status==="sent";}).length;
+    var stats='<div class="zb-stat">'+
+      '<div class="ms"><b>'+cntP+'</b><small>待审核</small></div>'+
+      '<div class="ms"><b>'+cntW+'</b><small>未发货</small></div>'+
+      '<div class="ms"><b>'+cntS+'</b><small>已发货</small></div>'+
+    '</div>';
+    var filters='<div class="zb-filter">'+
+      [["all","全部 "+zbList.length],["pending","待审核 "+cntP],["wait","未发货 "+cntW],["sent","已发货 "+cntS]].map(function(f){
+        return '<button data-zbf="'+f[0]+'" class="'+(zbFilter===f[0]?"on":"")+'">'+f[1]+'</button>';
+      }).join("")+'</div>';
+    var shown=zbFilter==="all"?zbList:zbList.filter(function(x){return x.status===zbFilter;});
+    var cards=shown.slice().reverse().map(function(x){ return zbAdminCard(x); }).join("");
+    if(!shown.length) cards='<p class="tip">这里还没有记录。</p>';
+
+    /* 审核申请：粘贴个人发来的申请文本，一键导入为待审核 */
+    var importCard='<div class="card" style="margin-top:6px">'+
+      '<h3><span>📥 粘贴成员的申请</span><small>成员把申请文字发给你，贴进来</small></h3>'+
+      '<textarea class="zb-apply-textarea" id="zbApplyIn" placeholder="把成员发来的申请文字整段粘贴到这里，再点导入"></textarea>'+
+      '<div class="field-hint">支持一次贴多条，每条一行；格式为「手机号 | 姓名 | 周边项目 | 备注」。</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn primary" id="zbImport" style="flex:1">导入为待审核</button></div>'+
+    '</div>';
+
+    /* 新增记录（管理直接录入） */
+    var addCard='<div class="card">'+
+      '<h3><span>➕ 直接添加记录</span><small>仅管理员</small></h3>'+
+      zbFormHTML(null)+
+    '</div>';
+
+    $("view").innerHTML=hero+switchBar+stats+filters+cards+importCard+addCard;
+    bindZhoubianAdmin();
+    bindZhoubianSwitch();
+    return;
+  }
+
+  /* 个人视图 */
+  if(isMe){
+    var mine=zbList.filter(function(x){return zbNormPhone(x.phone)===mePhone;});
+    var mS=mine.filter(function(x){return x.status==="sent";}).length;
+    var mW=mine.filter(function(x){return x.status==="wait";}).length;
+    var mP=mine.filter(function(x){return x.status==="pending";}).length;
+    var mStats='<div class="zb-stat">'+
+      '<div class="ms"><b>'+mS+'</b><small>已发货</small></div>'+
+      '<div class="ms"><b>'+mW+'</b><small>未发货</small></div>'+
+      '<div class="ms"><b>'+mP+'</b><small>待审核</small></div>'+
+    '</div>';
+    var mineCards=mine.slice().reverse().map(function(x){ return zbMeCard(x); }).join("");
+    if(!mine.length) mineCards='<p class="tip">你名下暂时没有周边记录。需要新增可在下方填写申请。</p>';
+    var applyCard='<div class="card">'+
+      '<h3><span>✍️ 新增周边申请</span><small>提交后需管理员确认</small></h3>'+
+      '<div class="field-hint" style="margin-bottom:10px">填好后点下方按钮，生成的文字复制发给我微信，我审核后你的记录就会出现在这里。</div>'+
+      zbApplyFormHTML(mePhone)+
+      '<div class="row" style="margin-top:4px"><button class="btn primary" id="zbGenApply" style="flex:1">📋 生成申请文字</button></div>'+
+      '<div id="zbApplyOut"></div>'+
+    '</div>';
+    $("view").innerHTML=hero+switchBar+mStats+mineCards+applyCard;
+    bindZhoubianSwitch();
+    bindZhoubianMe(mePhone);
+    return;
+  }
+
+  /* 游客视图：空白引导 */
+  var guest='<div class="card lockbox">'+
+    '<div class="ico">🎁</div>'+
+    '<h3 style="justify-content:center">周边小铺</h3>'+
+    '<p class="tip" style="margin:6px 0 18px">这里可以查周边发货进度。<br>成员输手机号看自己的，管理员走管理入口。</p>'+
+    '<div class="zb-role">'+
+      '<button class="btn ghost" id="zbAsAdmin">🔧 管理入口</button>'+
+      '<button class="btn primary" id="zbAsMe">👤 查我的周边</button>'+
+    '</div>'+
+  '</div>';
+  $("view").innerHTML=hero+guest;
+  bindZhoubianSwitch();
+}
+
+/* —— 管理视角：单条记录卡片 —— */
+function zbAdminCard(x){
+  if(zbEditing===x.id) return '<div class="zb-card">'+zbFormHTML(x,true)+'</div>';
+  var sentInfo=(x.status==="sent"&&x.sentDate)?'<div class="zb-line"><b>发货日期：</b>'+esc(x.sentDate)+'</div>':'';
+  var ops='<div class="zb-ops">'+
+    '<button data-zbedit="'+x.id+'">✏️ 编辑</button>';
+  if(x.status==="pending") ops+='<button class="ok" data-zbapprove="'+x.id+'">✅ 通过审核</button>';
+  if(x.status!=="sent") ops+='<button class="ship" data-zbship="'+x.id+'">📦 标记已发货</button>';
+  else ops+='<button data-zbunship="'+x.id+'">↩️ 撤销发货</button>';
+  ops+='<button class="del" data-zbdel="'+x.id+'">🗑 删除</button></div>';
+  return '<div class="zb-card">'+
+    '<div class="zb-top"><span class="zb-item">🎁 '+esc(x.item||"周边")+'</span>'+zbStatusBadge(x.status)+'</div>'+
+    '<div class="zb-line"><b>手机号：</b>'+esc(x.phone||"")+(x.name?' · '+esc(x.name):'')+'</div>'+
+    sentInfo+
+    (x.note?'<div class="zb-note">备注：'+esc(x.note)+'</div>':'')+
+    ops+'</div>';
+}
+
+/* —— 个人视角：单条记录卡片 —— */
+function zbMeCard(x){
+  var sentInfo=(x.status==="sent"&&x.sentDate)?'<div class="zb-line"><b>发货日期：</b>'+esc(x.sentDate)+'</div>':'';
+  var tip = x.status==="pending" ? '<div class="zb-note">⏳ 已提交，等管理员确认后生效</div>'
+          : x.status==="wait" ? '<div class="zb-note">📦 已确认，等待发货中</div>'
+          : '<div class="zb-note">✅ 已发出，注意查收哦</div>';
+  return '<div class="zb-card">'+
+    '<div class="zb-top"><span class="zb-item">🎁 '+esc(x.item||"周边")+'</span>'+zbStatusBadge(x.status)+'</div>'+
+    sentInfo+
+    (x.note?'<div class="zb-note">备注：'+esc(x.note)+'</div>':'')+
+    tip+'</div>';
+}
+
+/* —— 新增/编辑表单（管理用） —— */
+function zbFormHTML(x,editing){
+  var it=x||{};
+  return '<div class="field"><label>手机号</label><input id="zbF_phone" inputmode="numeric" value="'+esc(it.phone||"")+'" placeholder="成员手机号"></div>'+
+    '<div class="field"><label>姓名 / 称呼</label><input id="zbF_name" value="'+esc(it.name||"")+'" placeholder="如：小圆"></div>'+
+    '<div class="field"><label>周边项目</label><select id="zbF_item">'+
+      ZB_ITEMS.map(function(o){return '<option'+(it.item===o?' selected':'')+'>'+o+'</option>';}).join("")+'</select></div>'+
+    '<div class="field"><label>状态</label><select id="zbF_status">'+
+      [["pending","待审核"],["wait","未发货"],["sent","已发货"]].map(function(o){
+        return '<option value="'+o[0]+'"'+(it.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select></div>'+
+    '<div class="field"><label>发货日期（已发货时填）</label><input type="date" id="zbF_sentDate" value="'+esc(it.sentDate||"")+'"></div>'+
+    '<div class="field"><label>备注</label><input id="zbF_note" value="'+esc(it.note||"")+'" placeholder="选填"></div>'+
+    '<div class="row">'+
+      '<button class="btn primary" id="zbFormSave" style="flex:1">'+(editing?"保存修改":"添加到周边")+'</button>'+
+      (editing?'<button class="btn ghost" id="zbFormCancel">取消</button>':'')+
+    '</div>';
+}
+
+/* —— 个人申请表单 —— */
+function zbApplyFormHTML(mePhone){
+  return '<div class="field"><label>你的手机号</label><input id="zbA_phone" inputmode="numeric" value="'+esc(mePhone)+'" placeholder="手机号"></div>'+
+    '<div class="field"><label>姓名 / 称呼</label><input id="zbA_name" placeholder="如：小圆"></div>'+
+    '<div class="field"><label>获得的周边</label><select id="zbA_item">'+
+      ZB_ITEMS.map(function(o){return '<option>'+o+'</option>';}).join("")+'</select></div>'+
+    '<div class="field"><label>备注</label><input id="zbA_note" placeholder="选填，如：这个月开了会员"></div>';
+}
+
+/* —— 管理视图事件绑定 —— */
+function bindZhoubianAdmin(){
+  var imp=$("zbImport");
+  if(imp) imp.onclick=function(){
+    var txt=($("zbApplyIn").value||"").trim();
+    if(!txt){ toast("先把申请文字粘贴进来"); return; }
+    var lines=txt.split(/\r?\n/), added=0;
+    lines.forEach(function(ln){
+      ln=ln.trim(); if(!ln||ln.indexOf("【周边申请】")===0) return;
+      var parts=ln.split("|").map(function(x){return (x||"").trim();});
+      var ph=zbNormPhone(parts[0]||"");
+      if(!ph) return;
+      zbList.push({id:zbGenId(), phone:ph, name:parts[1]||"", item:parts[2]||"其他",
+        status:"pending", sentDate:"", note:parts[3]||"", created:_nowStamp()});
+      added++;
+    });
+    if(added){ saveZB(); toast("已导入 "+added+" 条，等你审核"); renderZhoubian(); }
+    else toast("没读到有效申请，请检查格式（手机号|姓名|周边|备注）");
+  };
+  var saveBtn=$("zbFormSave");
+  if(saveBtn) saveBtn.onclick=function(){
+    var ph=zbNormPhone($("zbF_phone").value);
+    if(!ph){ toast("请填手机号"); return; }
+    var data={phone:ph, name:($("zbF_name").value||"").trim(), item:$("zbF_item").value,
+      status:$("zbF_status").value, sentDate:($("zbF_sentDate").value||"").trim(), note:($("zbF_note").value||"").trim()};
+    if(data.status==="sent"&&!data.sentDate) data.sentDate=todayStr();
+    if(zbEditing){
+      var it=zbFind(zbEditing);
+      if(it){ Object.keys(data).forEach(function(k){it[k]=data[k];}); }
+      zbEditing=null; toast("已保存修改");
+    } else {
+      data.id=zbGenId(); data.created=_nowStamp(); zbList.push(data); toast("已添加");
+    }
+    saveZB(); renderZhoubian();
+  };
+  if($("zbFormCancel")) $("zbFormCancel").onclick=function(){ zbEditing=null; renderZhoubian(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbf]"),function(b){
+    b.onclick=function(){ zbFilter=b.dataset.zbf; renderZhoubian(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbedit]"),function(b){
+    b.onclick=function(){ zbEditing=b.dataset.zbedit; renderZhoubian(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbapprove]"),function(b){
+    b.onclick=function(){ var it=zbFind(b.dataset.zbapprove); if(it){it.status="wait"; saveZB(); toast("已通过，进入待发货"); renderZhoubian();} };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbship]"),function(b){
+    b.onclick=function(){ var it=zbFind(b.dataset.zbship); if(it){it.status="sent"; it.sentDate=todayStr(); saveZB(); toast("已标记发货"); renderZhoubian();} };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbunship]"),function(b){
+    b.onclick=function(){ var it=zbFind(b.dataset.zbunship); if(it){it.status="wait"; it.sentDate=""; saveZB(); renderZhoubian();} };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbdel]"),function(b){
+    b.onclick=function(){
+      var it=zbFind(b.dataset.zbdel); if(!it) return;
+      if(window.confirm("确定删除「"+(it.name||it.item||"这条记录")+"」吗？删除后无法恢复。")){
+        zbList=zbList.filter(function(x){return String(x.id)!==String(b.dataset.zbdel);});
+        saveZB(); toast("已删除"); renderZhoubian();
+      }
+    };
+  });
+}
+
+/* —— 个人视图事件绑定 —— */
+function bindZhoubianMe(mePhone){
+  var gen=$("zbGenApply");
+  if(gen) gen.onclick=function(){
+    var ph=zbNormPhone($("zbA_phone").value)||mePhone;
+    if(!ph){ toast("请填手机号"); return; }
+    var name=($("zbA_name").value||"").trim();
+    var item=$("zbA_item").value;
+    var note=($("zbA_note").value||"").trim();
+    var text="【周边申请】\n"+ph+" | "+name+" | "+item+" | "+(note||"无");
+    var out=$("zbApplyOut");
+    if(out){
+      out.innerHTML='<div class="card" style="margin-top:12px"><div class="field-hint" style="margin-bottom:8px">复制下面这段，发我微信即可（我审核后你就能看到）：</div>'+
+        '<textarea class="zb-apply-textarea" id="zbApplyCopy" readonly>'+esc(text)+'</textarea>'+
+        '<div class="row" style="margin-top:8px"><button class="btn primary" id="zbCopyBtn" style="flex:1">📋 点这里复制</button></div></div>';
+      var ta=$("zbApplyCopy");
+      $("zbCopyBtn").onclick=function(){
+        try{ ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length); document.execCommand("copy"); toast("已复制，去微信发给我"); }
+        catch(e){ toast("长按文字手动复制即可"); }
+      };
+    }
+  };
+}
+
+/* —— 身份切换绑定 —— */
+function bindZhoubianSwitch(){
+  if($("zbAsAdmin")) $("zbAsAdmin").onclick=function(){ openPw("管理周边需要输入管理密码"); };
+  if($("zbExitAdmin")) $("zbExitAdmin").onclick=function(){ Admin.lock(); toast("已退出管理"); renderZhoubian(); };
+  if($("zbAsMe")) $("zbAsMe").onclick=function(){ openZbPhone(); };
+  if($("zbSwitchMe")) $("zbSwitchMe").onclick=function(){ openZbPhone(); };
+}
+
+/* —— 手机号登录弹层 —— */
+function openZbPhone(){
+  var mask=$("zbPhoneMask");
+  if(!mask){
+    mask=document.createElement("div"); mask.className="mask"; mask.id="zbPhoneMask";
+    mask.innerHTML='<div class="pcard"><h4>👤 查我的周边</h4>'+
+      '<p>输入你自己的手机号，就能只看你名下的周边发货进度。仅在本机用来筛选，不会上传。</p>'+
+      '<input id="zbPhoneInput" inputmode="numeric" placeholder="请输入手机号">'+
+      '<div class="err" id="zbPhoneErr">请输入手机号</div>'+
+      '<div class="btns"><button id="zbPhoneCancel" style="background:var(--chip);border:1px solid var(--line);color:var(--ink2)">取消</button>'+
+      '<button id="zbPhoneOk" style="background:var(--accent);border:1px solid var(--accent);color:#fff">确定</button></div></div>';
+    document.body.appendChild(mask);
+  }
+  mask.classList.add("show");
+  $("zbPhoneInput").value=""; $("zbPhoneErr").style.display="none";
+  setTimeout(function(){try{$("zbPhoneInput").focus();}catch(e){}},120);
+  function submit(){
+    var ph=zbNormPhone($("zbPhoneInput").value);
+    if(!ph){ $("zbPhoneErr").style.display="block"; return; }
+    zbMe=ph; try{ localStorage.setItem(KEY_ZB_ME,ph); }catch(e){}
+    mask.classList.remove("show"); toast("已按手机号 "+ph+" 筛选"); renderZhoubian();
+  }
+  $("zbPhoneOk").onclick=submit;
+  $("zbPhoneCancel").onclick=function(){ mask.classList.remove("show"); };
+  $("zbPhoneInput").onkeydown=function(e){ if(e.key==="Enter"){e.preventDefault();submit();} };
+}
+
 function renderChronicle(){
   var admin=Admin.isAdmin();
   var list=chron.slice().reverse();
@@ -3224,9 +3590,9 @@ function renderAdmin(){
       '<button class="btn ghost" id="btnCloudSync" style="flex:1">🔄 立即同步一次</button>'+
     '</div>'+
     '<div class="row" style="margin-top:10px">'+
-      '<button class="btn ghost" id="btnCloudDownload" style="flex:1">⬇ 下载当前数据为 cloud-data.json</button>'+
+      '<button class="btn ghost" id="btnCloudDownload" style="flex:1">⬇ 下载当前数据（飞.json）</button>'+
     '</div>'+
-    '<div class="field-hint" style="margin-top:8px">更新数据的流程：在本页改好内容 → 点上面「下载当前数据」→ 把得到的 <b>cloud-data.json</b> 上传到云端覆盖旧文件 → 别人刷新固定网址即可看到最新。页面代码不用再改。</div>'+
+    '<div class="field-hint" style="margin-top:8px">更新数据的流程：在本页改好内容 → 点上面「下载当前数据」→ 把得到的 <b>飞.json</b> 上传到 GitHub 覆盖旧文件 → 别人刷新固定网址即可看到最新。页面代码不用再改。</div>'+
     '<div class="field-hint">⚠️ 云端文件只由维护者一人更新；访客打开网址会自动读取，无需粘贴或导入。读取失败时会自动用本机已有数据并显示提示，不会白屏。</div>'+
   '</div>'+
   '<div class="card" id="share-card">'+
@@ -3812,10 +4178,10 @@ function renderAdmin(){
     var blob=new Blob([text],{type:"application/json"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
-    a.download="cloud-data.json";
+    a.download="飞.json";
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },300);
-    toast("已下载 cloud-data.json，把它上传到云端覆盖旧文件即可");
+    toast("已下载 飞.json，把它上传到 GitHub 覆盖旧文件即可");
   };
 
 }
@@ -3855,13 +4221,20 @@ $("slotSave").onclick=function(){
   var changed=0;
   Array.prototype.forEach.call(document.querySelectorAll(".slot-song"),function(inp){
     var r=inp.dataset.round, v=(inp.value||"").trim();
+    var bvEl=document.querySelector('.slot-bv[data-bvround="'+r.replace(/"/g,'\\"')+'"]');
+    var rawBv=bvEl?(bvEl.value||"").trim():"";
+    var bv=normBV(rawBv);
+    if(rawBv && !bv){ toast("第「"+(r||"未标轮")+"」的 BV 号没认出来，请填 BV 开头加 10 位"); return; }
     var it=slotFind(od,ot,r);
     if(it){
       if(v && v!==it.song){ it.song=v; ensureSongInLibrary(v); changed++; }
-      else if(!v){ return; }        // 留空 = 保持不变，不删
+      else if(!v && !rawBv){ return; }        // 留空 = 保持不变，不删
       it.date=nd; it.time=nt+r; it.round="";
+      it.bv=bv;
     } else if(v){
-      setlist.push({id:Date.now()+Math.random(), date:nd, round:"", time:nt+r, song:v});
+      var rec={id:Date.now()+Math.random(), date:nd, round:"", time:nt+r, song:v};
+      if(bv) rec.bv=bv;
+      setlist.push(rec);
       ensureSongInLibrary(v); changed++;
     }
   });
