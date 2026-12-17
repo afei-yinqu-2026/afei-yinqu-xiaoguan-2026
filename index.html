@@ -331,6 +331,27 @@ input,select{font-family:inherit}
 .zb-card .zb-ops button.ship{background:#3E7A4F;color:#fff;border-color:#3E7A4F}
 .zb-card .zb-ops button.ok{background:var(--accent);color:#fff;border-color:var(--accent)}
 .zb-card .zb-ops button.del{color:#C0453B;border-color:rgba(192,69,59,.4)}
+/* 周边管理：按人聚合卡片 */
+.zb-person .zb-phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.zb-pname{font-size:15px;font-weight:700;color:var(--ink);min-width:0;word-break:break-all}
+.zb-pname small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:4px}
+.zb-pcount{font-size:11px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.zb-pfilter{display:flex;gap:6px;margin:9px 0 4px;flex-wrap:wrap}
+.zb-pfilter button{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer}
+.zb-pfilter button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.zb-pitems{margin-top:2px}
+.zb-pitem{border-top:1px dashed var(--line);padding:9px 0 2px}
+.zb-pitem:first-child{border-top:0;padding-top:6px}
+.zb-pitem .zb-top{margin-bottom:3px}
+.zb-pitem .zb-ops{margin-top:7px;padding-top:7px}
+.zb-pitem .zb-form-edit{border-top:1px dashed var(--line);padding-top:8px}
+.zb-addfor{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:11px;margin-top:9px}
+.zb-addfor-head{font-size:12.5px;color:var(--ink);margin-bottom:8px;line-height:1.6}
+.zb-lockinfo{font-size:11.5px;color:var(--ink2);line-height:1.75;background:var(--card);border-radius:9px;padding:7px 9px;margin-bottom:10px}
+.zb-addfor .field{margin-bottom:9px}
+.zb-pform{margin-top:8px;border-top:1px dashed var(--line);padding-top:9px}
+.zb-pform .field{margin-bottom:9px}
+.zb-person>.btn.block{margin-top:9px}
 .zb-stat{display:flex;gap:8px;margin-bottom:14px}
 .zb-stat .ms{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px}
 .zb-stat .ms b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-size:22px;line-height:1;color:var(--accent)}
@@ -1594,7 +1615,7 @@ function openPw(tip){
   setTimeout(function(){ try{$("pwInput").focus();}catch(e){} },150);
   function submit(){
     var v=($("pwInput").value||"").trim(); if(!v) return;
-    if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=false; }catch(e){} toast("已解锁"); paint(); }
+    if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=false; zbPF={}; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbOpenPerson=""; }catch(e){} toast("已解锁"); paint(); }
     else{ $("pwErr").style.display="block"; $("pwInput").value=""; $("pwInput").focus(); }
   }
   $("pwOk").onclick=submit;
@@ -3011,7 +3032,11 @@ var pfEditing=false, chronEditing=null, extraEditing=false, extraOpen=false;
    管理：看全部、新增/编辑、删除(二次确认)、勾选发货+填日期、一键导出。       */
 var zbFilter="wait";   /* all / wait / sent；管理打开默认直接看未发货 */
 var zbAdminExpanded=false;   /* 管理列表是否展开全部 */
-var ZB_ADMIN_LIMIT=5;        /* 管理列表默认显示条数（5 条左右） */
+var ZB_ADMIN_LIMIT=5;        /* 管理列表默认显示人数（5 人左右） */
+var zbAddingFor=null;   /* 正在给哪个人新增周边（按人聚合的 key） */
+var zbProfEdit=null;    /* 正在修改哪个人的收货资料 */
+var zbPF={};            /* 每个人的局部筛选：全部/未发货/已发货 */
+var zbOpenPerson="";    /* 当前展开收货信息的人 */
 function zbFind(id){ return zbList.filter(function(x){return String(x.id)===String(id);})[0]; }
 function zbGenId(){ return Date.now()+"_"+Math.floor(Math.random()*1e5); }
 function zbNormPhone(v){ return String(v||"").replace(/[^0-9]/g,"").slice(0,20); }
@@ -3088,6 +3113,151 @@ function zbExportSentDoc(){
   if(zbDownloadFile("已发货名单_"+stamp+".doc", html, "application/msword;charset=utf-8")) toast("已导出 "+sents.length+" 条已发货");
 }
 
+/* —— 同一人聚合（同一抖音ID / 抖音名 / 手机号 视为同一个人） —— */
+function zbTrim(v){ return String(v==null?"":v).trim(); }
+function zbProfileFrom(items){
+  var p={phone:"",name:"",douyin:"",douyinId:"",recvPhone:"",recvAddr:""};
+  var arr=items.slice().sort(function(a,b){ return String(b.created||"").localeCompare(String(a.created||"")); });
+  arr.forEach(function(x){
+    Object.keys(p).forEach(function(k){ if(!p[k] && zbTrim(x[k])) p[k]=zbTrim(x[k]); });
+  });
+  return p;
+}
+function zbPersonKey(p){
+  var did=zbTrim(p.douyinId).toLowerCase();
+  if(did) return "did:"+did;
+  var dy=zbTrim(p.douyin).toLowerCase();
+  if(dy) return "dy:"+dy;
+  var ph=zbNormPhone(p.phone)||zbNormPhone(p.recvPhone);
+  if(ph) return "ph:"+ph;
+  return "nm:"+zbTrim(p.name);
+}
+function zbGroupList(){
+  var n=zbList.length, parent=[];
+  for(var i=0;i<n;i++) parent.push(i);
+  function find(i){ while(parent[i]!==i){ parent[i]=parent[parent[i]]; i=parent[i]; } return i; }
+  function uni(a,b){ a=find(a); b=find(b); if(a!==b) parent[b]=a; }
+  var byId={}, byDy={}, byPh={};
+  zbList.forEach(function(x,i){
+    var did=zbTrim(x.douyinId).toLowerCase();
+    if(did){ if(byId[did]!=null) uni(byId[did],i); else byId[did]=i; }
+    var dy=zbTrim(x.douyin).toLowerCase();
+    if(dy){ if(byDy[dy]!=null) uni(byDy[dy],i); else byDy[dy]=i; }
+    var ph=zbNormPhone(x.phone)||zbNormPhone(x.recvPhone);
+    if(ph){ if(byPh[ph]!=null) uni(byPh[ph],i); else byPh[ph]=i; }
+  });
+  var map={}, out=[];
+  zbList.forEach(function(x,i){
+    var r=find(i);
+    if(!map[r]){ map[r]={items:[]}; out.push(map[r]); }
+    map[r].items.push(x);
+  });
+  out.forEach(function(g){
+    g.items.sort(function(a,b){ return String(b.created||"").localeCompare(String(a.created||"")); });
+    g.profile=zbProfileFrom(g.items);
+    g.key=zbPersonKey(g.profile)||("g"+g.items[0].id);
+  });
+  out.sort(function(a,b){ return String(b.items[0].created||"").localeCompare(String(a.items[0].created||"")); });
+  return out;
+}
+function zbGroupByKey(key){
+  var gs=zbGroupList();
+  for(var i=0;i<gs.length;i++){ if(gs[i].key===key) return gs[i]; }
+  return null;
+}
+function zbItemOpts(sel){
+  var opts=ZB_ITEMS.slice();
+  if(sel && opts.indexOf(sel)<0) opts.push(sel);
+  if(!opts.length) return '<option value="">请先在下方「🏷 周边类目」里添加</option>';
+  return opts.map(function(o){ return '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>'; }).join("");
+}
+function zbStatusOpts(sel){
+  return [["wait","未发货"],["sent","已发货"]].map(function(o){
+    return '<option value="'+o[0]+'"'+(sel===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  }).join("");
+}
+/* 给已有的人新增周边：只选周边/状态/备注，收货资料只读保留 */
+function zbAddForFormHTML(pr){
+  return '<div class="zb-addfor">'+
+    '<div class="zb-addfor-head">正在为 <b>'+esc(pr.douyin||pr.name||"TA")+'</b> 新增周边，下面的收货信息保持不变</div>'+
+    '<div class="zb-lockinfo">'+
+      '<div><b>收货姓名：</b>'+esc(pr.name||"未填写")+'</div>'+
+      '<div><b>收件号码：</b>'+esc(pr.recvPhone||pr.phone||"未填写")+'</div>'+
+      '<div><b>收件地址：</b>'+esc(pr.recvAddr||"未填写")+'</div>'+
+    '</div>'+
+    '<div class="field"><label>新增的周边项目</label><select id="zbF_item">'+zbItemOpts("")+'</select>'+
+      '<div class="field-hint" style="margin-top:6px">没有想要的类目？到下方「🏷 周边类目」里添加并保存即可。</div></div>'+
+    '<div class="field"><label>状态</label><select id="zbF_status">'+zbStatusOpts("wait")+'</select></div>'+
+    '<div class="field"><label>发货日期（已发货时填）</label><input type="date" id="zbF_sentDate" value=""></div>'+
+    '<div class="field"><label>备注</label><input id="zbF_note" value="" placeholder="选填"></div>'+
+    '<div class="row"><button class="btn primary" id="zbFormSave" style="flex:1">添加到 TA 的周边</button><button class="btn ghost" id="zbFormCancel">取消</button></div>'+
+  '</div>';
+}
+function zbProfileFormHTML(pr){
+  return '<div class="zb-pform">'+
+    '<div class="field"><label>手机号（登录用的号码）</label><input id="zbP_phone" inputmode="numeric" value="'+esc(pr.phone||"")+'" placeholder="成员手机号"></div>'+
+    '<div class="field"><label>姓名 / 称呼</label><input id="zbP_name" value="'+esc(pr.name||"")+'" placeholder="如：小圆"></div>'+
+    '<div class="field"><label>抖音名</label><input id="zbP_douyin" value="'+esc(pr.douyin||"")+'" placeholder="对方的抖音昵称"></div>'+
+    '<div class="field"><label>抖音 ID</label><input id="zbP_douyinId" value="'+esc(pr.douyinId||"")+'" placeholder="对方的抖音号"></div>'+
+    '<div class="field"><label>收件号码</label><input id="zbP_recvPhone" inputmode="numeric" value="'+esc(pr.recvPhone||"")+'" placeholder="收货联系电话"></div>'+
+    '<div class="field"><label>收件地址</label><input id="zbP_recvAddr" value="'+esc(pr.recvAddr||"")+'" placeholder="详细收货地址"></div>'+
+    '<div class="row"><button class="btn primary" id="zbPSave" style="flex:1">保存资料</button><button class="btn ghost" id="zbPCancel">取消</button></div>'+
+    '<div class="field-hint" style="margin-top:7px">保存后，这个人名下所有周边的收货信息会一起更新。</div>'+
+  '</div>';
+}
+/* 管理视图：一个人一张卡片（可展开收货信息、按状态看他所有周边、继续新增周边） */
+function zbPersonCard(g){
+  var pr=g.profile;
+  var f=zbPF[g.key]||zbFilter;
+  var total=g.items.length;
+  var cntW=g.items.filter(function(x){return x.status==="wait";}).length;
+  var cntS=g.items.filter(function(x){return x.status==="sent";}).length;
+  var open=(zbOpenPerson===g.key);
+  var title=esc(pr.douyin||pr.name||"未填写抖音名");
+  var sub=(pr.douyin&&pr.name)?'<small>'+esc(pr.name)+'</small>':(pr.douyinId?'<small>'+esc(pr.douyinId)+'</small>':"");
+  var head='<div class="zb-phead"><div class="zb-pname">'+title+sub+'</div><div class="zb-pcount">共 '+total+' 件</div></div>';
+  if(zbProfEdit===g.key){
+    return '<div class="zb-card zb-person">'+head+zbProfileFormHTML(pr)+'</div>';
+  }
+  var det='<details class="zb-me-det zb-pdet" data-zbpdet="'+esc(g.key)+'"'+(open?' open':'')+'>'+
+    '<summary><span class="zb-douyin">收货资料（姓名 / 电话 / 地址）</span>'+
+      '<span class="zb-open-tip">点开查看 <span class="zb-caret">▾</span></span></summary>'+
+    '<div class="zb-me-detail">'+
+      '<div class="zb-line"><b>抖音 ID：</b>'+esc(pr.douyinId||"未填写")+'</div>'+
+      '<div class="zb-line"><b>登录手机号：</b>'+esc(pr.phone||"未填写")+'</div>'+
+      '<div class="zb-line"><b>收件姓名：</b>'+esc(pr.name||"未填写")+'</div>'+
+      '<div class="zb-line"><b>收件号码：</b>'+esc(pr.recvPhone||pr.phone||"未填写")+'</div>'+
+      '<div class="zb-line"><b>收件地址：</b>'+esc(pr.recvAddr||"未填写")+'</div>'+
+      '<div class="zb-ops"><button data-zbprofedit="'+esc(g.key)+'">✏️ 修改收货资料</button></div>'+
+    '</div></details>';
+  if(zbAddingFor===g.key){
+    return '<div class="zb-card zb-person">'+head+det+zbAddForFormHTML(pr)+'</div>';
+  }
+  var pfilter='<div class="zb-pfilter">'+[["all","全部",total],["wait","未发货",cntW],["sent","已发货",cntS]].map(function(o){
+    return '<button data-zbpf="'+esc(g.key)+'" data-zbpfval="'+o[0]+'" class="'+(f===o[0]?"on":"")+'">'+o[1]+' '+o[2]+'</button>';
+  }).join("")+'</div>';
+  var items=g.items.filter(function(x){ return f==="all"||x.status===f; });
+  var itemHTML=items.map(function(x){
+    if(zbEditing===x.id) return '<div class="zb-pitem"><div class="zb-form-edit">'+zbFormHTML(x,true)+'</div></div>';
+    var ops='<div class="zb-ops">'+
+      '<button data-zbedit="'+esc(x.id)+'">✏️ 编辑</button>';
+    if(x.status!=="sent") ops+='<button class="ship" data-zbship="'+esc(x.id)+'">📦 标记已发货</button>';
+    else ops+='<button data-zbunship="'+esc(x.id)+'">↩️ 撤销发货</button>';
+    ops+='<button class="del" data-zbdel="'+esc(x.id)+'">🗑 删除</button></div>';
+    return '<div class="zb-pitem">'+
+      '<div class="zb-top"><span class="zb-item">🎁 '+esc(x.item||"周边")+'</span>'+zbStatusBadge(x.status)+'</div>'+
+      (x.status==="sent"&&(x.sentDate||x.sentAt)?'<div class="zb-line"><b>发货时间：</b>'+esc(zbSentTime(x))+'</div>':'')+
+      (x.note?'<div class="zb-line"><b>备注：</b>'+esc(x.note)+'</div>':'')+
+      ops+'</div>';
+  }).join("");
+  if(!items.length){
+    var fname=f==="wait"?"未发货":(f==="sent"?"已发货":"全部");
+    itemHTML='<p class="tip" style="margin:9px 0 2px">「'+fname+'」筛选下没有 TA 的周边记录。</p>';
+  }
+  return '<div class="zb-card zb-person">'+head+det+pfilter+'<div class="zb-pitems">'+itemHTML+'</div>'+
+    '<button class="btn primary block" data-zbadditem="'+esc(g.key)+'">＋ 给 TA 新增周边</button></div>';
+}
+
 function renderZhoubian(){
   var isAdmin=Admin.isAdmin();
   var mePhone=zbNormPhone(zbMe);
@@ -3126,15 +3296,20 @@ function renderZhoubian(){
       [["all","全部 "+zbList.length],["wait","未发货 "+cntW],["sent","已发货 "+cntS]].map(function(f){
         return '<button data-zbf="'+f[0]+'" class="'+(zbFilter===f[0]?"on":"")+'">'+f[1]+'</button>';
       }).join("")+'</div>';
-    var shown=zbFilter==="all"?zbList:zbList.filter(function(x){return x.status===zbFilter;});
-    var shownRev=shown.slice().reverse();
-    var total=shownRev.length;
-    var visible=zbAdminExpanded?shownRev:shownRev.slice(0,ZB_ADMIN_LIMIT);
-    var cards=visible.map(function(x){ return zbAdminCard(x); }).join("");
+    var groups=zbGroupList();
+    var visGroups=groups.filter(function(g){
+      if(zbAddingFor===g.key || zbProfEdit===g.key) return true;
+      if(zbEditing && g.items.some(function(x){return x.id===zbEditing;})) return true;
+      var f=zbPF[g.key]||zbFilter;
+      return f==="all"||g.items.some(function(x){return x.status===f;});
+    });
+    var total=visGroups.length;
+    var visible=zbAdminExpanded?visGroups:visGroups.slice(0,ZB_ADMIN_LIMIT);
+    var cards=visible.map(function(g){ return zbPersonCard(g); }).join("");
     if(!total) cards='<p class="tip">这里还没有记录。</p>';
     else if(total>ZB_ADMIN_LIMIT){
       cards+='<button class="btn ghost block" data-zbmore="1" style="margin:2px 0 10px">'+
-        (zbAdminExpanded?'收起 ▲':'展开全部 · 共 '+total+' 条 ▼')+'</button>';
+        (zbAdminExpanded?'收起 ▲':'展开全部 · 共 '+total+' 人 ▼')+'</button>';
     }
 
     /* 一键导出：发货单（未发货）+ 全部数据 */
@@ -3162,11 +3337,11 @@ function renderZhoubian(){
       '<div class="field-hint" style="margin-top:8px">自带「会员」「星守护」，留还是删都可以；其他类目需要时自己手动添加。添加后会立刻保存，并出现在「添加周边记录」的下拉框里。</div>'+
     '</div>';
 
-    /* 新增记录（管理直接录入） */
-    var addCard='<div class="card">'+
+    /* 新增记录（管理直接录入）：正在行内编辑/给某人新增时先不渲染，避免表单输入框重名 */
+    var addCard=(zbAddingFor||zbEditing)?"":('<div class="card">'+
       '<h3><span>➕ 添加周边记录</span><small>仅管理员可新增 / 修改 / 删除</small></h3>'+
       zbFormHTML(null)+
-    '</div>';
+    '</div>');
 
     $("view").innerHTML=hero+switchBar+stats+filters+cards+exportCard+catCard+addCard;
     bindZhoubianAdmin();
@@ -3316,6 +3491,25 @@ function bindZhoubianAdmin(){
   });
   var saveBtn=$("zbFormSave");
   if(saveBtn) saveBtn.onclick=function(){
+    /* 给已有的人新增周边：沿用他的收货资料，只新增一条周边 */
+    if(zbAddingFor){
+      var g=zbGroupByKey(zbAddingFor); if(!g){ toast("找不到这个人的资料"); zbAddingFor=null; renderZhoubian(); return; }
+      var itemVal2=($("zbF_item")&&$("zbF_item").value)||"";
+      if(!itemVal2){ toast("请先在上方「🏷 周边类目」里添加一个类目"); return; }
+      var pr=g.profile;
+      var d2={phone:pr.phone, name:pr.name, douyin:pr.douyin, douyinId:pr.douyinId,
+        recvPhone:pr.recvPhone||pr.phone, recvAddr:pr.recvAddr,
+        item:itemVal2, status:$("zbF_status").value,
+        sentDate:($("zbF_sentDate").value||"").trim(), note:($("zbF_note").value||"").trim()};
+      if(d2.status==="sent"){
+        if(!d2.sentDate) d2.sentDate=todayStr();
+        d2.sentAt=(d2.sentDate===todayStr())?_nowStamp():d2.sentDate;
+      } else { d2.sentAt=""; }
+      d2.id=zbGenId(); d2.created=_nowStamp(); zbList.push(d2);
+      zbAddingFor=null; zbPF[g.key]="all"; zbOpenPerson=g.key;
+      saveZB(); toast("已为 "+(pr.douyin||pr.name||"TA")+" 新增周边："+itemVal2); renderZhoubian();
+      return;
+    }
     var ph=zbNormPhone($("zbF_phone").value);
     if(!ph){ toast("请填手机号"); return; }
     var itemVal=($("zbF_item")&&$("zbF_item").value)||"";
@@ -3340,10 +3534,45 @@ function bindZhoubianAdmin(){
     }
     saveZB(); renderZhoubian();
   };
-  if($("zbFormCancel")) $("zbFormCancel").onclick=function(){ zbEditing=null; renderZhoubian(); };
+  if($("zbFormCancel")) $("zbFormCancel").onclick=function(){ zbEditing=null; zbAddingFor=null; renderZhoubian(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbf]"),function(b){
-    b.onclick=function(){ zbFilter=b.dataset.zbf; zbAdminExpanded=false; renderZhoubian(); };
+    b.onclick=function(){ zbFilter=b.dataset.zbf; zbPF={}; zbAdminExpanded=false; zbAddingFor=null; zbProfEdit=null; zbEditing=null; renderZhoubian(); };
   });
+  /* 每个人的局部筛选：全部 / 未发货 / 已发货 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbpf]"),function(b){
+    b.onclick=function(){ zbPF[b.dataset.zbpf]=b.dataset.zbpfval; renderZhoubian(); };
+  });
+  /* 展开/收起某个人的收货信息 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbpdet]"),function(d){
+    d.addEventListener("toggle", function(){ zbOpenPerson=d.open?d.dataset.zbpdet:""; });
+  });
+  /* 给这个人继续新增周边 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbadditem]"),function(b){
+    b.onclick=function(){
+      zbAddingFor=b.dataset.zbadditem; zbEditing=null; zbProfEdit=null; zbOpenPerson=b.dataset.zbadditem;
+      renderZhoubian();
+      setTimeout(function(){
+        var el=document.getElementById("zbF_item");
+        if(el&&el.scrollIntoView){ try{ el.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ el.scrollIntoView(); } }
+      },60);
+    };
+  });
+  /* 修改某个人的收货资料（同步到他名下所有周边） */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbprofedit]"),function(b){
+    b.onclick=function(){ zbProfEdit=b.dataset.zbprofedit; zbAddingFor=null; zbEditing=null; zbOpenPerson=b.dataset.zbprofedit; renderZhoubian(); };
+  });
+  var pSave=$("zbPSave");
+  if(pSave) pSave.onclick=function(){
+    var g=zbGroupByKey(zbProfEdit); if(!g) return;
+    var ph=zbNormPhone($("zbP_phone").value);
+    if(!ph){ toast("请填手机号"); return; }
+    var np={phone:ph, name:($("zbP_name").value||"").trim(), douyin:($("zbP_douyin").value||"").trim(),
+      douyinId:($("zbP_douyinId").value||"").trim(), recvPhone:($("zbP_recvPhone").value||"").trim(),
+      recvAddr:($("zbP_recvAddr").value||"").trim()};
+    g.items.forEach(function(it){ Object.keys(np).forEach(function(k){ it[k]=np[k]; }); });
+    zbProfEdit=null; saveZB(); toast("已保存收货资料，TA 名下 "+g.items.length+" 件周边已同步"); renderZhoubian();
+  };
+  if($("zbPCancel")) $("zbPCancel").onclick=function(){ zbProfEdit=null; renderZhoubian(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbedit]"),function(b){
     b.onclick=function(){ zbEditing=b.dataset.zbedit; renderZhoubian(); };
   });
