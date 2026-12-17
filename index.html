@@ -707,6 +707,11 @@ input,select{font-family:inherit}
 .wheel-result{margin-top:16px;text-align:center}
 .wheel-result .wr-song{font-family:"Noto Serif SC",Georgia,serif;font-size:24px;margin-top:6px}
 .wheel-result .wr-tag{font-size:11px;color:var(--muted);letter-spacing:2px}
+.wheel-pick{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:0 0 2px;max-width:100%}
+.wp-pick{font-family:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1.4}
+.wp-pick em{font-style:normal;font-size:10px;color:var(--muted)}
+.wp-pick.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.wp-pick.on em{color:rgba(255,255,255,.85)}
 .wheel-list{display:flex;flex-direction:column}
 .witem{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .witem:last-child{border-bottom:0}
@@ -1624,6 +1629,7 @@ function applyCloudData(p){
   try{
     games = loadJSON(KEY_GAMES,null); if(!games||typeof games!=="object") games={};
     TPLS.forEach(function(t){ if(!Array.isArray(games[t])) games[t]=[]; });
+    try{ ensureWheels(); }catch(e0){}
     gameTpl = WHEEL_TABS.indexOf(loadJSON(KEY_GAMETPL,"wheel"))>=0?loadJSON(KEY_GAMETPL,"wheel"):"wheel";
     var _s=loadJSON(KEY_SETLIST,null); setlist=Array.isArray(_s)?_s:[];
     var _c=loadJSON(KEY_CHRON,null); chron=Array.isArray(_c)?_c:[];
@@ -2060,12 +2066,85 @@ var SEED_WHEEL=[
   {text:"富士相机",on:true},
   {text:"牛仔复古CD机",on:true}
 ];
-if(!games.wheel.length){ games.wheel=SEED_WHEEL.map(function(x){ return {id:x.id||Date.now()+Math.random(), text:x.text, on:x.on!==false}; }); }
+if(!games.wheel.length && (!Array.isArray(games.wheels)||!games.wheels.length)){ games.wheel=SEED_WHEEL.map(function(x){ return {id:x.id||Date.now()+Math.random(), text:x.text, on:x.on!==false}; }); }
 /* 飞行棋公开默认条目：序号 1–15，起点 start 不计格 */
 var SEED_BOARD=[];
 if(!games.board.length){ games.board=SEED_BOARD.map(function(x){ return {id:x.id||Date.now()+Math.random(), pos:x.pos, text:x.text, on:x.on!==false}; }); }
-function activeOf(t){ return games[t].filter(function(x){return x.on!==false;}); }
-function saveGames(){ saveJSON(KEY_GAMES,games); }
+
+/* ===== 多转盘：games.wheels = [{id,name,items:[{id,text,on}]}] =====
+   - 每个转盘有自己的名字和一组条目，页面顶部点名字切换（筛选）；
+   - 当前选中的转盘只记在本机（不影响云端/不触发“有修改”）；
+   - games.wheel 继续指向“当前转盘”的条目，兼容旧导出/备份逻辑。 */
+var KEY_WHEEL_ACTIVE="afei_wheel_active_v1";
+function _wheelActiveId(){ try{ return String(loadJSON(KEY_WHEEL_ACTIVE,"")||""); }catch(e){ return ""; } }
+function wheelActive(){
+  var ws=(games&&Array.isArray(games.wheels))?games.wheels:[];
+  var id=_wheelActiveId();
+  for(var i=0;i<ws.length;i++){ if(String(ws[i].id)===id) return ws[i]; }
+  return ws[0]||null;
+}
+function syncWheelLegacy(){
+  if(Array.isArray(games.wheels)&&games.wheels.length){
+    var aw=wheelActive(); if(!aw) return;
+    games.wheel=aw.items; games.wheelActiveId=aw.id;
+  }
+}
+function ensureWheels(){
+  if(!games||typeof games!=="object") games={};
+  if(!Array.isArray(games.wheels)||!games.wheels.length){
+    var legacy=(Array.isArray(games.wheel)&&games.wheel.length)?games.wheel.slice():SEED_WHEEL.map(function(x){ return {id:x.id||Date.now()+Math.random(), text:x.text, on:x.on!==false}; });
+    games.wheels=[{id:"w_main", name:"幸运转盘", items:legacy}];
+  }
+  games.wheels=games.wheels.filter(function(w){ return w&&typeof w==="object"; });
+  var seen={};
+  games.wheels.forEach(function(w,i){
+    w.name=String(w.name==null?"":w.name).trim()||("转盘 "+(i+1));
+    if(!w.id||seen[w.id]){ do{ w.id="w"+Date.now()+Math.floor(Math.random()*1e5); }while(seen[w.id]); }
+    seen[w.id]=1;
+    if(!Array.isArray(w.items)) w.items=[];
+  });
+  if(!games.wheels.length) games.wheels=[{id:"w_main",name:"幸运转盘",items:[]}];
+  var id=_wheelActiveId(), found=false;
+  for(var i=0;i<games.wheels.length;i++){ if(String(games.wheels[i].id)===id){ found=true; break; } }
+  if(!found){ try{ localStorage.setItem(KEY_WHEEL_ACTIVE, JSON.stringify(games.wheels[0].id)); }catch(e){} }
+  syncWheelLegacy();
+}
+function wheelSetActive(id){
+  try{ localStorage.setItem(KEY_WHEEL_ACTIVE, JSON.stringify(String(id))); }catch(e){}
+  if(typeof wheelState!=="undefined"&&wheelState){ wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; }
+  syncWheelLegacy();
+  try{ if(typeof wheel!=="undefined") wheel=games.wheel; }catch(e){}
+}
+ensureWheels();
+
+function activeOf(t){
+  if(t==="wheel"){ var aw=wheelActive(); return (aw?aw.items:[]).filter(function(x){return x.on!==false;}); }
+  return games[t].filter(function(x){return x.on!==false;});
+}
+function curGameList(t){ return t==="wheel"?(wheelActive().items||[]):games[t]; }
+function setGameList(t,arr){ if(t==="wheel"){ var aw=wheelActive(); if(aw) aw.items=arr; syncWheelLegacy(); } else games[t]=arr; }
+function serializeWheels(){
+  return (games.wheels||[]).map(function(w){
+    return {name:w.name, items:(w.items||[]).map(function(x){ return {text:x.text,on:x.on!==false}; })};
+  });
+}
+function mergeWheels(list){
+  if(!Array.isArray(list)||!games.wheels) return;
+  list.forEach(function(w){
+    if(!w||typeof w!=="object") return;
+    var name=String(w.name||"").trim()||"转盘";
+    var items=Array.isArray(w.items)?w.items:[];
+    var target=null;
+    games.wheels.forEach(function(x){ if(x.name===name) target=x; });
+    if(!target){ target={id:"w"+Date.now()+Math.floor(Math.random()*1e5), name:name, items:[]}; games.wheels.push(target); }
+    var e={}; target.items.forEach(function(x){ e[x.text]=1; });
+    items.forEach(function(x){
+      if(x&&x.text&&!e[x.text]){ target.items.push({id:Date.now()+Math.random(),text:x.text,on:x.on!==false}); e[x.text]=1; }
+    });
+  });
+  syncWheelLegacy();
+}
+function saveGames(){ syncWheelLegacy(); saveJSON(KEY_GAMES,games); }
 var wheel=games.wheel; // 兼容旧备份引用
 function saveWheel(){ saveGames(); }
 var WHEEL_TABS=["wheel","board","bomb"];
@@ -2489,7 +2568,8 @@ function fmtUpdText(s){
 var _localVer=parseInt(loadJSON(KEY_SEEDVER,0),10)||0;
 
 if(_localVer < SEED_VERSION){
-  games.wheel=SEED_WHEEL.map(function(x){ return {id:x.id||Date.now()+Math.random(),text:x.text,on:x.on!==false}; });
+  games.wheels=[{id:"w_main",name:"幸运转盘",items:SEED_WHEEL.map(function(x){ return {id:x.id||Date.now()+Math.random(),text:x.text,on:x.on!==false}; })}];
+  try{ wheelSetActive("w_main"); }catch(e0){}
   games.board=SEED_BOARD.map(function(x){ return {id:x.id||Date.now()+Math.random(),pos:x.pos,text:x.text,on:x.on!==false}; });
   setlist=SEED_SETLIST.map(function(x){ return {id:x.id||Date.now()+Math.random(),date:x.date,round:x.round,time:x.time,song:x.song}; });
   extra=SEED_EXTRA.map(function(x){ return {name:x.name,genre:x.genre,bvid:"",url:"",pinyin:"",rand:true}; });
@@ -3611,7 +3691,7 @@ $("bigClose").onclick=closeBig;
 $("bigMask").addEventListener("click",function(e){ if(e.target===$("bigMask")) closeBig(); });
 
 /* ================= 多玩法：转盘 / 飞行棋 / 抽签筒 ================= */
-var wheelState={angle:0,hit:null,spinning:false};
+var wheelState={angle:0,hit:null,spinning:false,order:null,wkey:""};
 var boardPos=-1, boardHistory=[];
 var boardState={lastStep:0,rolling:false,rolled:false,pending:0,moving:false,dir:1};
 var bombState={bomb:0,low:1,high:100,history:[],solved:false};
@@ -3641,7 +3721,13 @@ function rerenderCur(){ renderWheel(); }
 function stageHTML(tpl){
   var items=activeOf(tpl);
   if(tpl==="wheel"){
+    var awPick=wheelActive();
+    var pickHTML='<div class="wheel-pick" id="wheelPick">'+(games.wheels||[]).map(function(w){
+      var on=awPick&&String(w.id)===String(awPick.id);
+      return '<button type="button" class="wp-pick'+(on?" on":"")+'" data-wsel="'+esc(w.id)+'">'+esc(w.name)+'<em>'+w.items.filter(function(x){return x.on!==false;}).length+'</em></button>';
+    }).join('')+'</div>';
     return '<div class="wheel-stage">'+
+      pickHTML+
       '<div class="wheel-wrap">'+
         '<div class="wheel-deco" aria-hidden="true"><i class="d1">✨</i><i class="d2">🎶</i><i class="d3">🎧</i><i class="d4">🌙</i><i class="d5">✨</i><i class="d6">🌙</i><i class="d7">🎶</i><i class="d8">🎧</i></div>'+
         '<div class="wheel-pointer"><img class="wp-bfly" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LDW2baKtgoxBj4x4TslcvVAxnsb" alt="蝴蝶"><span class="wp-stem"></span><span class="wp-arrow"></span></div>'+
@@ -3711,6 +3797,27 @@ function stageHTML(tpl){
     '</div>';
   }
 }
+function wheelAdminCardHTML(){
+  var aw=wheelActive();
+  var chips=(games.wheels||[]).map(function(w){
+    var on=aw&&String(w.id)===String(aw.id);
+    return '<button type="button" class="wp-pick'+(on?" on":"")+'" data-wsel="'+esc(w.id)+'">'+esc(w.name)+'<em>'+w.items.filter(function(x){return x.on!==false;}).length+'</em></button>';
+  }).join('');
+  var delBtn=(games.wheels.length>1)
+    ? '<button type="button" class="btn ghost block zb-delperson-btn" id="wDelBtn" style="margin-top:4px">🗑 删除当前转盘「'+esc(aw?aw.name:"")+'」</button>'
+    : '<div class="field-hint" style="margin-top:4px">现在只有一个转盘，至少保留一个，所以不能删；新建第二个后这里会出现删除按钮。</div>';
+  return '<div class="card">'+
+    '<h3><span>🎡 我的转盘</span><span class="badge on">可以建多个</span></h3>'+
+    '<div class="wheel-pick" style="justify-content:flex-start;margin:2px 0 12px">'+chips+'</div>'+
+    '<div class="field"><label>给当前转盘改名字</label>'+
+      '<div class="row" style="gap:8px"><input id="wRenName" maxlength="16" value="'+esc(aw?aw.name:"")+'" placeholder="转盘名字"><button type="button" class="btn ghost" id="wRenBtn" style="flex:0 0 auto">改名</button></div>'+
+      '<div class="field-hint" style="margin-top:6px">名字会显示在上面的筛选里，点哪个名字就显示哪个转盘。</div></div>'+
+    '<div class="field"><label>新建一个转盘</label>'+
+      '<div class="row" style="gap:8px"><input id="wNewName" maxlength="16" placeholder="新转盘名字，如：抽歌转盘"><button type="button" class="btn primary" id="wNewBtn" style="flex:0 0 auto">＋ 新建</button></div>'+
+      '<div class="field-hint" style="margin-top:6px">新转盘是空白的，建好后就在当前选中它，在下面「条目管理」给它添加自己的奖项。</div></div>'+
+    delBtn+
+  '</div>';
+}
 function adminPanelHTML(){
   var posField="";
   if(curTpl==="board"){
@@ -3718,7 +3825,7 @@ function adminPanelHTML(){
     for(var n=1;n<=BOARD_CELLS;n++){ opts+='<option value="'+n+'">序号 '+n+' 格</option>'; }
     posField='<div class="field"><label>指定放到第几格（起点 start 不计格）</label><select id="gPos">'+opts+'</select></div>';
   }
-  return '<div class="card">'+
+  return (curTpl==="wheel"?wheelAdminCardHTML():"")+'<div class="card">'+
     '<h3><span>🎟 '+TPL_META[curTpl].name+' 条目管理</span><span class="badge on">可编辑</span></h3>'+
     '<div class="field"><label>添加条目（奖项 / 福利 / 惩罚 / 话题 / 格子）</label><input id="gText" placeholder="例：免唱一首 / 点一首 / 真心话"></div>'+
     posField+
@@ -3728,7 +3835,7 @@ function adminPanelHTML(){
   '</div>';
 }
 function gameListHTML(){
-  var list=games[curTpl];
+  var list=curGameList(curTpl);
   if(!list.length) return '<div class="empty">还没有条目，先在上方添加</div>';
   return list.map(function(w,i){
     var pp=(typeof w.pos==="number")?w.pos:(i+1);
@@ -3743,6 +3850,12 @@ function gameListHTML(){
 function bindStage(tpl){
   Array.prototype.forEach.call(document.querySelectorAll(".tpl"),function(b){
     b.onclick=function(){ setTpl(b.dataset.tpl); renderWheel(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wsel]"),function(b){
+    b.onclick=function(){
+      if(wheelState.spinning){ toast("转盘正在转，等它停下再换"); return; }
+      wheelSetActive(b.dataset.wsel); renderWheel();
+    };
   });
   var spin=$("btnWheelSpin"), roll=$("btnBoardRoll");
   if(tpl==="wheel"){ paintWheel(); if(spin) spin.onclick=spinWheel; }
@@ -3773,32 +3886,95 @@ function bindAdmin(){
       if(exist){ exist.text=t; exist.on=true; toast("已更新序号 "+p+" 格"); }
       else{ games.board.push({id:Date.now()+Math.random(),pos:p,text:t,on:true}); toast("已放到序号 "+p+" 格"); }
     } else {
-      games[curTpl].push({id:Date.now()+Math.random(),text:t,on:true});
+      curGameList(curTpl).push({id:Date.now()+Math.random(),text:t,on:true});
     }
     saveGames();
     $("gText").value=""; rerenderCur();
   };
   $("btnGameClear").onclick=function(){
-    if(!games[curTpl].length){ toast("已经是空的"); return; }
-    games[curTpl]=[];
-    if(curTpl==="wheel") wheelState.hit=null;
+    if(!curGameList(curTpl).length){ toast("已经是空的"); return; }
+    setGameList(curTpl,[]);
+    if(curTpl==="wheel"){ wheelState.hit=null; wheelState.order=null; }
     if(curTpl==="board"){ boardPos=-1; boardHistory=[]; }
     saveGames(); rerenderCur(); toast("已清空，可重新录入");
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-gid]"),function(b){
     b.onclick=function(){
-      var id=Number(b.dataset.gid), list=games[curTpl], it=list.find(function(x){return x.id===id;});
+      var id=Number(b.dataset.gid), list=curGameList(curTpl), it=list.find(function(x){return x.id===id;});
       if(!it) return;
       if(b.dataset.act==="toggle"){ it.on=!it.on; }
-      else{ games[curTpl]=list.filter(function(x){return x.id!==id;}); }
+      else{ setGameList(curTpl, list.filter(function(x){return x.id!==id;})); }
       saveGames(); rerenderCur();
     };
   });
+  if(curTpl==="wheel"){
+    /* 改名 */
+    if($("wRenBtn")) $("wRenBtn").onclick=function(){
+      var v=($("wRenName").value||"").trim(); var aw=wheelActive(); if(!aw) return;
+      if(!v){ toast("先填转盘名字"); return; }
+      if(games.wheels.some(function(w){ return String(w.id)!==String(aw.id) && w.name===v; })){ toast("已经有同名转盘了，换个名字"); return; }
+      if(v===aw.name){ toast("名字没有变"); return; }
+      aw.name=v; saveGames(); rerenderCur(); toast("已改名为「"+v+"」");
+    };
+    /* 新建 */
+    if($("wNewBtn")) $("wNewBtn").onclick=function(){
+      var v=($("wNewName").value||"").trim();
+      if(!v){ toast("先填新转盘的名字"); return; }
+      if(games.wheels.some(function(w){ return w.name===v; })){ toast("已经有同名转盘了，换个名字"); return; }
+      var nw={id:"w"+Date.now()+Math.floor(Math.random()*1000), name:v, items:[]};
+      games.wheels.push(nw);
+      wheelSetActive(nw.id);
+      saveGames(); rerenderCur(); toast("已新建转盘「"+v+"」，在下面给它添加条目");
+    };
+    /* 删除当前转盘 */
+    if($("wDelBtn")) $("wDelBtn").onclick=function(){
+      var aw=wheelActive(); if(!aw) return;
+      if(games.wheels.length<=1){ toast("至少保留一个转盘"); return; }
+      askConfirm("删除转盘「"+aw.name+"」？","里面 "+aw.items.length+" 个条目会一起删掉，删了找不回来；其他转盘不受影响。",function(){
+        games.wheels=games.wheels.filter(function(w){ return String(w.id)!==String(aw.id); });
+        if(!games.wheels.length) games.wheels=[{id:"w_main",name:"幸运转盘",items:[]}];
+        wheelSetActive(games.wheels[0].id);
+        saveGames(); rerenderCur(); toast("已删除转盘「"+aw.name+"」");
+      },"是，删除");
+    };
+  }
+}
+/* 真随机工具：优先 crypto 随机数，避免出现固定规律 */
+function rndInt(n){
+  n=Math.max(1,Math.floor(n));
+  try{
+    if(window.crypto&&crypto.getRandomValues){
+      var a=new Uint32Array(1), lim=Math.floor(4294967296/n)*n, v;
+      do{ crypto.getRandomValues(a); v=a[0]; }while(v>=lim);
+      return v%n;
+    }
+  }catch(e){}
+  return Math.floor(Math.random()*n);
+}
+function shuffleArr(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=rndInt(i+1), t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+/* 当前画面上的扇区顺序：每次开转都会打乱一次，不再是固定顺序 */
+function wheelShownItems(){
+  var items=activeOf("wheel");
+  var o=wheelState.order;
+  if(o&&wheelState.wkey && wheelState.wkey===String(wheelActive().id) && o.length===items.length){
+    var ok=true;
+    for(var i=0;i<items.length;i++){
+      var f=false;
+      for(var j=0;j<o.length;j++){ if(o[j]&&o[j].id===items[i].id){ f=true; break; } }
+      if(!f){ ok=false; break; }
+    }
+    if(ok) return o;
+  }
+  return items;
 }
 function paintWheel(){
   var cv=$("wheelCanvas"); if(!cv) return;
   var ctx=cv.getContext("2d");
-  var items=activeOf("wheel"), n=Math.max(items.length,1);
+  var items=wheelShownItems(), n=Math.max(items.length,1);
   var W=cv.width, H=cv.height, cx=W/2, cy=H/2, R=W/2-4;
   ctx.clearRect(0,0,W,H);
   var seg=2*Math.PI/n;
@@ -3820,18 +3996,23 @@ function spinWheel(){
   if(!items.length){ toast("转盘还没有条目，请管理员先添加"); return; }
   if(wheelState.spinning) return;
   wheelState.spinning=true;
-  var n=items.length, seg=360/n;
-  var idx=Math.floor(Math.random()*n);
+  /* 每次开转前先把扇区顺序重新洗乱，再随机抽一个位置 → 没有固定顺序、没有固定落点 */
+  var shown=shuffleArr(items);
+  wheelState.order=shown; wheelState.wkey=String(wheelActive().id);
+  paintWheel();
+  var n=shown.length, seg=360/n;
+  var idx=rndInt(n);
   var center=idx*seg+seg/2;
-  var offset=(Math.random()-0.5)*seg*0.6;
+  var offset=(rndInt(1000)/1000-0.5)*seg*0.82;
   var align=(360-center+offset);
   var cur=((wheelState.angle%360)+360)%360;
   var diff=((align-cur)+360)%360;
-  wheelState.angle += 360*5 + diff;
+  var rounds=5+rndInt(3);   /* 每次 5～7 圈也随机 */
+  wheelState.angle += 360*rounds + diff;
   var disc=$("wheelDisc"); disc.style.transform="rotate("+wheelState.angle+"deg)";
   setTimeout(function(){
     if(route!=="wheel"){ wheelState.spinning=false; return; }
-    wheelState.hit=items[idx]; wheelState.spinning=false;
+    wheelState.hit=shown[idx]; wheelState.spinning=false;
     var r=$("wheelResult");
     if(r) r.innerHTML='<div class="wr-tag">🎉 恭喜中奖</div><div class="wr-song">'+esc(wheelState.hit.text)+'</div>';
     confetti(30);
@@ -6798,6 +6979,7 @@ function renderAdmin(){
     return {app:"afei-fun-lounge",version:4,exported:Date.now(),
       songs:extra,
       wheel:wheelDelta,
+      wheels:serializeWheels(),
       games:{wheel:wheelDelta,board:boardDelta},
       setlist:setlistDelta,
       chronicle:chron,
@@ -6825,6 +7007,8 @@ function renderAdmin(){
     }
     if(d.games&&typeof d.games==="object"){ TPLS.forEach(function(t){ mergeTpl(t,d.games[t]); }); }
     mergeTpl("wheel",d.wheel);
+    if(Array.isArray(d.wheels)) mergeWheels(d.wheels);
+    if(d.games&&Array.isArray(d.games.wheels)) mergeWheels(d.games.wheels);
     var sexist={}; setlist.forEach(function(x){sexist[(x.date||"")+"|"+x.song]=1;});
     (d.setlist||[]).forEach(function(x){
       if(x&&x.song&&!sexist[(x.date||"")+"|"+x.song]){ setlist.push({id:Date.now()+Math.random(),date:x.date||"",round:x.round||"",time:x.time||"",song:x.song}); sexist[(x.date||"")+"|"+x.song]=1; }
@@ -7222,7 +7406,7 @@ function renderAdmin(){
     }
     if(k==="wheel"){
       var warr=mode==="delta"?diffTpl("wheel",SEED_WHEEL):games.wheel;
-      return {wheel:warr.map(function(x){return {text:x.text,on:x.on!==false};})};
+      return {wheel:warr.map(function(x){return {text:x.text,on:x.on!==false};}), wheels:serializeWheels()};
     }
     if(k==="board"){
       var barr=mode==="delta"?diffTpl("board",SEED_BOARD):games.board;
@@ -7249,8 +7433,8 @@ function renderAdmin(){
           p4=bkPick("setlist","full"), p5=bkPick("chronicle","full"), p6=bkPick("profile","full"),
           p7=bkPick("zhoubian","full");
       return Object.assign(all,{
-        songs:p1.songs, wheel:p2.wheel,
-        games:{wheel:p2.wheel, board:p3.games.board},
+        songs:p1.songs, wheel:p2.wheel, wheels:p2.wheels,
+        games:{wheel:p2.wheel, board:p3.games.board, wheels:p2.wheels},
         setlist:p4.setlist, chronicle:p5.chronicle, profile:p6.profile, solo:(solo||[]).map(function(r){ return {id:r.id,date:r.date||"",time:r.time||"",lines:soloLines(r)}; }),
         zhoubian:p7.zhoubian, zb_items:p7.zb_items, songtags:p7.songtags, messages:msgsPub.slice()
       });
