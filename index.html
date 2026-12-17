@@ -176,6 +176,20 @@ input,select{font-family:inherit}
 .bvplay:hover{transform:scale(1.12) rotate(-6deg);box-shadow:0 4px 10px rgba(251,123,162,.6)}
 .bvplay:active{transform:scale(.94)}
 .bvplay svg{width:12px;height:12px;margin-left:1px;display:block}
+.bvplay{border:0;padding:0;cursor:pointer}
+/* B站录屏页内播放弹层：点开即播，点叉关闭回到网页，不跳外站 */
+#bvMask{position:fixed;inset:0;z-index:9999;background:rgba(8,12,20,.92);display:none;align-items:center;justify-content:center;padding:10px;-webkit-tap-highlight-color:transparent}
+#bvMask.show{display:flex}
+#bvBox{width:min(96vw,980px,calc(90vh * 16 / 9));background:#0d1117;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.65);display:flex;flex-direction:column}
+#bvBar{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;background:#12161d}
+#bvTitle{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#e9eef5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bvClose{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#bvClose:active{transform:scale(.92)}
+#bvFrameWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+#bvFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#bvTip{padding:8px 12px;font-size:11.5px;color:#9aa7b6;text-align:center;background:#12161d}
+@media (orientation:landscape){#bvTip{display:none}}
+
 
 /* 个播（阿喃专属更新版） */
 .solo-hero{display:flex;gap:12px;align-items:center;padding:11px 12px;margin:2px 0 13px;border-radius:20px;
@@ -874,12 +888,31 @@ function runCloudSync(force){
       return Promise.resolve({failed:true,err:lastErr});
     }
     return fetchOneCloud(urls[i]).then(function(p){
+      var dirty="", lastupd="";
+      try{ dirty=String(loadJSON(KEY_DIRTY,"")||""); }catch(e){}
+      try{ lastupd=String(loadJSON(KEY_LASTUPD,"")||""); }catch(e){}
+      var ct=(p&&typeof p.t==="string")?p.t:"";
+      /* 旧版本保存的数据只有更新时间没有标记：只要本机改得比云端新，同样保护 */
+      if(!dirty && _validStamp(lastupd) && ct && lastupd>ct) dirty=lastupd;
+      if(dirty && (!ct || dirty>ct)){
+        var notified="";
+        try{ notified=String(loadJSON("afei_dirty_notified_v1","")||""); }catch(e){}
+        if(notified!==dirty){
+          try{ localStorage.setItem("afei_dirty_notified_v1", JSON.stringify(dirty)); }catch(e){}
+          syncBar("📝 本机有还没上传云端的修改，已保留本机数据",
+            "你添加/修改的内容还在。想让大家也看到：到「管理」页点「下载当前数据（飞.json）」，把下载的文件上传到 GitHub 仓库覆盖旧的 飞.json，然后再刷新本页即可。",
+            "warn");
+        }
+        return {ok:false,pending:true};
+      }
       var r=applyCloudData(p);
+      try{ localStorage.removeItem(KEY_DIRTY); localStorage.removeItem("afei_dirty_notified_v1"); }catch(e){}
       try{ paint(); }catch(e){}
-      var when=r.stamp?("（数据时间 "+r.stamp+"）"):"";
-      syncBar("✅ 已同步云端最新数据"+when,
-        "本机数据已更新为维护者发布的最新版本，共写入 "+r.cnt+" 组数据。刷新页面也会自动同步。");
-      toast("已同步云端数据");
+      /* 自动同步成功时不再弹提示，避免每次打开都打扰；手动点「立即同步」才提示 */
+      if(force){
+        var when=r.stamp?("（数据时间 "+r.stamp+"）"):"";
+        toast("已同步云端最新数据"+when);
+      }
       return {ok:true,url:urls[i],result:r};
     },function(e){
       if(CLOUD_DEBUG) console.warn("[cloud] 地址失败", urls[i], e);
@@ -922,11 +955,16 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){retu
 function loadJSON(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 /* 会触发“最近更新时间”的数据键：转盘/曲库、排挡、纪事、新增曲库、小档案、个播、周边/类目 */
 var UPD_KEYS=["afei_games_v1","afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_profile_v1","afei_solo_v1","afei_zhoubian_v1","afei_zb_items_v1"];
+var KEY_DIRTY="afei_local_dirty_v1";   /* 本机有尚未上传云端的修改时记录时间 */
 function saveJSON(k,v){
   try{
     localStorage.setItem(k,JSON.stringify(v));
     if(window.__booted && UPD_KEYS.indexOf(k)>=0){
-      try{ localStorage.setItem(KEY_LASTUPD, JSON.stringify(_nowStamp())); }catch(e){}
+      try{
+        var st=_nowStamp();
+        localStorage.setItem(KEY_LASTUPD, JSON.stringify(st));
+        localStorage.setItem(KEY_DIRTY, JSON.stringify(st));
+      }catch(e){}
     }
     return true;
   }catch(e){ return false; }
@@ -1524,21 +1562,29 @@ function hashPw(s){ var h=0,i,str="afei$"+s; for(i=0;i<str.length;i++){ h=(h*31+
 })();
 var Admin={
   hasPassword:function(){ try{ return !!localStorage.getItem(KEY_PW); }catch(e){ return false; } },
-  isAdmin:function(){ try{ return sessionStorage.getItem(KEY_OK)==="1"; }catch(e){ return false; } },
+  isAdmin:function(){ try{
+    if(sessionStorage.getItem(KEY_OK)==="1") return true;
+    var raw=localStorage.getItem(KEY_OK);
+    if(raw==="1") return true;
+    /* 兼容旧版带过期时间的记录：统一升级成“直到退出管理才失效” */
+    if(raw){ try{ var o=JSON.parse(raw); if(o){ localStorage.setItem(KEY_OK,"1"); return true; } }catch(e){} }
+    return false;
+  }catch(e){ return false; } },
+  remember:function(){ try{ localStorage.setItem(KEY_OK,"1"); }catch(e){} },
   unlock:function(p){
     if(!Admin.hasPassword()){
       if(p!==DEFAULT_PW) return false;
       Admin.setPassword(p); return true;
     }
-    if(localStorage.getItem(KEY_PW)===hashPw(p)){ sessionStorage.setItem(KEY_OK,"1"); return true; }
+    if(localStorage.getItem(KEY_PW)===hashPw(p)){ sessionStorage.setItem(KEY_OK,"1"); Admin.remember(); return true; }
     return false;
   },
-  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); sessionStorage.setItem(KEY_OK,"1"); }catch(e){} },
+  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); sessionStorage.setItem(KEY_OK,"1"); Admin.remember(); }catch(e){} },
   changePassword:function(oldp,newp){
     if(Admin.hasPassword() && localStorage.getItem(KEY_PW)!==hashPw(oldp)) return false;
     Admin.setPassword(newp); return true;
   },
-  lock:function(){ try{ sessionStorage.removeItem(KEY_OK); }catch(e){} }
+  lock:function(){ try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK); }catch(e){} }
 };
 function openPw(tip){
   $("pwTip").textContent=tip||"输入管理员密码，解锁后才能添加歌曲。";
@@ -2274,6 +2320,53 @@ function normBV(raw){
 }
 /* 生成 B 站视频播放链接 */
 function bvUrl(bv){ return "https://www.bilibili.com/video/"+bv; }
+/* 页内播放器地址：只播这一个视频、不显示推荐；autoplay=1 点开即播 */
+function bvPlayerUrl(bv){
+  return "https://player.bilibili.com/player.html?bvid="+encodeURIComponent(bv)+"&page=1&p=1&high_quality=1&danmaku=0&autoplay=1";
+}
+function bvMaskEnsure(){
+  var mask=document.getElementById("bvMask");
+  if(mask) return mask;
+  mask=document.createElement("div");
+  mask.id="bvMask";
+  mask.innerHTML='<div id="bvBox" role="dialog" aria-modal="true" aria-label="B站录屏播放">'+
+    '<div id="bvBar"><span id="bvTitle">B站录屏</span><button type="button" id="bvClose" aria-label="关闭播放">✕</button></div>'+
+    '<div id="bvFrameWrap"><iframe id="bvFrame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkit-playsinline playsinline sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe></div>'+
+    '<div id="bvTip">点右上角 ✕ 关闭播放，回到音趣小馆</div>'+
+    '</div>';
+  document.body.appendChild(mask);
+  mask.addEventListener("click", function(e){ if(e.target===mask) closeBvPlayer(); });
+  mask.querySelector("#bvClose").addEventListener("click", closeBvPlayer);
+  return mask;
+}
+function openBvPlayer(bv,title){
+  var b=normBV(bv);
+  if(!b){ toast("这条排档还没填 BV 号"); return; }
+  var mask=bvMaskEnsure();
+  document.getElementById("bvTitle").textContent=title||b;
+  document.getElementById("bvFrame").src=bvPlayerUrl(b);
+  mask.classList.add("show");
+  try{ document.documentElement.style.overflow="hidden"; document.body.style.overflow="hidden"; }catch(e){}
+}
+function closeBvPlayer(){
+  var mask=document.getElementById("bvMask");
+  if(!mask) return;
+  mask.classList.remove("show");
+  var f=document.getElementById("bvFrame");
+  if(f) f.src="about:blank";
+  try{ document.documentElement.style.overflow=""; document.body.style.overflow=""; }catch(e){}
+}
+document.addEventListener("click", function(e){
+  var t=e.target;
+  var btn=(t&&t.closest)?t.closest(".bvplay"):null;
+  if(btn){
+    e.preventDefault();
+    openBvPlayer(btn.getAttribute("data-bv")||"", btn.getAttribute("data-title")||"");
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" || e.keyCode===27) closeBvPlayer();
+});
 function buildTime(hour, round){
   var h=(hour||"").toString().replace(/[^0-9]/g,"");
   if(!h||!round) return "";
@@ -2526,7 +2619,7 @@ function renderSetlist(){
       var r=parseRound(it);
       var prefix=r? esc(r)+"：" : "";
       var bv=normBV(it.bv);
-      var play=bv? '<a class="bvplay" href="'+esc(bvUrl(bv))+'" target="_blank" rel="noopener" title="点开看B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></a>' : "";
+      var play=bv? '<button type="button" class="bvplay" data-bv="'+esc(bv)+'" data-title="'+esc((it.song||"")+(date?" · "+date:"")+(time?" "+time:"")) +'" title="页内播放B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
       return '<div class="grow"><span class="nm">'+prefix+esc(it.song)+'</span>'+play+'</div>';
     }).join("");
     return '<div class="set-group"><div class="sg-head"><span class="sg-date">'+esc(date)+(time?' · '+esc(time):"")+'</span>'+
