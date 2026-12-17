@@ -434,6 +434,15 @@ input,select{font-family:inherit}
 .zb-me-det .zb-caret{display:inline-block;transition:transform .15s}
 .zb-me-det[open] .zb-caret{transform:rotate(180deg)}
 .zb-me-detail{margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.pw-secret{-webkit-text-security:disc;text-security:disc;letter-spacing:1px}
+.zb-me-card .zb-ptitle{display:flex;align-items:center;gap:6px}
+.zb-mtabs{display:flex;gap:7px;margin:8px 0 5px}
+.zb-mtabs button{flex:1;font-size:12px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer;font-family:inherit;font-weight:500;transition:background .15s,color .15s}
+.zb-mtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.zb-mitem{border-top:1px dashed var(--line);padding:9px 0 3px}
+.zb-mitem:first-child{border-top:0;padding-top:4px}
+.zb-mitem .zb-top{margin-bottom:3px}
+.zb-mitem .zb-item{font-weight:700;font-size:13.5px;color:var(--ink)}
 .zb-apply-textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px;font-size:12px;line-height:1.6;min-height:70px;-webkit-user-select:text;user-select:text;touch-action:auto}
 
 /* tabbar */
@@ -1179,7 +1188,7 @@ input,select{font-family:inherit}
   <div class="pcard" data-inspector-id="html:d3b72785:50">
     <h4 data-inspector-id="html:d3b72785:51">管理员验证</h4>
     <p id="pwTip" data-inspector-id="html:d3b72785:52">输入管理员密码，解锁后才能添加歌曲。</p>
-    <input id="pwInput" type="password" placeholder="管理员密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" name="afei_admin_code" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-inspector-id="html:d3b72785:53">
+    <input id="pwInput" type="text" class="pw-secret" placeholder="管理员密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" name="afei_admin_code" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none" readonly data-inspector-id="html:d3b72785:53">
     <div class="err" id="pwErr" data-inspector-id="html:d3b72785:54">密码不对，再试一次</div>
     <div class="btns" data-inspector-id="html:d3b72785:55">
       <button type="button" id="pwCancel" data-inspector-id="html:d3b72785:56">取消</button>
@@ -1759,8 +1768,10 @@ var DEFAULT_PW="0929";
 var KEY_ZB="afei_zhoubian_v1";          /* 周边记录：发布到云端，所有人共享 */
 var KEY_ZB_ME="afei_zhoubian_me_v1";     /* 本机登录的手机号（仅本机，用于筛选“我的”） */
 var zbList=loadJSON(KEY_ZB,null); if(!Array.isArray(zbList)) zbList=[];
-var zbMe=""; try{ zbMe=localStorage.getItem(KEY_ZB_ME)||""; }catch(e){}
+var zbMe=""; try{ zbMe=sessionStorage.getItem(KEY_ZB_ME)||""; localStorage.removeItem(KEY_ZB_ME); }catch(e){}
 var zbMeFull=false;   /* 个人视图：是否显示完整收货信息（默认打码） */
+var zbMeOpen=false;   /* 个人视图：收货信息是否展开 */
+var zbMeTab="";       /* 个人视图：周边明细当前查看 未发货/已发货 */
 function zbMaskName(v){
   var t=String(v||"").trim(); if(!t) return "未填写";
   return t.charAt(0)+"**";
@@ -2405,14 +2416,35 @@ var Admin={
     if(Admin.hasPassword() && localStorage.getItem(KEY_PW)!==hashPw(oldp)) return false;
     Admin.setPassword(newp); return true;
   },
-  lock:function(){ try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK); }catch(e){} }
+  lock:function(){ try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK);
+    sessionStorage.removeItem(KEY_ZB_ME); localStorage.removeItem(KEY_ZB_ME);
+    zbMe=""; zbMeFull=false; zbMeOpen=false; zbMeTab=""; }catch(e){} }
 };
+function pwSecretArm(el){
+  if(!el || el._pwArmed) return;
+  el._pwArmed=1;
+  el.setAttribute("readonly","");
+  el.setAttribute("name","afei_code_"+Math.random().toString(36).slice(2,8));
+  var arm=function(){
+    if(el.hasAttribute("readonly")){
+      el.removeAttribute("readonly");
+      el.setAttribute("name","afei_code_"+Math.random().toString(36).slice(2,8));
+      setTimeout(function(){ try{ el.focus(); }catch(e){} },0);
+    }
+  };
+  el.addEventListener("pointerdown",arm);
+  el.addEventListener("click",arm);
+}
 function openPw(tip){
   $("pwTip").textContent=tip||"输入管理员密码，解锁后才能添加歌曲。";
   $("pwErr").style.display="none";
-  $("pwInput").value="";
+  var _pi=$("pwInput");
+  _pi.value="";
+  _pi.setAttribute("readonly","");
+  _pi.setAttribute("name","afei_code_"+Math.random().toString(36).slice(2,8));
+  pwSecretArm(_pi);
   $("pwMask").classList.add("show");
-  setTimeout(function(){ try{$("pwInput").focus();}catch(e){} },150);
+  /* 打开时不自动聚焦密码框，避免浏览器/密码管理器弹出之前输入过的内容 */
   function submit(){
     var v=($("pwInput").value||"").trim(); if(!v) return;
     if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=false; zbPF={}; zbSearch=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){} toast("已解锁"); paint(); }
@@ -4891,8 +4923,8 @@ function renderZhoubian(){
       '<div class="ms"><b>'+mS+'</b><small>已发货</small></div>'+
       '<div class="ms"><b>'+mW+'</b><small>未发货</small></div>'+
     '</div>';
-    var mineCards=mine.slice().reverse().map(function(x){ return zbMeCard(x); }).join("");
-    if(!mine.length) mineCards='<p class="tip">这个手机号下暂时没有周边记录。信息由管理员统一录入，如需新增或修改请联系管理员。</p>';
+    var minePr=zbProfileFrom(mine);
+    var mineCards=mine.length?zbMePersonCard(minePr,mine):'<p class="tip">这个手机号下暂时没有周边记录。信息由管理员统一录入，如需新增或修改请联系管理员。</p>';
     var noteCard='<div class="card" style="margin-top:6px">'+
       '<div class="field-hint">🔒 这里只显示<code>'+esc(mePhone)+'</code>名下的周边，看不到其他人的信息。默认只显示抖音名和周边内容；点开抖音名可以看收货信息，姓名/电话/地址默认打码，需要时点「显示完整信息」查看。</div>'+
     '</div>';
@@ -4935,25 +4967,43 @@ function zbAdminCard(x){
     ops+'</div>';
 }
 
-/* —— 个人视角：单条记录卡片 ——
-   默认只显示「抖音名 + 周边内容」；点抖音名展开 抖音ID / 联系电话 / 收货姓名 / 收货地址 等 */
-function zbMeCard(x){
-  var rows='';
+/* —— 个人视角：同一人合并成一张卡片，底部可按未发货/已发货查看周边明细 —— */
+function zbMePersonCard(pr, items){
   var full=!!zbMeFull;
-  rows+='<div class="zb-line"><b>抖音ID：</b>'+esc(x.douyinId||"未填写")+'</div>';
-  rows+='<div class="zb-line"><b>联系电话：</b>'+esc(full?(x.recvPhone||"未填写"):zbMaskPhone(x.recvPhone||x.phone))+'</div>';
-  rows+='<div class="zb-line"><b>收货姓名：</b>'+esc(full?(x.name||"未填写"):zbMaskName(x.name))+'</div>';
-  rows+='<div class="zb-line"><b>收货地址：</b>'+esc(full?(x.recvAddr||"未填写"):zbMaskAddr(x.recvAddr))+'</div>';
-  if(x.status==="sent"&&x.sentDate) rows+='<div class="zb-line"><b>发货日期：</b>'+esc(x.sentDate)+'</div>';
-  if(x.note) rows+='<div class="zb-line"><b>备注：</b>'+esc(x.note)+'</div>';
+  var list=items.slice().sort(function(a,b){ return String(b.created||"").localeCompare(String(a.created||"")); });
+  var total=list.length;
+  var cntW=list.filter(function(x){ return x.status==="wait"; }).length;
+  var cntS=list.filter(function(x){ return x.status==="sent"; }).length;
+  var tab=(zbMeTab==="wait"||zbMeTab==="sent")?zbMeTab:(cntW?"wait":"sent");
+  var rows='';
+  rows+='<div class="zb-line"><b>抖音ID：</b>'+esc(pr.douyinId||"未填写")+'</div>';
+  rows+='<div class="zb-line"><b>联系电话：</b>'+esc(full?(pr.recvPhone||pr.phone||"未填写"):zbMaskPhone(pr.recvPhone||pr.phone))+'</div>';
+  rows+='<div class="zb-line"><b>收货姓名：</b>'+esc(full?(pr.name||"未填写"):zbMaskName(pr.name))+'</div>';
+  rows+='<div class="zb-line"><b>收货地址：</b>'+esc(full?(pr.recvAddr||"未填写"):zbMaskAddr(pr.recvAddr))+'</div>';
   rows+='<button class="btn ghost zb-mefull" data-zbmefull="1">'+(full?"🙈 隐藏完整信息":"👁 显示完整信息")+'</button>';
-  return '<div class="zb-card">'+
-    '<div class="zb-top"><span class="zb-item">🎁 '+esc(x.item||"周边")+'</span>'+zbStatusBadge(x.status)+'</div>'+
-    '<details class="zb-me-det"'+(zbMeFull?' open':'')+'>'+
-      '<summary><span class="zb-douyin">抖音名：'+esc(x.douyin||x.name||"未填写")+'</span>'+
-        '<span class="zb-open-tip">点开看收货信息 <span class="zb-caret">▾</span></span></summary>'+
+  var cur=list.filter(function(x){ return x.status===tab; });
+  var itemHTML=cur.map(function(x){
+    var extra='';
+    if(x.status==="sent" && (x.sentDate||zbSentTime(x))) extra+='<div class="zb-line"><b>发货日期：</b>'+esc(String(x.sentDate||zbSentTime(x)).slice(0,10))+'</div>';
+    if(x.note) extra+='<div class="zb-line"><b>备注：</b>'+esc(x.note)+'</div>';
+    return '<div class="zb-mitem">'+
+      '<div class="zb-top"><span class="zb-item">🎁 '+esc(x.item||"周边")+'</span>'+zbStatusBadge(x.status)+'</div>'+
+      extra+
+    '</div>';
+  }).join("");
+  if(!cur.length) itemHTML='<p class="tip" style="margin:9px 0 2px">「'+(tab==="wait"?"未发货":"已发货")+'」里暂时没有周边记录。</p>';
+  return '<div class="zb-card zb-me-card">'+
+    '<details class="zb-me-det"'+(full||zbMeOpen?' open':'')+'>'+
+      '<summary><span class="zb-douyin">抖音名：'+esc(pr.douyin||pr.name||"未填写")+'</span>'+
+        '<span class="zb-open-tip">共 '+total+' 件 · 点开看收货信息 <span class="zb-caret">▾</span></span></summary>'+
       '<div class="zb-me-detail">'+rows+'</div>'+
     '</details>'+
+    '<div class="zb-ptitle" style="margin-top:11px">🎁 周边明细</div>'+
+    '<div class="zb-mtabs">'+
+      '<button type="button" data-zbmetab="wait" class="'+(tab==="wait"?"on":"")+'">未发货 '+cntW+'</button>'+
+      '<button type="button" data-zbmetab="sent" class="'+(tab==="sent"?"on":"")+'">已发货 '+cntS+'</button>'+
+    '</div>'+
+    '<div class="zb-pitems">'+itemHTML+'</div>'+
   '</div>';
 }
 
@@ -5266,7 +5316,7 @@ function zbMaintRender(){
     body.innerHTML=head+
       '<div class="zb-maint-h">🔐 验证管理密码</div>'+
       '<p class="zb-maint-p">删除前要重新输入一次管理密码，防止手机放口袋里误点。</p>'+
-      '<input type="password" id="zbMaintPw" class="zb-maint-input" inputmode="numeric" autocomplete="off" placeholder="输入管理员密码">'+
+      '<input type="text" id="zbMaintPw" class="zb-maint-input pw-secret" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="" readonly placeholder="输入管理员密码">'+
       '<div class="err" id="zbMaintErr">密码不对，再试一次</div>'+
       '<div class="zb-maint-btns"><button type="button" class="btn primary" id="zbMaintNext" style="flex:1">下一步</button></div>';
     $("zbMaintNext").onclick=function(){
@@ -5276,7 +5326,7 @@ function zbMaintRender(){
       zbMaintStep=2; zbMaintRender();
     };
     $("zbMaintPw").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); $("zbMaintNext").click(); } };
-    setTimeout(function(){ try{$("zbMaintPw").focus();}catch(e){} },120);
+    pwSecretArm($("zbMaintPw"));
     return;
   }
   if(zbMaintStep===2){
@@ -5411,8 +5461,13 @@ function bindZhoubianSwitch(){
   if($("zbAsMe")) $("zbAsMe").onclick=function(){ openZbPhone(); };
   if($("zbSwitchMe")) $("zbSwitchMe").onclick=function(){ openZbPhone(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbmefull]"),function(b){
-    b.onclick=function(){ zbMeFull=!zbMeFull; renderZhoubian(); };
+    b.onclick=function(){ zbMeFull=!zbMeFull; if(zbMeFull) zbMeOpen=true; renderZhoubian(); };
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbmetab]"),function(b){
+    b.onclick=function(){ zbMeTab=b.dataset.zbmetab; renderZhoubian(); };
+  });
+  var _meDet=document.querySelector(".zb-me-det");
+  if(_meDet) _meDet.addEventListener("toggle",function(){ zbMeOpen=_meDet.open; });
 }
 
 /* —— 手机号登录弹层 —— */
@@ -5434,7 +5489,8 @@ function openZbPhone(){
   function submit(){
     var ph=zbNormPhone($("zbPhoneInput").value);
     if(!ph){ $("zbPhoneErr").style.display="block"; return; }
-    zbMe=ph; zbMeFull=false; try{ localStorage.setItem(KEY_ZB_ME,ph); }catch(e){}
+    zbMe=ph; zbMeFull=false; zbMeOpen=false; zbMeTab="";
+    try{ sessionStorage.setItem(KEY_ZB_ME,ph); localStorage.removeItem(KEY_ZB_ME); }catch(e){}
     mask.classList.remove("show"); toast("已按手机号 "+ph+" 筛选"); renderZhoubian();
   }
   $("zbPhoneOk").onclick=submit;
