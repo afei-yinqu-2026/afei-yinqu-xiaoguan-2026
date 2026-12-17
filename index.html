@@ -187,7 +187,8 @@ input,select{font-family:inherit}
 #bvBox{width:min(96vw,980px,calc(90vh * 16 / 9));background:#0d1117;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.65);display:flex;flex-direction:column}
 #bvBar{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;background:#12161d}
 #bvTitle{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#e9eef5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bvClose{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 11px}
+.bv-icon{width:34px;padding:0;justify-content:center}
+#bvClose{background:rgba(255,255,255,.14);color:#fff}
 #bvClose:hover{background:rgba(255,255,255,.24)}
 #bvFrameWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000}
 #bvFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
@@ -200,6 +201,8 @@ input,select{font-family:inherit}
 .bvFbtn:hover{background:rgba(255,255,255,.24)}
 .bvFbtn:active{transform:scale(.95)}
 .bvFbtn svg{width:14px;height:14px;display:block}
+.bv-hd{background:linear-gradient(135deg,#FFD76A,#FFAE3B);color:#5A3600;text-decoration:none;box-shadow:0 2px 8px rgba(255,174,59,.4)}
+.bv-hd:hover{background:linear-gradient(135deg,#FFE092,#FFBC55)}
 #bvZoom{display:inline-flex}
 #bvExitFull{display:none}
 /* 全屏态：铺满整个手机屏幕，视频撑满（播放器内部按比例留黑边） */
@@ -4452,7 +4455,7 @@ function normBV(raw){
 function bvUrl(bv){ return "https://www.bilibili.com/video/"+bv; }
 /* 页内播放器地址：只播这一个视频、不显示推荐；autoplay=1 点开即播 */
 function bvPlayerUrl(bv){
-  return "https://player.bilibili.com/player.html?bvid="+encodeURIComponent(bv)+"&page=1&p=1&high_quality=1&danmaku=0&autoplay=1";
+  return "https://player.bilibili.com/player.html?bvid="+encodeURIComponent(bv)+"&page=1&as_wide=1&high_quality=1&danmaku=0&autoplay=1";
 }
 function bvMaskEnsure(){
   var mask=document.getElementById("bvMask");
@@ -4461,11 +4464,12 @@ function bvMaskEnsure(){
   mask.id="bvMask";
   mask.innerHTML='<div id="bvBox" role="dialog" aria-modal="true" aria-label="B站录屏播放">'+
     '<div id="bvBar"><span id="bvTitle">B站录屏</span>'+
-      '<button type="button" class="bvFbtn" id="bvZoom" aria-label="放大全屏" title="放大到全屏，铺满整个手机屏幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>放大全屏</button>'+
-      '<button type="button" class="bvFbtn" id="bvExitFull" aria-label="恢复正常大小" title="恢复正常大小，回到页面内"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/></svg>恢复正常</button>'+
-      '<button type="button" id="bvClose" class="bvFbtn" aria-label="关闭播放，回到页面" title="关闭播放，回到音趣小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>关闭</button></div>'+
-    '<div id="bvFrameWrap"><iframe id="bvFrame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkit-playsinline playsinline sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe></div>'+
-    '<div id="bvTip">点「放大全屏」铺满屏幕观看 · 点「恢复正常」回到小窗 · 点「关闭」回到音趣小馆</div>'+
+      '<a id="bvHd" class="bvFbtn bv-hd" href="#" target="_blank" rel="noopener" aria-label="去B站看高清" title="页内播放器未登录只能 360P，去B站登录可看 720P/1080P 高清"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>看高清</a>'+
+      '<button type="button" class="bvFbtn bv-icon" id="bvZoom" aria-label="放大全屏" title="放大全屏，铺满整个手机屏幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>'+
+      '<button type="button" class="bvFbtn bv-icon" id="bvExitFull" aria-label="恢复正常大小" title="恢复正常大小，回到页面内"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/></svg></button>'+
+      '<button type="button" class="bvFbtn bv-icon" id="bvClose" aria-label="关闭播放，回到页面" title="关闭播放，回到音趣小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<div id="bvFrameWrap"><iframe id="bvFrame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkit-playsinline playsinline sandbox="allow-scripts allow-same-origin allow-presentation allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation"></iframe></div>'+
+    '<div id="bvTip"><b style="color:#FFCE7A">画面不够清晰？点上方「看高清」去 B 站登录可看 720P / 1080P</b><br>⛶ 放大铺满屏幕 · ⤢ 恢复小窗 · ✕ 关闭回到音趣小馆</div>'+
     '</div>';
   document.body.appendChild(mask);
   mask.addEventListener("click", function(e){ if(e.target===mask) closeBvPlayer(); });
@@ -4480,6 +4484,8 @@ function openBvPlayer(bv,title){
   var mask=bvMaskEnsure();
   document.getElementById("bvTitle").textContent=title||b;
   document.getElementById("bvFrame").src=bvPlayerUrl(b);
+  var hd=document.getElementById("bvHd");
+  if(hd) hd.href="https://www.bilibili.com/video/"+encodeURIComponent(b);
   mask.classList.add("show");
   try{ document.documentElement.style.overflow="hidden"; document.body.style.overflow="hidden"; }catch(e){}
 }
