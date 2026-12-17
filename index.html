@@ -1475,6 +1475,206 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
 .msg-userbar small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg-userbar button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 11px;font-size:11px;cursor:pointer;font-family:inherit}
 
+/* ============ v39 重新设计：转盘点歌台 & 曲库（简约高级） ============ */
+/* —— 点歌台 —— */
+.pk-rail{display:flex;gap:22px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 16px;
+  padding:2px 2px 10px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
+.pk-rail::-webkit-scrollbar{display:none}
+.pk-tab{position:relative;flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;border:0;background:none;
+  padding:2px 0 4px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.4px;
+  color:var(--muted);white-space:nowrap}
+.pk-tab small{font-size:9.5px;font-weight:500;opacity:.8}
+.pk-tab.on{color:var(--ink)}
+.pk-tab.on small{color:var(--gold);opacity:1}
+.pk-tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-3px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--gold))}
+.pk-hero{position:relative;display:flex;align-items:center;gap:14px;padding:2px 4px 17px;margin:0 0 15px}
+.pk-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line) 10%,var(--line) 84%,transparent)}
+.pk-hero-art{flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;position:relative;
+  background:radial-gradient(circle at 32% 28%,var(--accent-soft),var(--chip));
+  box-shadow:0 0 0 1px rgba(210,170,120,.55),0 14px 26px -20px rgba(92,66,138,.6)}
+.pk-hero-art img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;box-sizing:border-box}
+.pk-hero-txt{min-width:0}
+.pk-hero .pk-kicker{justify-content:flex-start;margin-bottom:5px}
+.pk-hero .pk-kicker i{width:12px}
+.pk-hero h2{margin:0;font-family:"Noto Serif SC",Georgia,serif;font-size:23px;line-height:1.22;
+  letter-spacing:3px;color:var(--ink);font-weight:700}
+.pk-hero p{margin:5px 0 0;font-size:11px;letter-spacing:.8px;color:var(--muted)}
+.pk-stage{position:relative;margin:0 0 8px;padding:32px 26px 24px;border-radius:28px;text-align:center;overflow:hidden;
+  border:1px solid var(--line);
+  background:radial-gradient(115% 80% at 50% 6%,var(--accent-soft),transparent 58%),linear-gradient(180deg,var(--card) 0%,var(--card) 60%,var(--bg) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 26px 48px -42px rgba(92,66,138,.75)}
+.pk-stage::before{content:"";position:absolute;left:50%;top:0;width:110px;height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(210,170,120,.75),transparent);pointer-events:none}
+.pk-spine{position:absolute;left:11px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;
+  font-size:7.5px;font-weight:700;letter-spacing:2.6px;color:var(--muted);opacity:.45;pointer-events:none;text-transform:uppercase}
+.pk-kicker{display:flex;align-items:center;justify-content:center;gap:9px;font-size:9px;font-weight:700;
+  letter-spacing:3px;color:var(--muted)}
+.pk-kicker i{display:inline-block;width:16px;height:1px;background:var(--gold);opacity:.9}
+.pk-song{margin:16px 0 7px;font-family:"Noto Serif SC",Georgia,serif;font-weight:600;
+  font-size:clamp(28px,8.4vw,35px);line-height:1.28;letter-spacing:1.5px;color:var(--ink);
+  min-height:44px;word-break:break-word}
+.pk-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--accent-soft);
+  font-size:10.5px;font-weight:600;letter-spacing:1.2px;color:var(--ink2)}
+.pk-tag.dim{background:none;padding:4px 0;color:var(--muted);font-weight:400;letter-spacing:.8px}
+.pk-deck{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 4px}
+.pk-deck::before,.pk-deck::after{content:"";flex:1;height:1px;max-width:64px;
+  background:linear-gradient(90deg,transparent,rgba(210,170,120,.55))}
+.pk-deck::after{background:linear-gradient(90deg,rgba(210,170,120,.55),transparent)}
+.pk-deck .pk-note{position:absolute;font-size:10px;line-height:1;pointer-events:none}
+.pk-deck .n1{left:calc(50% - 100px);top:-3px;color:var(--gold);opacity:.85;transform:rotate(-12deg)}
+.pk-deck .n2{right:calc(50% - 100px);bottom:0;color:#A6C9D6;opacity:.9;transform:rotate(10deg)}
+.pk-moon{position:absolute;left:calc(50% - 94px);top:-2px;width:18px;height:18px;color:#E4BC74;
+  opacity:.9;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(160,120,60,.18));
+  animation:pk-moon 5.2s ease-in-out infinite}
+.pk-moon svg{display:block;width:100%;height:100%}
+@keyframes pk-moon{0%,100%{transform:rotate(-18deg) translateY(0)}50%{transform:rotate(-14deg) translateY(-2px)}}
+.pk-vinyl{position:relative;flex:0 0 auto;width:140px;height:140px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.58) 0 1px,rgba(128,166,184,.22) 1px 3px),
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.62),rgba(255,255,255,.16) 46%,rgba(176,210,224,.16) 78%,rgba(144,186,204,.15) 100%);
+  box-shadow:0 20px 32px -22px rgba(36,70,92,.55),0 0 0 1px rgba(224,188,122,.6),
+    0 0 0 5px rgba(255,255,255,.55),0 0 26px 4px rgba(188,216,226,.34),
+    inset 0 0 0 1px rgba(255,255,255,.85),inset 6px 8px 16px rgba(255,255,255,.58),
+    inset -8px -12px 20px rgba(108,152,174,.24);
+  transition:transform .18s ease}
+.pk-vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(circle at 28% 20%,rgba(255,255,255,.75),transparent 38%),
+    radial-gradient(circle at 74% 24%,rgba(224,188,122,.95) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 22% 70%,rgba(224,188,122,.9) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 81% 72%,rgba(110,166,190,.85) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 46% 12%,rgba(255,255,255,.78) 0 .9px,transparent 1.4px),
+    conic-gradient(from 205deg,rgba(255,255,255,.5) 0deg,rgba(255,255,255,0) 46deg,
+      rgba(198,228,240,.34) 104deg,rgba(255,255,255,0) 150deg,
+      rgba(226,240,246,.22) 238deg,rgba(255,255,255,0) 290deg,rgba(255,255,255,.5) 360deg),
+    radial-gradient(circle at 50% 50%,transparent 60%,rgba(86,132,158,.18) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)}
+.pk-vinyl::after{content:"";position:absolute;inset:14px;border-radius:50%;pointer-events:none;
+  border:1px dashed rgba(196,164,110,.55)}
+.pk-vinyl:active{transform:scale(.94)}
+.pk-vinyl.spin{animation:pk-spin .55s linear infinite}
+@keyframes pk-spin{to{transform:rotate(360deg)}}
+.pk-bfly{position:absolute;z-index:2;width:30px;height:30px;pointer-events:none;color:#E8C683;
+  left:calc(50% + 40px);top:0;transform-origin:50% 70%;filter:drop-shadow(0 5px 7px rgba(40,60,66,.22));
+  animation:pk-bfly 4.8s ease-in-out infinite}
+.pk-bfly svg{display:block;width:100%;height:100%}
+.pk-bfly.b2{left:calc(50% - 68px);top:auto;bottom:2px;width:18px;color:#8FBDCC;
+  animation-delay:-2.4s;animation-duration:5.6s}
+@keyframes pk-bfly{0%,100%{transform:rotate(10deg) translateY(0)}50%{transform:rotate(17deg) translateY(-3px)}}
+.pk-label{position:relative;width:66px;height:66px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 73% 27%,rgba(255,235,190,.95) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 25% 66%,rgba(255,235,190,.85) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 72% 70%,rgba(186,226,238,.9) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 42% 18%,rgba(255,255,255,.72) 0 .9px,transparent 1.4px),
+    radial-gradient(circle at 35% 30%,#3C6A84 0%,#22495F 46%,#102938 100%);
+  box-shadow:0 0 0 1.5px rgba(228,196,132,.85),0 0 0 4px rgba(255,255,255,.6),
+    0 8px 16px -8px rgba(10,34,48,.55),inset 0 0 0 1px rgba(255,255,255,.16)}
+.pk-label small{font-family:"Noto Serif SC",Georgia,serif;font-size:9px;font-weight:700;
+  letter-spacing:3.2px;margin-right:-3.2px;color:#F5E0AC}
+.pk-links{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:16px 0 2px}
+.pk-link{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);color:var(--ink2);text-decoration:none;cursor:pointer;
+  font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.6px;
+  box-shadow:0 10px 22px -20px rgba(92,66,138,.6);
+  transition:border-color .16s ease,color .16s ease,background .16s ease}
+.pk-link:active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pk-tools{display:flex;align-items:center;justify-content:center;gap:2px;margin:10px 0 22px}
+.pk-tool{border:0;background:none;padding:8px 11px;font-family:inherit;font-size:11.5px;letter-spacing:.5px;
+  color:var(--muted);cursor:pointer}
+.pk-tool:active{color:var(--accent)}
+.pk-sep{color:var(--line);font-size:12px;line-height:1}
+.pk-hist{margin:0 2px 8px;padding-top:16px;border-top:1px solid var(--line)}
+.pk-hist-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px}
+.pk-hist-head b{font-family:"Noto Serif SC",Georgia,serif;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--ink)}
+.pk-hist-head small{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
+.pk-receipt{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.pk-receipt .hitem{display:flex;align-items:baseline;gap:9px;padding:9px 0;background:none;border:0;
+  border-radius:0;border-bottom:1px dashed var(--line);
+  font-size:12.5px;letter-spacing:.2px;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pk-receipt .hitem i{flex:0 0 auto;font-style:normal;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--gold)}
+.pk-receipt .hitem:first-child{color:var(--ink);font-weight:600}
+.pk-hist .empty{padding:6px 0;text-align:left;font-size:11.5px;color:var(--muted)}
+[data-theme="dark"] .pk-vinyl{background:
+    repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.11) 0 1px,rgba(126,174,194,.14) 1px 3px),
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.09),rgba(255,255,255,.015) 46%,rgba(80,136,164,.14) 100%);
+  box-shadow:0 20px 32px -22px rgba(0,0,0,.8),0 0 0 1px rgba(224,188,122,.55),
+    0 0 0 5px rgba(255,255,255,.05),0 0 28px 4px rgba(188,216,226,.22),
+    inset 0 0 0 1px rgba(255,255,255,.24),inset 6px 8px 16px rgba(255,255,255,.10),
+    inset -8px -12px 20px rgba(0,0,0,.28)}
+[data-theme="dark"] .pk-stage{background:radial-gradient(115% 80% at 50% 6%,var(--accent-soft),transparent 58%),var(--card)}
+
+/* —— 曲库 —— */
+.lb-tools{display:flex;align-items:center;gap:8px;margin:2px 0 14px}
+.lb-search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 15px;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);
+  box-shadow:0 14px 30px -28px rgba(92,66,138,.6);cursor:text}
+.lb-search svg{flex:0 0 auto;width:15px;height:15px;color:var(--muted)}
+.lb-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:0;
+  color:var(--ink);font-family:inherit;font-size:13px}
+.lb-search input::placeholder{color:var(--muted)}
+.lb-copy{flex:0 0 auto;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:16px;
+  background:var(--card);color:var(--ink2);font-family:inherit;font-size:11.5px;font-weight:700;
+  letter-spacing:.4px;white-space:nowrap;cursor:pointer}
+.lb-copy:active{border-color:var(--accent);color:var(--accent)}
+.lb-all{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:16px 18px;
+  border:1px solid var(--line);border-radius:20px;cursor:pointer;text-align:left;font-family:inherit;
+  background:linear-gradient(105deg,var(--accent-soft),var(--card) 66%);
+  box-shadow:0 18px 36px -34px rgba(92,66,138,.8)}
+.lb-all:active{transform:scale(.99)}
+.lb-all-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lb-all-k{font-size:8.5px;font-weight:700;letter-spacing:2.4px;color:var(--muted)}
+.lb-all-t{font-family:"Noto Serif SC",Georgia,serif;font-size:18px;font-weight:700;letter-spacing:2px;color:var(--ink)}
+.lb-all .lb-cnt{font-family:"Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600;color:var(--ink);
+  display:inline-flex;align-items:baseline;gap:3px}
+.lb-all .lb-cnt small{font-family:inherit;font-size:10px;font-weight:400;color:var(--muted)}
+.lb-index{padding:5px 18px;margin:0 0 12px;border:1px solid var(--line);border-radius:22px;background:var(--card);
+  box-shadow:0 22px 44px -40px rgba(92,66,138,.65);overflow:hidden}
+.lb-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:15px 0;border:0;
+  background:none;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.lb-row + .lb-row::before{content:"";position:absolute;left:32px;right:0;top:0;height:1px;background:var(--line)}
+.lb-row:active{opacity:.55}
+.lb-idx{flex:0 0 20px;font-family:"Playfair Display",Georgia,serif;font-size:11px;letter-spacing:.4px;color:var(--gold)}
+.lb-name{flex:1;min-width:0;font-family:"Noto Serif SC",Georgia,serif;font-size:16px;font-weight:600;
+  letter-spacing:1.3px;color:var(--ink)}
+.lb-cnt{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:3px;font-family:"Playfair Display",Georgia,serif;
+  font-size:13px;color:var(--ink2)}
+.lb-cnt small{font-family:inherit;font-size:9.5px;font-weight:400;color:var(--muted)}
+.lb-arrow{flex:0 0 auto;font-family:Georgia,serif;font-size:13px;color:var(--muted);opacity:.8}
+.lb-listcard{padding:2px 18px 8px;border-radius:22px;
+  box-shadow:0 22px 44px -40px rgba(92,66,138,.65),inset 0 1px 0 rgba(255,255,255,.7)}
+#libList .lgroup{display:flex;align-items:center;gap:10px;margin:17px 0 3px;
+  font-family:"Playfair Display","Noto Serif SC",Georgia,serif;font-size:11px;font-weight:600;
+  letter-spacing:2.4px;color:var(--gold)}
+#libList .lgroup:first-child{margin-top:8px}
+#libList .lgroup::after{content:"";height:1px;flex:1;background:var(--line)}
+#libList .grow{align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+#libList .grow:last-child{border-bottom:0}
+#libList .grow .no{flex:0 0 22px;font-family:"Playfair Display",Georgia,serif;font-size:9.5px;color:var(--muted);letter-spacing:.3px}
+#libList .grow .nm{flex:1;font-size:13px;letter-spacing:.3px;color:var(--ink)}
+#libList .grow small{flex:0 0 auto;font-size:9px;letter-spacing:.4px;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+#libList .grow .go{flex:0 0 auto;font-size:9.5px;letter-spacing:.4px;color:var(--ink2);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:transparent}
+#libList .grow .go:active{color:var(--accent);border-color:var(--accent)}
+.lib-back{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 13px;
+  font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.3px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.lib-back:active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.lib-title{font-family:"Noto Serif SC",Georgia,serif;font-size:19px;letter-spacing:1.5px}
+.lib-title small{font-family:inherit;font-size:10.5px;letter-spacing:.4px;color:var(--muted);margin-left:8px}
+.lib-head{display:flex;align-items:center;gap:10px;margin:2px 0 14px;position:relative}
+.lib-note{font-size:11px;color:var(--muted);margin:0 2px 12px;letter-spacing:.3px;line-height:1.7}
+.lib-top button{border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;
+  font-size:10.5px;font-weight:600;letter-spacing:1.4px;border-radius:999px;padding:10px 20px;cursor:pointer;
+  box-shadow:none}
+.lib-top button:active{color:var(--accent);border-color:var(--accent)}
+
 @media(prefers-reduced-motion:reduce){
   .cov-bg i,.cov-bfly,.cov-bfly svg,.cov-bfly-mini,.cov-bfly-mini svg,.cov-moon,.cov-stars b,.pg-stick,.deco span{animation:none!important}
 }
@@ -3697,9 +3897,9 @@ function savePick(){ saveJSON(KEY_PICK,pickState); }
 function poolOf(g){ return SONGS.filter(function(s){ return g==="全部"||s.genre===g; }); }
 function remaining(){ return poolOf(pickState.genre).filter(function(s){ return !pickState.drawn[s.name]; }); }
 function genreChipsHTML(active){
-  var all='<button class="chip'+(active==="全部"?" on":"")+'" data-gjump="全部">全部 <small>'+SONGS.length+'</small></button>';
-  return '<div class="chips">'+all+GENRES.map(function(g){
-    return '<button class="chip'+(active===g?" on":"")+'" data-gjump="'+esc(g)+'">'+esc(g)+' <small>'+SONGS.filter(function(s){return s.genre===g;}).length+'</small></button>';
+  var all='<button type="button" class="pk-tab'+(active==="全部"?" on":"")+'" data-gjump="全部">全部<small>'+SONGS.length+'</small></button>';
+  return '<div class="pk-rail">'+all+GENRES.map(function(g){
+    return '<button type="button" class="pk-tab'+(active===g?" on":"")+'" data-gjump="'+esc(g)+'">'+esc(g)+'<small>'+SONGS.filter(function(s){return s.genre===g;}).length+'</small></button>';
   }).join("")+'</div>';
 }
 function hotList(){
@@ -3710,28 +3910,43 @@ var spinning=false;
 function renderPicker(){
   var cur=pickState.current, rem=remaining().length, hot=hotList();
   $("view").innerHTML=
-  pheroHTML(PIC_PICKER,"点歌台形象","RANDOM PICKER","转盘点歌台","转一下抽出一首，投屏给直播间")+
+  '<div class="pk-hero">'+
+    '<div class="pk-hero-art"><img src="'+PIC_PICKER+'" alt="点歌台形象"></div>'+
+    '<div class="pk-hero-txt">'+
+      '<div class="pk-kicker"><i></i>RANDOM PICKER</div>'+
+      '<h2>转盘点歌台</h2>'+
+      '<p>转一下抽出一首，投屏给直播间</p>'+
+    '</div>'+
+  '</div>'+
   genreChipsHTML(pickState.genre)+
-  '<div class="draw-card">'+
-    '<div class="deck"></div>'+
-    '<div class="lbl">本次抽到</div>'+
-    '<div class="song" id="curSong">'+(cur?esc(cur.name):"准备好了吗")+'</div>'+
-    '<div class="tag" id="curTag">'+(cur?"✨ 就是这首啦 · "+esc(cur.genre):"点下面的按钮开始")+'</div>'+
-    '<div id="curLink" style="margin-top:12px;position:relative"></div>'+
+  '<div class="pk-stage">'+
+    '<span class="pk-spine" aria-hidden="true">SIDE A · AFLY\'S MELODY HOUSE</span>'+
+    '<div class="pk-kicker"><i></i>NOW PICKING<i></i></div>'+
+    '<div class="pk-song" id="curSong">'+(cur?esc(cur.name):"准备好了吗")+'</div>'+
+    '<div class="pk-tag'+(cur?"":" dim")+'" id="curTag">'+(cur?"就是这首啦 · "+esc(cur.genre):"点一下唱片，抽一首试试")+'</div>'+
+    '<div class="pk-deck">'+
+      '<span class="pk-moon" aria-hidden="true">'+STK_ICONS.moon+'</span>'+
+      '<span class="pk-note n2" aria-hidden="true">♪</span>'+
+      '<span class="pk-bfly" aria-hidden="true">'+STK_ICONS.butterfly+'</span>'+
+      '<span class="pk-bfly b2" aria-hidden="true">'+STK_ICONS.butterfly+'</span>'+
+      '<button type="button" class="pk-vinyl" id="btnDraw" aria-label="开始转盘">'+
+        '<span class="pk-label"><small>PLAY</small></span>'+
+      '</button>'+
+    '</div>'+
+    '<div id="curLink"></div>'+
   '</div>'+
-  '<div class="draw-actions">'+
-    '<button class="btn primary" id="btnDraw">🎡 开始转盘</button>'+
-    '<button class="btn ghost" id="btnGenre">🎯 先转曲风</button>'+
+  '<div class="pk-tools">'+
+    '<button type="button" class="pk-tool" id="btnGenre">↻ 先转曲风</button>'+
+    '<span class="pk-sep" aria-hidden="true">·</span>'+
+    '<button type="button" class="pk-tool" id="btnUndo">↩ 撤销上一首</button>'+
+    '<span class="pk-sep" aria-hidden="true">·</span>'+
+    '<button type="button" class="pk-tool" id="btnReset">重置记录</button>'+
   '</div>'+
-  '<div class="row" style="margin-bottom:14px">'+
-    '<button class="btn ghost mini" id="btnUndo" style="flex:1">↩ 撤销上一首</button>'+
-    '<button class="btn ghost mini" id="btnReset" style="flex:1">重置记录</button>'+
-  '</div>'+
-  '<div class="card">'+
-    '<h3><span>已抽记录</span><small>'+esc(pickState.genre)+' 剩余 '+rem+' 首未抽</small></h3>'+
+  '<div class="pk-hist">'+
+    '<div class="pk-hist-head"><b>已抽记录</b><small>'+esc(pickState.genre)+' · 剩余 '+rem+' 首</small></div>'+
     (pickState.history.length
-      ? '<div class="history">'+pickState.history.map(function(n){return '<span class="hitem">'+esc(n)+'</span>';}).join("")+'</div>'
-      : '<div class="empty">还没抽过，点「开始转盘」开张。</div>')+
+      ? '<div class="pk-receipt">'+pickState.history.map(function(n,i){return '<span class="hitem"><i>'+((i+1)<10?"0":"")+(i+1)+'</i>'+esc(n)+'</span>';}).join("")+'</div>'
+      : '<div class="empty">还没抽过，转一下唱片开张。</div>')+
   '</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-gjump]"),function(b){
     b.onclick=function(){ pickState.genre=b.dataset.gjump; savePick(); renderPicker(); };
@@ -3750,9 +3965,9 @@ function renderCurLink(){
   var el=$("curLink"), cur=pickState.current;
   if(!el) return;
   if(cur){
-    el.innerHTML='<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">'+
-      (cur.url?'<a class="btn ghost" style="padding:9px 14px;font-size:12.5px" target="_blank" rel="noopener" href="'+esc(cur.url)+'">▶ 去 B 站听这首</a>':'')+
-      '<button class="btn ghost" id="btnBigShow" style="padding:9px 14px;font-size:12.5px">📺 投屏大字</button></div>';
+    el.innerHTML='<div class="pk-links">'+
+      (cur.url?'<a class="pk-link" target="_blank" rel="noopener" href="'+esc(cur.url)+'">▶ 去 B 站听这首</a>':'')+
+      '<button type="button" class="pk-link" id="btnBigShow">⤢ 投屏大字</button></div>';
     if($("btnBigShow")) $("btnBigShow").onclick=function(){ openBig(cur); };
   } else el.innerHTML="";
 }
@@ -3786,6 +4001,7 @@ function drawSpin(){
   if(!pool.length){ toast("这个曲风还没有歌"); return; }
   spinning=true;
   var el=$("curSong"), tag=$("curTag"), steps=18, i=0;
+  var vn=document.querySelector(".pk-vinyl"); if(vn) vn.classList.add("spin");
   var timer=setInterval(function(){
     if(route!=="picker"){ clearInterval(timer); spinning=false; return; }
     var r=pool[Math.floor(Math.random()*pool.length)];
@@ -4292,29 +4508,39 @@ function libFiltered(){
 function libRowsHTML(list){
   if(!list.length) return '<div class="empty">这里还没有歌曲</div>';
   var html="", last="";
+  var hideG=!!(libGenre && libGenre!=="全部");
   list.forEach(function(s,i){
     var a=alphaOf(s);
     if(a!==last){ html+='<div class="lgroup"><span>'+esc(a)+'</span></div>'; last=a; }
     var link=s.url?'<a class="go" target="_blank" rel="noopener" href="'+esc(s.url)+'">B站</a>':"";
-    html+='<div class="grow" data-songrow="'+esc(s.name)+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(s.name)+'</span><small>'+esc(s.genre)+'</small>'+link+'</div>';
+    html+='<div class="grow" data-songrow="'+esc(s.name)+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(s.name)+'</span>'+(hideG?'':'<small>'+esc(s.genre)+'</small>')+link+'</div>';
   });
   return html;
 }
 function renderGenreIndex(admin){
   var q=libQuery.trim();
-  var cards=GENRES.map(function(g){
+  var rows=GENRES.map(function(g,i){
     var n=SONGS.filter(function(s){ return s.genre===g; }).length;
-    return '<div class="lib-card" data-genre="'+esc(g)+'"><b>'+esc(g)+'</b><small>'+n+' 首</small></div>';
+    return '<button type="button" class="lb-row" data-genre="'+esc(g)+'">'+
+      '<span class="lb-idx">'+(i+1<10?"0":"")+(i+1)+'</span>'+
+      '<span class="lb-name">'+esc(g)+'</span>'+
+      '<span class="lb-cnt">'+n+'<small> 首</small></span>'+
+      '<span class="lb-arrow" aria-hidden="true">→</span></button>';
   }).join("");
   $("view").innerHTML=
   pheroHTML(PIC_LIBRARY,"曲库形象","SONG LIBRARY","全部曲库","共 "+SONGS.length+" 首 · 先选曲风再看歌单")+
-  '<div class="field"><input id="libSearch" placeholder="🔍 直接搜歌名（回车看结果）" value="'+esc(q)+'"></div>'+
-  '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="btnLibCopy" style="flex:1">📋 复制全部曲库歌单</button></div>'+
-  '<div class="lib-grid">'+
-    '<div class="lib-card wide" data-genre="全部"><b>🎵 全部歌曲</b><small>'+SONGS.length+' 首 · 按首字母排序</small></div>'+
-    cards+
+  '<div class="lb-tools">'+
+    '<label class="lb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'+
+      '<input id="libSearch" placeholder="搜歌名，按回车查看" value="'+esc(q)+'"></label>'+
+    '<button type="button" class="lb-copy" id="btnLibCopy">复制全部</button>'+
   '</div>'+
-  '<div class="lib-note">点任意曲风，进到该曲风的完整歌单（按首字母 A→Z 排序），不跳转别的页面。</div>'+
+  '<button type="button" class="lb-all" data-genre="全部">'+
+    '<span class="lb-all-l"><span class="lb-all-k">ALL SONGS</span><span class="lb-all-t">全部歌曲</span></span>'+
+    '<span class="lb-cnt">'+SONGS.length+'<small> 首</small></span>'+
+    '<span class="lb-arrow" aria-hidden="true">→</span>'+
+  '</button>'+
+  '<div class="lb-index">'+rows+'</div>'+
+  '<div class="lib-note">点任意曲风，进到该曲风的完整歌单（按首字母 A→Z 排序）。</div>'+
   (admin? songAddForm() : '<p class="tip">添加歌曲需要管理员密码解锁后，在本页底部填写。</p>');
   Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
     b.onclick=function(){ libGenre=b.dataset.genre; libQuery=""; libOpen=""; renderLibrary(); };
@@ -4335,17 +4561,20 @@ function renderLibrary(){
   var list=libFiltered();
   var title=(libGenre==="全部"?"全部歌曲":libGenre);
   $("view").innerHTML=
-  '<div class="lib-head"><button class="lib-back" id="libBack">‹ 曲风列表</button>'+
-    '<span class="lib-title">'+esc(title)+'<small>'+list.length+' 首 · 首字母排序</small></span>'+
+  '<div class="lib-head"><button type="button" class="lib-back" id="libBack">‹ 曲风</button>'+
+    '<span class="lib-title">'+esc(title)+'<small>'+list.length+' 首 · A→Z</small></span>'+
     '<span class="pg-stick t-blue" style="top:-8px;right:-2px;width:20px;--r:8deg;--dl:-1.8s" aria-hidden="true">'+STK_ICONS.headphones+'</span>'+
     '<span class="pg-stick t-pink" style="bottom:-5px;right:34px;width:14px;--r:-8deg;--dl:-4.2s" aria-hidden="true">'+STK_ICONS.note+'</span>'+
   '</div>'+
-  '<div class="field"><input id="libSearch" placeholder="🔍 在这个歌单里搜歌名" value="'+esc(libQuery)+'"></div>'+
-  '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="btnLibCopyList" style="flex:1">📋 复制当前歌单</button></div>'+
-  '<div class="card" style="padding:6px 17px 12px">'+
+  '<div class="lb-tools">'+
+    '<label class="lb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'+
+      '<input id="libSearch" placeholder="在这个歌单里搜歌名" value="'+esc(libQuery)+'"></label>'+
+    '<button type="button" class="lb-copy" id="btnLibCopyList">复制歌单</button>'+
+  '</div>'+
+  '<div class="card lb-listcard">'+
     '<div id="libList">'+libRowsHTML(list)+'</div>'+
   '</div>'+
-  '<div class="lib-top"><button id="libToTop">⬆ 返回顶部</button></div>'+
+  '<div class="lib-top"><button type="button" id="libToTop">↑ 返回顶部</button></div>'+
   (admin? songAddForm() : '<p class="tip">添加歌曲需要管理员密码解锁后，在本页底部填写。</p>');
   $("libBack").onclick=function(){ libGenre=null; libQuery=""; renderLibrary(); };
   if($("btnLibCopyList")) $("btnLibCopyList").onclick=function(){
