@@ -1696,8 +1696,9 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
    配置：CLOUD_URLS 可填多个地址，按顺序尝试，取第一个读取成功的。
    —— 新手只需把下面示例中第一个地址换成自己的即可，其余留空。 */
 var CLOUD_URLS = [
-  "https://cdn.jsdelivr.net/gh/afei-yinqu-2026/afei-yinqu-xiaoguan-2026@main/%E9%A3%9E.json",
+  /* raw 直读仓库、无 CDN 缓存，优先用它，避免 jsdelivr 旧缓存让别人看到旧数据 */
   "https://raw.githubusercontent.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/main/%E9%A3%9E.json",
+  "https://cdn.jsdelivr.net/gh/afei-yinqu-2026/afei-yinqu-xiaoguan-2026@main/%E9%A3%9E.json",
   ""
 ];
 var CLOUD_CFG_KEY = "afei_cloud_cfg_v1";
@@ -1820,6 +1821,11 @@ function runCloudSync(force){
       var ct=(p&&typeof p.t==="string")?p.t:"";
       /* 旧版本保存的数据只有更新时间没有标记：只要本机改得比云端新，同样保护 */
       if(!dirty && _validStamp(lastupd) && ct && lastupd>ct) dirty=lastupd;
+      /* 「本机未发布修改」保护只对管理员有意义：粉丝本机不会有要发布的数据，
+         但他们玩转盘 / 留言会留下改动标记，若因此拒绝覆盖就会一直卡在旧数据。
+         所以访客一律正常拉取云端最新，只有管理员登录态才保留保护。 */
+      var _hereAdmin=false; try{ _hereAdmin=Admin.isAdmin(); }catch(e){}
+      if(!_hereAdmin) dirty="";
       if(dirty && (!ct || dirty>ct)){
         var notified="";
         try{ notified=String(loadJSON("afei_dirty_notified_v1","")||""); }catch(e){}
@@ -4503,6 +4509,7 @@ document.addEventListener("click", function(e){
   var btn=(t&&t.closest)?t.closest(".bvplay"):null;
   if(btn){
     e.preventDefault();
+    /* 访客和管理员都进页内播放弹层；弹层里的「看高清」按钮对所有人可用 */
     openBvPlayer(btn.getAttribute("data-bv")||"", btn.getAttribute("data-title")||"");
   }
 });
@@ -4763,7 +4770,7 @@ function renderSetlist(){
       var r=parseRound(it);
       var prefix=r? esc(r)+"：" : "";
       var bv=normBV(it.bv);
-      var play=bv? '<button type="button" class="bvplay" data-bv="'+esc(bv)+'" data-title="'+esc((it.song||"")+(date?" · "+date:"")+(time?" "+time:"")) +'" title="页内播放B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
+      var play=bv? '<button type="button" class="bvplay" data-bv="'+esc(bv)+'" data-title="'+esc((it.song||"")+(date?" · "+date:"")+(time?" "+time:"")) +'" title="观看B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
       return '<div class="grow"><span class="nm">'+prefix+esc(it.song)+'</span>'+play+'</div>';
     }).join("");
     return '<div class="set-group"><div class="sg-head"><span class="sg-date">'+esc(date)+(time?' · '+esc(time):"")+'</span>'+
@@ -5054,7 +5061,7 @@ function renderSolo(){
     var body=lines.length? '<div class="solo-lines">'+lines.map(soloLineHTML).join("")+'</div>'
                          : '<div class="empty" style="padding:4px 0">这场还没写内容</div>';
     var sbv=normBV(r.bv);
-    var splay=sbv? '<button type="button" class="bvplay solo-bvplay" data-bv="'+esc(sbv)+'" data-title="'+esc('个播 · '+(r.date||"")+((r.time||"").trim()?' '+r.time:""))+'" title="页内播放B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
+    var splay=sbv? '<button type="button" class="bvplay solo-bvplay" data-bv="'+esc(sbv)+'" data-title="'+esc('个播 · '+(r.date||"")+((r.time||"").trim()?' '+r.time:""))+'" title="观看B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
     return '<div class="set-group solo-group"><div class="solo-head"><span class="d">'+esc(r.date||"")+((r.time||"").trim()?' · '+esc(r.time):"")+'<small>'+lines.length+' 条</small></span>'+
       '<span class="solo-head-acts">'+splay+(admin?'<button class="sg-edit" data-soloedit="'+r.id+'">编辑</button>':"")+'</span></div>'+
       '<div class="solo-body">'+body+'</div></div>';
