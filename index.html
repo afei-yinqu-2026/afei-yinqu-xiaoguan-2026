@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
-<link rel="manifest" href="./manifest.json?v=2"><meta name="apple-mobile-web-app-title" content="音趣小馆"><meta name="application-name" content="音趣小馆"><script type="application/json" id="__srcmap">{"gen":"d3b72785","file":"index.html","entries":[]}</script>
+<link rel="manifest" href="./manifest.json?v=2"><meta name="apple-mobile-web-app-title" content="音趣小馆"><meta name="application-name" content="音趣小馆"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script type="application/json" id="__srcmap">{"gen":"d3b72785","file":"index.html","entries":[]}</script>
 <meta charset="UTF-8" data-inspector-id="html:d3b72785:2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-inspector-id="html:d3b72785:3">
 <meta name="theme-color" content="#F7F2FA" data-inspector-id="html:d3b72785:4">
@@ -46,7 +46,7 @@ input,select{font-family:inherit}
   padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
   background:linear-gradient(to bottom,var(--bg) 70%,rgba(0,0,0,0));backdrop-filter:blur(6px)}
 .top-main{display:flex;align-items:center;gap:10px;width:100%}
-.topbar .brand{flex:1;font-family:"Noto Serif SC",Georgia,serif;font-size:17px;letter-spacing:.5px}
+.topbar .brand{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Noto Serif SC",Georgia,serif;font-size:17px;letter-spacing:.5px}
 .topbar .brand span{color:var(--accent)}
 .butterfly-line{display:flex;align-items:center;justify-content:center;gap:14px;opacity:.85}
 .butterfly-line i{font-style:normal;font-size:14px;color:var(--accent)}
@@ -57,6 +57,8 @@ input,select{font-family:inherit}
   background:var(--card);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center;
   cursor:pointer;box-shadow:var(--shadow);transition:transform .16s ease}
 .iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:17px;height:17px;display:block;pointer-events:none}
+#btnFull.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 
 /* views */
 #view{padding:0 16px}
@@ -402,6 +404,7 @@ input,select{font-family:inherit}
 .zb-maint-hold.hold{color:#A62E25}
 .zb-pid{font-size:12px;color:var(--muted);margin:4px 0 0;word-break:break-all}
 .zb-pinfo{margin-top:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.zb-edit-hint{margin:9px 0 8px;font-size:11.5px;line-height:1.65;color:var(--ink2);background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .zb-pinfo .zb-line{margin:1px 0}
 .zb-pinfo .zb-ops{margin-top:8px;padding-top:8px}
 .zb-ptitle{font-size:11.5px;color:var(--muted);font-weight:700;margin:12px 0 0;letter-spacing:.5px}
@@ -426,6 +429,12 @@ input,select{font-family:inherit}
 .zb-pform{margin-top:8px;border-top:1px dashed var(--line);padding-top:9px}
 .zb-pform .field{margin-bottom:9px}
 .zb-person>.btn.block{margin-top:9px}
+.zb-delperson-btn{margin-top:8px;border:1px dashed rgba(192,69,59,.45);background:rgba(192,69,59,.05);color:#C0453B;font-weight:600;font-size:12.5px}
+.zb-delperson-btn:active{background:rgba(192,69,59,.12)}
+.zb-del-rec-list{max-height:150px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 12px}
+.zb-del-rec-item{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-top:1px dashed var(--line);color:var(--ink2)}
+.zb-del-rec-item:first-child{border-top:0}
+.zb-del-rec-item b{color:var(--ink);font-weight:600}
 .zb-stat{display:flex;gap:8px;margin-bottom:14px}
 .zb-stat .ms{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px}
 .zb-stat .ms b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-size:22px;line-height:1;color:var(--accent)}
@@ -756,13 +765,19 @@ input,select{font-family:inherit}
 .bomb-cell:active{transform:scale(.92)}
 .bomb-cell.safe{background:var(--bg);color:var(--muted);border-color:var(--line);box-shadow:none;cursor:default;font-weight:600;opacity:.75}
 .bomb-cell.safe:active{transform:none}
-.bomb-win{position:relative;width:100%;max-width:380px;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+.bomb-win{position:relative;width:100%;max-width:380px;border-radius:24px;overflow:hidden;border:1px solid var(--line);
   background:linear-gradient(150deg,var(--accent-soft),var(--card) 60%);
-  display:flex;flex-direction:column;align-items:center;padding:26px 18px 30px;box-shadow:var(--shadow)}
-.bomb-boom{font-size:64px;line-height:1;animation:boomPop .9s ease forwards}
-@keyframes boomPop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.35);opacity:1}55%{transform:scale(1)}100%{transform:scale(1);opacity:0}}
-.bomb-mascot{height:250px;width:auto;max-width:78%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18));animation:devilIn .6s ease .95s both}
-@keyframes devilIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  display:flex;flex-direction:column;align-items:center;padding:24px 18px 28px;box-shadow:var(--shadow)}
+.bomb-win::before{content:"";position:absolute;left:50%;top:56px;width:248px;height:248px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,244,238,.85) 0%,rgba(244,167,185,.16) 46%,rgba(244,167,185,0) 70%);pointer-events:none}
+.bomb-boom{position:absolute;left:50%;top:18px;font-size:52px;line-height:1;z-index:2;pointer-events:none;animation:boomPop .9s ease forwards}
+@keyframes boomPop{0%{transform:translateX(-50%) scale(.3);opacity:0}25%{transform:translateX(-50%) scale(1.3);opacity:1}55%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1);opacity:0}}
+.bomb-mascot{position:relative;z-index:1;display:block;height:228px;width:auto;max-width:72%;object-fit:contain;
+  transform:scaleX(.85);transform-origin:50% 62%;
+  filter:drop-shadow(0 12px 16px rgba(64,40,84,.20));animation:devilIn .6s ease .95s both}
+@keyframes devilIn{0%{transform:scaleX(.85) scale(.3);opacity:0}100%{transform:scaleX(.85) scale(1);opacity:1}}
+.bomb-answer{font-family:"Noto Serif SC",Georgia,serif;font-size:20px;letter-spacing:1.5px;margin:4px 0 2px;color:var(--ink)}
+.bomb-answer b{color:var(--accent);font-weight:700}
 
 .dateflex{display:flex;align-items:center;gap:8px}
 .datefree{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:13px;padding:11px 12px;font-family:inherit;font-size:13px}
@@ -1338,6 +1353,7 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
       <button class="iconbtn acct-btn" id="btnAccount" aria-label="我的抖音账号" title="我的账号"><span class="acct-ini" id="acctIni">抖</span></button>
       <button class="iconbtn" id="btnTheme" aria-label="切换主题" data-inspector-id="html:d3b72785:17">🌙</button>
       <button class="iconbtn" id="btnAdminGear" aria-label="管理后台" title="管理后台">🔧</button>
+      <button class="iconbtn" id="btnFull" aria-label="全屏查看（隐藏浏览器栏）" title="全屏查看（隐藏浏览器栏）"></button>
     </div>
     <div class="butterfly-line" aria-hidden="true" data-inspector-id="html:d3b72785:18"><i data-inspector-id="html:d3b72785:19">🦋</i><i class="b2" data-inspector-id="html:d3b72785:20">🦋</i><i class="b3" data-inspector-id="html:d3b72785:21">🦋</i><i class="b2" data-inspector-id="html:d3b72785:22">🦋</i><i data-inspector-id="html:d3b72785:23">🦋</i></div>
   </div>
@@ -1443,6 +1459,14 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
     <h4>🧰 记录维护</h4>
     <div id="zbMaintBody"></div>
     <div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" id="zbMaintClose">关闭</button></div>
+  </div>
+</div>
+
+<div class="mask" id="zbDelMask">
+  <div class="pcard zb-maint-card">
+    <h4>🗑 删除这个人</h4>
+    <div id="zbDelBody"></div>
+    <div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" id="zbDelClose">关闭</button></div>
   </div>
 </div>
 
@@ -2428,7 +2452,7 @@ function trashPurge(){
 function trashAdd(type,desc,data){
   var list=trashPurge();
   list.unshift({id:String(Date.now())+"_"+Math.floor(Math.random()*1000), ts:Date.now(), t:_nowStamp(), type:type, desc:String(desc||""), data:data});
-  if(list.length>40) list=list.slice(0,40);
+  if(list.length>80) list=list.slice(0,80);
   try{ localStorage.setItem(KEY_TRASH, JSON.stringify(list)); }catch(e){}
 }
 var TRASH_NAME={zb:"周边",zbcat:"类目",chron:"纪事",solo:"个播",set:"排档",msg:"留言"};
@@ -2652,7 +2676,7 @@ function openPw(tip){
   /* 打开时不自动聚焦密码框，避免浏览器/密码管理器弹出之前输入过的内容 */
   function submit(){
     var v=($("pwInput").value||"").trim(); if(!v) return;
-    if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=false; zbPF={}; zbSearch=""; zbItemFilter=""; zbDetailKey=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){} toast("已解锁"); paint(); }
+    if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=true; zbPF={}; zbSearch=""; zbItemFilter=""; zbDetailKey=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){} toast("已解锁"); paint(); }
     else{ $("pwErr").style.display="block"; $("pwInput").value=""; $("pwInput").focus(); }
   }
   $("pwOk").onclick=submit;
@@ -2750,6 +2774,65 @@ function syncScrollRail(){
 window.addEventListener("hashchange",paint);
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){ t.onclick=function(){go(t.dataset.go);}; });
 if($("btnAdminGear")) $("btnAdminGear").onclick=function(){ go("admin"); };
+/* ================= 全屏模式（隐藏手机浏览器自带地址栏 / 底部工具栏） =================
+   - 默认全屏：打开页面后，第一次点屏幕任意位置就自动进入全屏（手机浏览器规定必须由手指点一下才能全屏）；
+   - 手动退出全屏（点按钮 / 按返回键 / 下滑退出）后，记住“普通模式”，之后打开不再自动全屏；
+   - 随时点右上角四角小框按钮重新进入全屏，进入后「默认全屏」恢复；
+   - 安卓浏览器（Chrome / 华为等 Chromium 内核）支持；iOS Safari 不支持，会给出温和提示改用「添加到桌面」。 */
+var FS_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+var FS_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+var KEY_FS_OFF="afei_fs_off_v1", fsWasOn=false;
+function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null; }
+function fsIsOff(){ try{ return localStorage.getItem(KEY_FS_OFF)==="1"; }catch(e){ return false; } }
+function fsSetOff(v){ try{ if(v) localStorage.setItem(KEY_FS_OFF,"1"); else localStorage.removeItem(KEY_FS_OFF); }catch(e){} }
+function fsRequester(){ var el=document.documentElement; return el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen||null; }
+function fsRequest(){ /* null=浏览器不支持；其它=requestFullscreen 的返回值（Promise 或 undefined） */
+  var rq=fsRequester(); if(!rq) return null;
+  try{ return rq.call(document.documentElement,{navigationUI:"hide"}); }
+  catch(e){ try{ return rq.call(document.documentElement); }catch(e2){ return null; } }
+}
+function syncFsUI(){
+  var on=!!fsElement();
+  if(on && !fsWasOn) fsSetOff(false);                      /* 进入全屏 → 清掉“已手动关闭”标记 */
+  if(!on && fsWasOn && !document.hidden) fsSetOff(true);   /* 手动退出全屏 → 以后默认普通模式 */
+  fsWasOn=on;
+  document.body.classList.toggle("is-fs",on);
+  var b=$("btnFull"); if(!b) return;
+  b.classList.toggle("on",on);
+  var lab=on?"退出全屏":"全屏查看（隐藏浏览器栏）";
+  b.setAttribute("aria-label",lab); b.title=lab;
+  b.innerHTML=on?FS_ICON_OUT:FS_ICON_IN;
+}
+function toggleFs(){
+  try{
+    if(fsElement()){
+      var ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+      if(ex){ var r=ex.call(document); if(r&&r.catch) r.catch(function(){}); }
+      return;
+    }
+    var p=fsRequest();
+    if(p===null){ toast("这个浏览器不支持网页全屏，可以用浏览器菜单「添加到桌面」后再打开"); return; }
+    if(p&&p.catch) p.catch(function(){ toast("没有进入全屏：可在浏览器菜单「添加到桌面」，从桌面图标打开就没有工具栏了"); });
+  }catch(err){}
+}
+if($("btnFull")){ $("btnFull").innerHTML=FS_ICON_IN; $("btnFull").onclick=toggleFs; }
+document.addEventListener("fullscreenchange",syncFsUI);
+document.addEventListener("webkitfullscreenchange",syncFsUI);
+/* 默认全屏：未手动关闭时，页面打开后第一次点屏幕任意处立即补上全屏（浏览器要求先有一次手指点击） */
+function fsAutoClick(e){
+  if(fsIsOff() || fsElement()){ document.removeEventListener("click",fsAutoClick,true); return; }
+  var t=e.target;
+  if(t && t.closest && t.closest("#btnFull")) return;   /* 全屏按钮自己处理 */
+  var p=fsRequest();
+  if(p&&p.catch) p.catch(function(){});
+}
+function fsAutoArm(){
+  if(fsIsOff()) return;              /* 手动关掉过：保持普通模式 */
+  if(!fsRequester()) return;         /* 浏览器不支持：交给按钮提示 */
+  var p0=fsRequest(); if(p0&&p0.catch) p0.catch(function(){});   /* 已加到桌面的 App 模式等环境，打开即全屏 */
+  document.addEventListener("click",fsAutoClick,true);
+}
+fsAutoArm();
 $("btnTheme").onclick=function(){ applyTheme(currentTheme()==="dark"?"light":"dark"); paint(); };
 
 /* ================= 抖音号登录（本机记住，自动登录） ================= */
@@ -3617,7 +3700,7 @@ function stageHTML(tpl){
     }
     return '<div class="bomb-stage">'+
       (bombState.solved
-        ? '<div class="bomb-win"><div class="bomb-boom">💥</div><img class="bomb-mascot" src="'+MASCOT.devil+'" alt="小恶魔阿飞"><div class="wr-tag">💥 炸弹引爆啦</div><div class="wr-song">猜中炸弹数字 '+bombState.bomb+'</div><button class="btn primary" id="btnBombReset">🔄 再来一局</button></div>'
+        ? '<div class="bomb-win"><div class="bomb-boom" aria-hidden="true">💥</div><img class="bomb-mascot" src="'+MASCOT.devil+'" alt="小恶魔阿飞"><div class="bomb-answer">数字 <b>'+bombState.bomb+'</b> 是炸弹</div><button class="btn primary" id="btnBombReset">🔄 再来一局</button></div>'
         : '<div class="bomb-card">'+
             '<div class="bomb-emoji">💣</div>'+
             '<div class="wr-tag">数字炸弹 · 点格子踩雷</div>'+
@@ -4806,7 +4889,7 @@ var pfEditing=false, chronEditing=null, extraEditing=false, extraOpen=false;
    游客：引导登录；个人：输手机号只查自己、只读（不能新增/修改）；
    管理：看全部、新增/编辑、删除(二次确认)、勾选发货+填日期、一键导出。       */
 var zbFilter="wait";   /* all / wait / sent；管理打开默认直接看未发货 */
-var zbAdminExpanded=false;   /* 管理列表是否展开全部 */
+var zbAdminExpanded=true;   /* 管理列表默认展开全部（打开就看到所有人的未发货） */
 var ZB_ADMIN_LIMIT=5;        /* 管理列表默认显示人数（5 人左右） */
 var zbAddingFor=null;   /* 正在给哪个人新增周边（按人聚合的 key） */
 var zbProfEdit=null;    /* 正在修改哪个人的收货资料 */
@@ -5041,8 +5124,8 @@ function zbProfileFormHTML(pr){
 /* 管理视图：一个人一张卡片（抖音名在最上，下面抖音号+收货信息，最下方显示 TA 的全部周边） */
 function zbPersonCard(g){
   var pr=g.profile;
-  /* 每个人默认显示自己的「全部」周边，不继承顶部状态筛选，避免只看到某一种 */
-  var f=zbPF[g.key]||"all";
+  /* 默认跟随顶部筛选：打开管理默认看「未发货」，每个人的卡片里也只列未发货；已发货需手动点筛选/切个人按钮查看 */
+  var f=zbPF[g.key]||(zbFilter==="all"?"all":zbFilter);
   /* 列表里按「周边种类」筛选时只看该类目；进入成员详情页则显示 TA 的全部周边 */
   var itF=zbDetailKey?"":zbItemFilter;
   var gItems=g.items.filter(function(x){ return !itF || x.item===itF; });
@@ -5054,42 +5137,45 @@ function zbPersonCard(g){
   var nameHTML=zbDetailKey?title:('<button type="button" class="zb-pname-btn" data-zbopen="'+esc(g.key)+'" title="进入 TA 的页面，查看资料与新增周边">'+title+'<span class="arrow">›</span></button>');
   var head='<div class="zb-phead"><div class="zb-pname">'+nameHTML+'</div>'+
     '<div class="zb-phead-ops">'+
-      '<span class="zb-pcount">共 '+total+' 件</span>'+
+      '<span class="zb-pcount">'+(f==="all"?('共 '+total+' 件'):((f==="wait"?"未发货 ":"已发货 ")+(f==="wait"?cntW:cntS)+' / 共 '+total+' 件'))+'</span>'+
       (editing
         ? '<button type="button" class="zb-hbtn save" id="zbPTopSave">保存</button><button type="button" class="zb-hbtn" id="zbPTopCancel">收起</button>'
         : '<label class="zb-pchk" title="勾选 TA 的全部周边"><input type="checkbox" data-zbpall="'+esc(g.key)+'">全选</label>'+
           '<button type="button" class="zb-hbtn" data-zbprofedit="'+esc(g.key)+'">✏️ 编辑</button>')+
     '</div></div>'+
     '<div class="zb-pid">抖音号：'+esc(pr.douyinId||"未填写")+'</div>';
-  if(editing){
-    return '<div class="zb-card zb-person">'+head+zbProfileFormHTML(pr)+'</div>';
-  }
-  var info='<div class="zb-pinfo">'+
-    '<div class="zb-line"><b>收件姓名：</b>'+esc(pr.name||"未填写")+'</div>'+
-    '<div class="zb-line"><b>收件号码：</b>'+esc(pr.recvPhone||pr.phone||"未填写")+'</div>'+
-    '<div class="zb-line"><b>收件地址：</b>'+esc(pr.recvAddr||"未填写")+'</div>'+
-    '<div class="zb-line"><b>登录手机号：</b>'+esc(pr.phone||"未填写")+'</div>'+
-  '</div>';
+  var info=editing
+    ? '<div class="zb-edit-hint">✏️ 正在编辑：上方可直接修改资料，下方周边点开「编辑」可改内容；改完点右上角「保存 / 收起」。</div>'+zbProfileFormHTML(pr)
+    : ('<div class="zb-pinfo">'+
+        '<div class="zb-line"><b>收件姓名：</b>'+esc(pr.name||"未填写")+'</div>'+
+        '<div class="zb-line"><b>收件号码：</b>'+esc(pr.recvPhone||pr.phone||"未填写")+'</div>'+
+        '<div class="zb-line"><b>收件地址：</b>'+esc(pr.recvAddr||"未填写")+'</div>'+
+        '<div class="zb-line"><b>登录手机号：</b>'+esc(pr.phone||"未填写")+'</div>'+
+      '</div>');
   if(zbAddingFor===g.key){
     return '<div class="zb-card zb-person">'+head+info+zbAddForFormHTML(pr)+'</div>';
   }
-  var pfilter='<div class="zb-ptitle">'+(itF?('🎁 TA 的「'+esc(itF)+'」周边'):'🎁 TA 的全部周边')+'</div>'+
+  var titleTxt=(f==="wait"?"未发货周边":f==="sent"?"已发货周边":"全部周边");
+  var pfilter='<div class="zb-ptitle">'+(itF?('🎁 TA 的「'+esc(itF)+'」周边'):('🎁 TA 的'+titleTxt))+'</div>'+
     '<div class="zb-pfilter">'+[["all","全部",total],["wait","未发货",cntW],["sent","已发货",cntS]].map(function(o){
     return '<button data-zbpf="'+esc(g.key)+'" data-zbpfval="'+o[0]+'" class="'+(f===o[0]?"on":"")+'">'+o[1]+' '+o[2]+'</button>';
   }).join("")+'</div>';
   var items=gItems.filter(function(x){ return f==="all"||x.status===f; });
   var itemHTML=items.map(function(x){
     if(zbEditing===x.id) return '<div class="zb-pitem"><div class="zb-form-edit">'+zbFormHTML(x,true)+'</div></div>';
-    var ops='<div class="zb-ops">'+
-      '<button data-zbedit="'+esc(x.id)+'">✏️ 编辑</button>';
-    if(x.status!=="sent") ops+='<button class="ship" data-zbship="'+esc(x.id)+'">📦 标记已发货</button>';
-    else{
-      if(zbSentEdit!==x.id) ops+='<button data-zbsentedit="'+esc(x.id)+'">🗓 改发货时间</button>';
+    var ops="";
+    if(editing){
+      ops='<div class="zb-ops">'+
+        '<button data-zbedit="'+esc(x.id)+'">✏️ 编辑</button>';
+      if(x.status!=="sent") ops+='<button class="ship" data-zbship="'+esc(x.id)+'">📦 标记已发货</button>';
+      else{
+        if(zbSentEdit!==x.id) ops+='<button data-zbsentedit="'+esc(x.id)+'">🗓 改发货时间</button>';
+      }
+      ops+='</div>';
     }
-    ops+='</div>';
     var sentLine="";
     if(x.status==="sent"){
-      if(zbSentEdit===x.id){
+      if(editing && zbSentEdit===x.id){
         sentLine='<div class="zb-sentedit">'+
           '<div class="zb-sentedit-row"><span class="zb-lb">发货日期</span>'+
             '<input type="date" id="zbSentDateInput" value="'+esc(String(x.sentDate||zbSentTime(x)||"").slice(0,10))+'">'+
@@ -5112,7 +5198,8 @@ function zbPersonCard(g){
     itemHTML='<p class="tip" style="margin:9px 0 2px">'+(itF?('「'+esc(itF)+'」· '):'')+'「'+fname+'」筛选下没有 TA 的周边记录。</p>';
   }
   return '<div class="zb-card zb-person" data-zbkey="'+esc(g.key)+'">'+head+info+pfilter+'<div class="zb-pitems">'+itemHTML+'</div>'+
-    '<button class="btn primary block" data-zbadditem="'+esc(g.key)+'">＋ 给 TA 新增周边</button></div>';
+    (editing?'<button class="btn primary block" data-zbadditem="'+esc(g.key)+'">＋ 给 TA 新增周边</button>':'')+
+    (editing?'<button class="btn block zb-delperson-btn" data-zbdelperson="'+esc(g.key)+'">🗑 删除这个人（全部 '+g.items.length+' 条）</button>':'')+'</div>';
 }
 
 /* 管理搜索：每个人一条紧凑结果，点一下进入 TA 的详情页 */
@@ -5644,7 +5731,7 @@ function bindZhoubianAdmin(){
   }
   var sClear=$("zbSearchClear");
   if(sClear) sClear.onclick=function(){
-    zbSearch=""; zbAdminExpanded=false; renderZhoubian();
+    zbSearch=""; zbAdminExpanded=true; renderZhoubian();
     var el=$("zbSearch"); if(el){ try{ el.focus({preventScroll:true}); }catch(e){} }
   };
   /* 点搜索结果 / 卡片姓名：进入 TA 的成员详情页 */
@@ -5664,7 +5751,7 @@ function bindZhoubianAdmin(){
   /* 按周边种类筛选 */
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbi]"),function(b){
     b.onclick=function(){
-      zbItemFilter=b.dataset.zbi||""; zbPF={}; zbAdminExpanded=false;
+      zbItemFilter=b.dataset.zbi||""; zbPF={}; zbAdminExpanded=true;
       zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null;
       renderZhoubian();
     };
@@ -5757,7 +5844,7 @@ function bindZhoubianAdmin(){
   };
   if($("zbFormCancel")) $("zbFormCancel").onclick=function(){ zbEditing=null; zbAddingFor=null; renderZhoubian(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbf]"),function(b){
-    b.onclick=function(){ zbFilter=b.dataset.zbf; zbPF={}; zbAdminExpanded=false; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; renderZhoubian(); };
+    b.onclick=function(){ zbFilter=b.dataset.zbf; zbPF={}; zbAdminExpanded=true; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; renderZhoubian(); };
   });
   /* 每个人的局部筛选：全部 / 未发货 / 已发货 */
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbpf]"),function(b){
@@ -5787,6 +5874,10 @@ function bindZhoubianAdmin(){
   /* 修改某个人的收货资料（同步到他名下所有周边） */
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbprofedit]"),function(b){
     b.onclick=function(){ zbProfEdit=b.dataset.zbprofedit; zbAddingFor=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=b.dataset.zbprofedit; renderZhoubian(); };
+  });
+  /* 删除这个人（编辑模式才出现的红按钮 → 3 步强确认弹窗） */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zbdelperson]"),function(b){
+    b.onclick=function(){ zbDelPersonOpen(b.dataset.zbdelperson); };
   });
   function zbSaveProfile(){
     var g=zbGroupByKey(zbProfEdit); if(!g) return;
@@ -5922,6 +6013,10 @@ function bindZhoubianAdmin(){
   if($("zbMaintMask")){
     $("zbMaintMask").onclick=function(e){ if(e.target===this) zbMaintClose(); };
     $("zbMaintClose").onclick=function(){ zbMaintClose(); };
+  }
+  if($("zbDelMask")){
+    $("zbDelMask").onclick=function(e){ if(e.target===this) zbDelPersonClose(); };
+    $("zbDelClose").onclick=function(){ zbDelPersonClose(); };
   }
 }
 
@@ -6071,6 +6166,122 @@ function zbMaintRender(){
   holdBtn.addEventListener("touchend",endHold);
   $("zbMaintBack").onclick=function(){ zbMaintStopHold(); zbMaintStep=3; zbMaintRender(); };
   $("zbMaintCancel").onclick=function(){ zbMaintClose(); };
+}
+
+/* ===== 删除单人（成员）：编辑模式才出现，3 步强确认（核对资料 → 管理密码 → 按住 3 秒） ===== */
+var zbDelKey="", zbDelStep=1, zbDelRaf=null, zbDelHolding=false, zbDelStart=0;
+function zbDelStopHold(){ zbDelHolding=false; if(zbDelRaf){ cancelAnimationFrame(zbDelRaf); zbDelRaf=null; } }
+function zbDelPersonClose(){ zbDelStopHold(); var m=$("zbDelMask"); if(m) m.classList.remove("show"); zbDelKey=""; zbDelStep=1; }
+function zbDelPersonOpen(key){
+  var g=zbGroupByKey(key); if(!g){ toast("没找到这个人"); return; }
+  zbDelKey=key; zbDelStep=1; zbDelStopHold();
+  $("zbDelMask").classList.add("show");
+  zbDelRender();
+}
+function zbDelDoIt(){
+  var g=zbGroupByKey(zbDelKey); if(!g){ zbDelPersonClose(); return; }
+  var ids={}, n=g.items.length;
+  g.items.forEach(function(x){ ids[String(x.id)]=1; });
+  var who=g.profile.douyin||g.profile.name||"未填写";
+  g.items.forEach(function(x){ trashAdd("zb", (x.douyin||x.name||"未填写")+" · "+(x.item||"周边"), x); });
+  zbList=zbList.filter(function(x){ return !ids[String(x.id)]; });
+  Object.keys(zbSel).forEach(function(id){ if(ids[String(id)]) delete zbSel[id]; });
+  if(zbPF && zbPF[zbDelKey]) delete zbPF[zbDelKey];
+  if(zbEditing && ids[String(zbEditing)]) zbEditing=null;
+  if(zbSentEdit && ids[String(zbSentEdit)]) zbSentEdit=null;
+  if(zbProfEdit===zbDelKey) zbProfEdit=null;
+  if(zbAddingFor===zbDelKey) zbAddingFor=null;
+  if(zbDetailKey===zbDelKey) zbDetailKey="";
+  saveZB();
+  zbDelPersonClose();
+  toast("已删除「"+who+"」的 "+n+" 条记录，7 天内可在管理页「最近删除」恢复");
+  renderZhoubian();
+}
+function zbDelRender(){
+  var body=$("zbDelBody"); if(!body) return;
+  var g=zbGroupByKey(zbDelKey);
+  if(!g){ zbDelPersonClose(); return; }
+  var pr=g.profile, n=g.items.length;
+  var sentN=g.items.filter(function(x){return x.status==="sent";}).length;
+  var head='<div class="zb-maint-step">第 '+zbDelStep+' / 3 步</div>';
+  var info='<div class="zb-maint-rec">'+
+    '<div class="zb-maint-rec-row"><span>抖音名 / 姓名</span><b>'+esc(pr.douyin||pr.name||"未填写")+'</b></div>'+
+    '<div class="zb-maint-rec-row"><span>抖音号</span><b>'+esc(pr.douyinId||"未填写")+'</b></div>'+
+    '<div class="zb-maint-rec-row"><span>手机号</span><b>'+esc(pr.phone||"未填写")+'</b></div>'+
+    '<div class="zb-maint-rec-row"><span>收件信息</span><b>'+esc(pr.name||"未填写")+' · '+esc(pr.recvPhone||pr.phone||"未填写")+'</b></div>'+
+    '<div class="zb-maint-rec-row"><span>收件地址</span><b>'+esc(pr.recvAddr||"未填写")+'</b></div>'+
+  '</div>';
+  var recList='<div class="zb-del-rec-list">'+g.items.map(function(x){
+    return '<div class="zb-del-rec-item"><b>🎁 '+esc(x.item||"周边")+'</b><span>'+(x.status==="sent"?"已发货"+(x.sentDate?" · "+esc(x.sentDate):""):"未发货")+'</span></div>';
+  }).join('')+'</div>';
+
+  if(zbDelStep===1){
+    body.innerHTML=head+
+      '<div class="zb-maint-h">⚠️ 核对要删除的人</div>'+info+
+      '<div class="zb-maint-p">TA 名下一共 <b>'+n+' 条</b>周边记录'+(sentN?('（其中 <b>'+sentN+' 条已发货</b>）'):'')+'，删除会<b>全部一起删掉</b>，这个人的资料也会一并清空。</div>'+
+      recList+
+      '<div class="zb-maint-ask"><b>确定不是误点吗？</b><span>删除后这 '+n+' 条会放进「管理 → 最近删除」保留 7 天，可以在那里逐条恢复；超过 7 天就找不回了。下一步还要输入管理密码，并按住按钮 3 秒才会真正删除。</span></div>'+
+      '<div class="zb-maint-btns"><button type="button" class="btn ghost" id="zbDelBack0">不删了</button><button type="button" class="btn zb-maint-danger" id="zbDelNext">是 TA，继续</button></div>';
+    $("zbDelBack0").onclick=function(){ zbDelPersonClose(); };
+    $("zbDelNext").onclick=function(){ zbDelStep=2; zbDelRender(); };
+    return;
+  }
+  if(zbDelStep===2){
+    body.innerHTML=head+
+      '<div class="zb-maint-h">🔐 再输一次管理密码</div>'+
+      '<p class="zb-maint-p">要删除 <b>'+esc(pr.douyin||pr.name||"未填写")+'</b> 及其名下 '+n+' 条周边，请重新输入一次管理密码。</p>'+
+      '<input type="text" id="zbDelPw" class="zb-maint-input pw-secret" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="" readonly placeholder="输入管理员密码">'+
+      '<div class="err" id="zbDelErr">密码不对，再试一次</div>'+
+      '<div class="zb-maint-btns"><button type="button" class="btn ghost" id="zbDelBack">上一步</button><button type="button" class="btn zb-maint-danger" id="zbDelNext">下一步</button></div>';
+    $("zbDelBack").onclick=function(){ zbDelStep=1; zbDelRender(); };
+    $("zbDelNext").onclick=function(){
+      var v=($("zbDelPw").value||"").trim();
+      if(!v){ $("zbDelErr").textContent="请先输入管理密码"; $("zbDelErr").style.display="block"; return; }
+      if(!Admin.unlock(v)){ $("zbDelErr").textContent="密码不对，再试一次"; $("zbDelErr").style.display="block"; $("zbDelPw").value=""; return; }
+      zbDelStep=3; zbDelRender();
+    };
+    $("zbDelPw").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); $("zbDelNext").click(); } };
+    if(typeof pwSecretArm==="function") pwSecretArm($("zbDelPw"));
+    return;
+  }
+  /* 第 3 步：按住 3 秒 */
+  body.innerHTML=head+
+    '<div class="zb-maint-h">🛑 最后一步：按住 3 秒</div>'+info+
+    '<div class="zb-maint-holdwrap"><div class="zb-maint-fill" id="zbDelFill"></div>'+
+      '<button type="button" class="zb-maint-hold" id="zbDelHold">按住 3 秒，确认删除</button></div>'+
+    '<p class="zb-maint-p" id="zbDelTip">手指按住上面的按钮不要松开，满 3 秒才会删除；中途松手自动取消。</p>'+
+    '<div class="zb-maint-btns"><button type="button" class="btn ghost" id="zbDelBack">不删了</button></div>';
+  var holdBtn=$("zbDelHold"), fill=$("zbDelFill"), tip=$("zbDelTip");
+  var HOLD_MS=3000;
+  function resetUI(){ fill.style.width="0%"; holdBtn.textContent="按住 3 秒，确认删除"; holdBtn.classList.remove("hold"); }
+  function startHold(e){
+    if(e && e.cancelable) e.preventDefault();
+    if(zbDelHolding) return;
+    zbDelHolding=true; zbDelStart=Date.now();
+    holdBtn.classList.add("hold"); tip.textContent="正在按住…别松手"; tip.classList.remove("warn");
+    function tick(){
+      if(!zbDelHolding) return;
+      var left=HOLD_MS-(Date.now()-zbDelStart), p=Math.min(1,1-left/HOLD_MS);
+      fill.style.width=Math.round(p*100)+"%";
+      holdBtn.textContent=(p>=1)?"已确认删除":("继续按住… "+Math.max(0,Math.ceil(left/1000))+" 秒");
+      if(p>=1){ zbDelStopHold(); zbDelDoIt(); return; }
+      zbDelRaf=requestAnimationFrame(tick);
+    }
+    zbDelRaf=requestAnimationFrame(tick);
+  }
+  function endHold(){
+    if(!zbDelHolding) return;
+    zbDelStopHold(); resetUI();
+    tip.textContent="还没按够 3 秒，已取消。真要删就重新按住 3 秒。"; tip.classList.add("warn");
+  }
+  holdBtn.addEventListener("pointerdown",startHold);
+  holdBtn.addEventListener("pointerup",endHold);
+  holdBtn.addEventListener("pointercancel",endHold);
+  holdBtn.addEventListener("pointerleave",endHold);
+  holdBtn.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  holdBtn.addEventListener("touchstart",function(e){ startHold(e); },{passive:false});
+  holdBtn.addEventListener("touchend",endHold);
+  $("zbDelBack").onclick=function(){ zbDelStopHold(); zbDelPersonClose(); };
 }
 
 /* —— 个人视图事件绑定 —— */
