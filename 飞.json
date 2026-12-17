@@ -1,7 +1,7 @@
 {
   "v": 2,
   "app": "音趣小馆",
-  "t": "2026-12-16 20:00",
+  "t": "2026-12-17 11:35",
   "keys": {
     "afei_games_v1": {
       "wheel": [
@@ -34,6 +34,7 @@
       "board": [],
       "bomb": []
     },
+    "afei_game_tpl": "wheel",
     "afei_setlist_v1": [
       {
         "id": 1797075366494.926,
@@ -865,7 +866,12 @@
       "_v": 2026121401
     },
     "afei_solo_v1": [],
-    "afei_game_tpl": "wheel",
+    "afei_zhoubian_v1": null,
+    "afei_zb_items_v1": null,
+    "afei_songtags_v1": {},
+    "afei_msgs_pub_v1": [],
+    "afei_msgs_priv_v1": "p1:IjQ=",
+    "afei_msgcloud_v1": null,
     "afei_lastupd_v1": "2026-12-16 20:00"
   }
 }
