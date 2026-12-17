@@ -187,12 +187,31 @@ input,select{font-family:inherit}
 #bvBox{width:min(96vw,980px,calc(90vh * 16 / 9));background:#0d1117;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.65);display:flex;flex-direction:column}
 #bvBar{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;background:#12161d}
 #bvTitle{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#e9eef5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bvClose{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#bvClose:active{transform:scale(.92)}
+#bvClose{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 11px}
+#bvClose:hover{background:rgba(255,255,255,.24)}
 #bvFrameWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000}
 #bvFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #bvTip{padding:8px 12px;font-size:11.5px;color:#9aa7b6;text-align:center;background:#12161d}
 @media (orientation:landscape){#bvTip{display:none}}
+/* 播放弹层：放大全屏 / 退出全屏 按钮 */
+.bvFbtn{flex:none;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 11px;border-radius:999px;
+  border:0;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:background .15s}
+.bvFbtn:hover{background:rgba(255,255,255,.24)}
+.bvFbtn:active{transform:scale(.95)}
+.bvFbtn svg{width:14px;height:14px;display:block}
+#bvZoom{display:inline-flex}
+#bvExitFull{display:none}
+/* 全屏态：铺满整个手机屏幕，视频撑满（播放器内部按比例留黑边） */
+#bvMask.bv-full{padding:0;background:#000}
+#bvMask.bv-full #bvBox{width:100vw;height:100vh;height:100dvh;max-width:none;border-radius:0;box-shadow:none;background:#000}
+#bvMask.bv-full #bvBar{position:absolute;top:0;left:0;right:0;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,.62),transparent);padding:8px 12px}
+#bvMask.bv-full #bvTitle{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#bvMask.bv-full #bvFrameWrap{flex:1;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
+#bvMask.bv-full #bvFrame{position:absolute;inset:0;width:100%;height:100%}
+#bvMask.bv-full #bvTip{display:none}
+#bvMask.bv-full #bvZoom{display:none}
+#bvMask.bv-full #bvExitFull{display:inline-flex}
 
 
 /* 个播（阿喃专属更新版） */
@@ -234,6 +253,9 @@ input,select{font-family:inherit}
   font-family:"Noto Serif SC",Georgia,serif;font-size:12.5px;font-weight:700;color:var(--ink);
   background:linear-gradient(135deg,var(--accent-soft,var(--chip)),var(--card));border-bottom:1px solid var(--line)}
 .solo-head .d{flex:1;min-width:0}
+.solo-head-acts{display:inline-flex;align-items:center;gap:7px;flex:none}
+.solo-bvplay{width:24px;height:24px;margin-left:0}
+.solo-bvplay svg{width:11px;height:11px}
 .solo-head small{font-family:inherit;font-weight:400;color:var(--muted);font-size:10.5px;margin-left:7px}
 .solo-body{padding:8px 12px 9px}
 .set-group.solo-group{transition:border-color .18s,box-shadow .18s}
@@ -808,9 +830,20 @@ input,select{font-family:inherit}
 .wheel-result{margin-top:16px;text-align:center}
 .wheel-result .wr-song{font-family:"Noto Serif SC",Georgia,serif;font-size:24px;margin-top:6px}
 .wheel-result .wr-tag{font-size:11px;color:var(--muted);letter-spacing:2px}
+/* 转盘筛选：左侧一个精致下拉，不再并列显示、不带数字 */
+.wheel-filterbar{display:flex;align-items:center;gap:9px;align-self:flex-start;width:auto;min-width:230px;max-width:100%;margin:2px 0 14px;padding-left:2px}
+.wf-label{flex:none;font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.5px;white-space:nowrap}
+.wf-select-wrap{position:relative;flex:1;min-width:0}
+.wf-select{appearance:none;-webkit-appearance:none;width:100%;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink);
+  background:linear-gradient(135deg,#fff,var(--chip));border:1px solid #F0CFDC;border-radius:13px;padding:9px 34px 9px 13px;outline:none;cursor:pointer;
+  box-shadow:0 6px 14px -8px rgba(196,140,170,.6);line-height:1.3;text-overflow:ellipsis}
+[data-theme="dark"] .wf-select{background:linear-gradient(135deg,rgba(255,255,255,.08),var(--chip));border-color:rgba(255,255,255,.16)}
+.wf-select:focus{border-color:var(--accent)}
+.wf-caret{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:12px;color:var(--accent);font-weight:700}
+/* 管理页的转盘 chips 兼容保留，去掉数字 */
 .wheel-pick{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:0 0 2px;max-width:100%}
 .wp-pick{font-family:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1.4}
-.wp-pick em{font-style:normal;font-size:10px;color:var(--muted)}
+.wp-pick em{display:none}
 .wp-pick.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .wp-pick.on em{color:rgba(255,255,255,.85)}
 .wheel-list{display:flex;flex-direction:column}
@@ -1026,13 +1059,6 @@ input,select{font-family:inherit}
 .big-qr img{width:82px;height:82px;display:block;border-radius:4px}
 .big-qr span{font-size:10px;color:#333;letter-spacing:.5px}
 .zb-mefull{margin-top:9px;padding:7px 12px;font-size:11.5px}
-.song-tag{font-size:9.5px;padding:2px 6px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
-.song-tag.new{background:#E8F7EE;color:#2E7D4F;border:1px solid #B9E3C8}
-.song-tag.prac{background:#FFF1E0;color:#A05A12;border:1px solid #F0CFA6}
-[data-theme="dark"] .song-tag.new{background:#1B3324;color:#8FD9A8;border-color:#2D5A3D}
-[data-theme="dark"] .song-tag.prac{background:#3A2A15;color:#F0C48A;border-color:#6A4A23}
-.stag-btn{flex:0 0 auto;font-size:9.5px;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);cursor:pointer}
-.lib-tagchips{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
 .chron-tools{margin-bottom:14px}
 .chron-tools .search-wrap{margin:0}
 
@@ -3823,10 +3849,14 @@ function stageHTML(tpl){
   var items=activeOf(tpl);
   if(tpl==="wheel"){
     var awPick=wheelActive();
-    var pickHTML='<div class="wheel-pick" id="wheelPick">'+(games.wheels||[]).map(function(w){
+    var pickOpts=(games.wheels||[]).map(function(w){
       var on=awPick&&String(w.id)===String(awPick.id);
-      return '<button type="button" class="wp-pick'+(on?" on":"")+'" data-wsel="'+esc(w.id)+'">'+esc(w.name)+'<em>'+w.items.filter(function(x){return x.on!==false;}).length+'</em></button>';
-    }).join('')+'</div>';
+      return '<option value="'+esc(w.id)+'"'+(on?" selected":"")+'>'+esc(w.name)+'</option>';
+    }).join('');
+    var pickHTML='<div class="wheel-filterbar">'+
+      '<label class="wf-label" for="wheelPick">🎡 转盘</label>'+
+      '<div class="wf-select-wrap"><select id="wheelPick" class="wf-select">'+pickOpts+'</select><span class="wf-caret" aria-hidden="true">▾</span></div>'+
+    '</div>';
     return '<div class="wheel-stage">'+
       pickHTML+
       '<div class="wheel-wrap">'+
@@ -3902,7 +3932,7 @@ function wheelAdminCardHTML(){
   var aw=wheelActive();
   var chips=(games.wheels||[]).map(function(w){
     var on=aw&&String(w.id)===String(aw.id);
-    return '<button type="button" class="wp-pick'+(on?" on":"")+'" data-wsel="'+esc(w.id)+'">'+esc(w.name)+'<em>'+w.items.filter(function(x){return x.on!==false;}).length+'</em></button>';
+    return '<button type="button" class="wp-pick'+(on?" on":"")+'" data-wsel="'+esc(w.id)+'">'+esc(w.name)+'</button>';
   }).join('');
   var delBtn=(games.wheels.length>1)
     ? '<button type="button" class="btn ghost block zb-delperson-btn" id="wDelBtn" style="margin-top:4px">🗑 删除当前转盘「'+esc(aw?aw.name:"")+'」</button>'
@@ -3952,6 +3982,13 @@ function bindStage(tpl){
   Array.prototype.forEach.call(document.querySelectorAll(".tpl"),function(b){
     b.onclick=function(){ setTpl(b.dataset.tpl); renderWheel(); };
   });
+  var wpick=$("wheelPick");
+  if(wpick){
+    wpick.onchange=function(){
+      if(wheelState.spinning){ toast("转盘正在转，等它停下再换"); wpick.value=String(wheelActive()&&wheelActive().id||""); return; }
+      wheelSetActive(wpick.value); renderWheel();
+    };
+  }
   Array.prototype.forEach.call(document.querySelectorAll("[data-wsel]"),function(b){
     b.onclick=function(){
       if(wheelState.spinning){ toast("转盘正在转，等它停下再换"); return; }
@@ -4195,7 +4232,7 @@ function guessBomb(v){
 }
 
 /* ================= 曲库 ================= */
-var libQuery="", libGenre=null, libOpen="", libTagFilter="all";
+var libQuery="", libGenre=null, libOpen="";
 var songTags=loadJSON(KEY_SONGTAGS,{});
 if(!songTags||typeof songTags!=="object"||Array.isArray(songTags)) songTags={};
 function saveSongTags(){ saveJSON(KEY_SONGTAGS,songTags); }
@@ -4238,56 +4275,21 @@ function libFiltered(){
   var list=SONGS.filter(function(s){
     if(libGenre && libGenre!=="全部" && s.genre!==libGenre) return false;
     if(q && s.name.toLowerCase().indexOf(q)<0) return false;
-    if(libTagFilter!=="all" && (songTags[s.name]||"")!==libTagFilter) return false;
     return true;
   });
   list.sort(libSort);
   return list;
 }
 function libRowsHTML(list){
-  var admin=Admin.isAdmin();
   if(!list.length) return '<div class="empty">这里还没有歌曲</div>';
   var html="", last="";
   list.forEach(function(s,i){
     var a=alphaOf(s);
     if(a!==last){ html+='<div class="lgroup"><span>'+esc(a)+'</span></div>'; last=a; }
     var link=s.url?'<a class="go" target="_blank" rel="noopener" href="'+esc(s.url)+'">B站</a>':"";
-    var tg=songTags[s.name]||"";
-    var badge=tg?'<span class="song-tag '+(tg==="new"?"new":"prac")+'">'+(tg==="new"?"🆕 本月新学":"✏️ 待练")+'</span>':"";
-    var tagBtn=admin?'<button type="button" class="stag-btn" data-stagcycle="'+esc(s.name)+'" title="点一下切换：本月新学 → 待练 → 取消">'+(tg==="new"?"🆕 新学":(tg==="practice"?"✏️ 待练":"＋标记"))+'</button>':"";
-    html+='<div class="grow" data-songrow="'+esc(s.name)+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(s.name)+'</span>'+badge+'<small>'+esc(s.genre)+'</small>'+link+tagBtn+'</div>';
+    html+='<div class="grow" data-songrow="'+esc(s.name)+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(s.name)+'</span><small>'+esc(s.genre)+'</small>'+link+'</div>';
   });
   return html;
-}
-function bindSongTags(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-stagcycle]"),function(b){
-    b.onclick=function(){
-      var nm=b.dataset.stagcycle;
-      var cur=songTags[nm]||"";
-      var nxt=cur===""?"new":(cur==="new"?"practice":"");
-      if(nxt) songTags[nm]=nxt; else delete songTags[nm];
-      saveSongTags();
-      toast(nxt?(nxt==="new"?"已标记为「本月新学」":"已标记为「待练」"):"已取消标记");
-      if(libTagFilter==="all"){
-        var row=b.closest?b.closest("[data-songrow]"):null;
-        if(row){
-          var badge=row.querySelector(".song-tag");
-          if(nxt){
-            if(!badge){
-              badge=document.createElement("span"); badge.className="song-tag";
-              var nmEl=row.querySelector(".nm");
-              if(nmEl&&nmEl.nextSibling) row.insertBefore(badge,nmEl.nextSibling); else row.appendChild(badge);
-            }
-            badge.className="song-tag "+(nxt==="new"?"new":"prac");
-            badge.textContent=nxt==="new"?"🆕 本月新学":"✏️ 待练";
-          } else if(badge){ badge.parentNode.removeChild(badge); }
-          b.textContent=nxt==="new"?"🆕 新学":(nxt==="practice"?"✏️ 待练":"＋标记");
-        }
-      } else {
-        renderLibrary();
-      }
-    };
-  });
 }
 function renderGenreIndex(admin){
   var q=libQuery.trim();
@@ -4306,7 +4308,7 @@ function renderGenreIndex(admin){
   '<div class="lib-note">点任意曲风，进到该曲风的完整歌单（按首字母 A→Z 排序），不跳转别的页面。</div>'+
   (admin? songAddForm() : '<p class="tip">添加歌曲需要管理员密码解锁后，在本页底部填写。</p>');
   Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
-    b.onclick=function(){ libGenre=b.dataset.genre; libQuery=""; libOpen=""; libTagFilter="all"; renderLibrary(); };
+    b.onclick=function(){ libGenre=b.dataset.genre; libQuery=""; libOpen=""; renderLibrary(); };
   });
   if($("btnLibCopy")) $("btnLibCopy").onclick=function(){ copyRobust(libCopyTextAll(),"曲库歌单已复制，可以发群 / 贴公告"); };
   var si=$("libSearch");
@@ -4330,26 +4332,17 @@ function renderLibrary(){
     '<span class="pg-stick t-pink" style="bottom:-5px;right:34px;width:14px;--r:-8deg;--dl:-4.2s" aria-hidden="true">'+STK_ICONS.note+'</span>'+
   '</div>'+
   '<div class="field"><input id="libSearch" placeholder="🔍 在这个歌单里搜歌名" value="'+esc(libQuery)+'"></div>'+
-  '<div class="lib-tagchips">'+
-    [["all","全部 "+SONGS.filter(function(s){return libGenre==="全部"||s.genre===libGenre;}).length],["new","🆕 本月新学 "+SONGS.filter(function(s){return (libGenre==="全部"||s.genre===libGenre)&&songTags[s.name]==="new";}).length],["practice","✏️ 待练 "+SONGS.filter(function(s){return (libGenre==="全部"||s.genre===libGenre)&&songTags[s.name]==="practice";}).length]].map(function(o){
-      return '<button class="chip'+(libTagFilter===o[0]?" on":"")+'" data-libtag="'+o[0]+'">'+o[1]+'</button>';
-    }).join("")+
-  '</div>'+
   '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="btnLibCopyList" style="flex:1">📋 复制当前歌单</button></div>'+
   '<div class="card" style="padding:6px 17px 12px">'+
     '<div id="libList">'+libRowsHTML(list)+'</div>'+
   '</div>'+
   '<div class="lib-top"><button id="libToTop">⬆ 返回顶部</button></div>'+
   (admin? songAddForm() : '<p class="tip">添加歌曲需要管理员密码解锁后，在本页底部填写。</p>');
-  $("libBack").onclick=function(){ libGenre=null; libQuery=""; libTagFilter="all"; renderLibrary(); };
-  Array.prototype.forEach.call(document.querySelectorAll("[data-libtag]"),function(b){
-    b.onclick=function(){ libTagFilter=b.dataset.libtag; renderLibrary(); };
-  });
+  $("libBack").onclick=function(){ libGenre=null; libQuery=""; renderLibrary(); };
   if($("btnLibCopyList")) $("btnLibCopyList").onclick=function(){
     var cur=libFiltered();
-    copyRobust(libCopyTextList(cur,title+(libTagFilter==="new"?" · 本月新学":(libTagFilter==="practice"?" · 待练":""))),"当前歌单已复制");
+    copyRobust(libCopyTextList(cur,title),"当前歌单已复制");
   };
-  bindSongTags();
   $("libToTop").onclick=function(){
     try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(err){ window.scrollTo(0,0); }
   };
@@ -4359,7 +4352,6 @@ function renderLibrary(){
     var doLibSearch=function(){
       libQuery=si.value;
       $("libList").innerHTML=libRowsHTML(libFiltered());
-      bindSongTags();
       var el=$("libSearch"); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length,el.value.length); }catch(err){} }
     };
     si.addEventListener("compositionstart",function(){ libComp=true; });
@@ -4468,13 +4460,18 @@ function bvMaskEnsure(){
   mask=document.createElement("div");
   mask.id="bvMask";
   mask.innerHTML='<div id="bvBox" role="dialog" aria-modal="true" aria-label="B站录屏播放">'+
-    '<div id="bvBar"><span id="bvTitle">B站录屏</span><button type="button" id="bvClose" aria-label="关闭播放">✕</button></div>'+
+    '<div id="bvBar"><span id="bvTitle">B站录屏</span>'+
+      '<button type="button" class="bvFbtn" id="bvZoom" aria-label="放大全屏" title="放大到全屏，铺满整个手机屏幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>放大全屏</button>'+
+      '<button type="button" class="bvFbtn" id="bvExitFull" aria-label="恢复正常大小" title="恢复正常大小，回到页面内"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/></svg>恢复正常</button>'+
+      '<button type="button" id="bvClose" class="bvFbtn" aria-label="关闭播放，回到页面" title="关闭播放，回到音趣小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>关闭</button></div>'+
     '<div id="bvFrameWrap"><iframe id="bvFrame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkit-playsinline playsinline sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe></div>'+
-    '<div id="bvTip">点右上角 ✕ 关闭播放，回到音趣小馆</div>'+
+    '<div id="bvTip">点「放大全屏」铺满屏幕观看 · 点「恢复正常」回到小窗 · 点「关闭」回到音趣小馆</div>'+
     '</div>';
   document.body.appendChild(mask);
   mask.addEventListener("click", function(e){ if(e.target===mask) closeBvPlayer(); });
   mask.querySelector("#bvClose").addEventListener("click", closeBvPlayer);
+  mask.querySelector("#bvZoom").addEventListener("click", function(){ mask.classList.add("bv-full"); });
+  mask.querySelector("#bvExitFull").addEventListener("click", function(){ mask.classList.remove("bv-full"); });
   return mask;
 }
 function openBvPlayer(bv,title){
@@ -4490,6 +4487,7 @@ function closeBvPlayer(){
   var mask=document.getElementById("bvMask");
   if(!mask) return;
   mask.classList.remove("show");
+  mask.classList.remove("bv-full");
   var f=document.getElementById("bvFrame");
   if(f) f.src="about:blank";
   try{ document.documentElement.style.overflow=""; document.body.style.overflow=""; }catch(e){}
@@ -5035,6 +5033,9 @@ function renderSolo(){
         '<div style="flex:1;min-width:0"><div class="field" style="margin-bottom:0"><label>时间</label>'+
           '<input id="soloTime" type="text" inputmode="numeric" autocomplete="off" placeholder="如 21:00" value="'+esc(cur.time||"")+'"></div></div>'+
       '</div>'+
+      '<div class="field"><label>B站录屏 BV 号 / 链接（选填）</label>'+
+        '<input id="soloBv" type="text" autocomplete="off" placeholder="粘贴 B站链接或 BV 号，填了就能在页内播放" value="'+esc(cur.bv||"")+'">'+
+        '<div class="field-hint">填了以后，这条个播旁会出现播放按钮，点开就能看录屏，看完点 ✕ 回到这里。</div></div>'+
       '<div class="field"><label>这场个播都干了什么（一行一件，随便写）</label>'+
         '<textarea id="soloText" class="solo-form" rows="7" placeholder="《猜不透》\n《我们的歌》\n与 XX 连麦 PK，输了接受惩罚\n抽奖送小礼物，粉丝升到十级">'+esc(defTxt)+'</textarea>'+
         '<div class="field-hint">歌名、连麦、节目、小事混着写就行，一行一条。</div></div>'+
@@ -5046,8 +5047,10 @@ function renderSolo(){
     var lines=soloLines(r);
     var body=lines.length? '<div class="solo-lines">'+lines.map(soloLineHTML).join("")+'</div>'
                          : '<div class="empty" style="padding:4px 0">这场还没写内容</div>';
+    var sbv=normBV(r.bv);
+    var splay=sbv? '<button type="button" class="bvplay solo-bvplay" data-bv="'+esc(sbv)+'" data-title="'+esc('个播 · '+(r.date||"")+((r.time||"").trim()?' '+r.time:""))+'" title="页内播放B站录屏" aria-label="播放录屏"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' : "";
     return '<div class="set-group solo-group"><div class="solo-head"><span class="d">'+esc(r.date||"")+((r.time||"").trim()?' · '+esc(r.time):"")+'<small>'+lines.length+' 条</small></span>'+
-      (admin?'<button class="sg-edit" data-soloedit="'+r.id+'">编辑</button>':"")+'</div>'+
+      '<span class="solo-head-acts">'+splay+(admin?'<button class="sg-edit" data-soloedit="'+r.id+'">编辑</button>':"")+'</span></div>'+
       '<div class="solo-body">'+body+'</div></div>';
   }).join("") : (q? '<div class="empty">没找到含「'+esc(qRaw)+'」的个播内容</div>'
       : '<div class="empty">'+(admin?'还没有个播记录。点上面「➕ 登记一场个播」，把每天唱的、玩的都记进来。':'还没有个播记录，阿飞的新个播会记在这里，等等再来看看。')+'</div>');
@@ -5117,13 +5120,18 @@ function renderSolo(){
         var lines=String($("soloText").value||"").split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
         if(!lines.length){ toast("写点东西再保存吧"); return; }
         var tm=($("soloTime")&&$("soloTime").value||"").trim();
+        var bvRaw=($("soloBv")&&$("soloBv").value||"").trim();
+        var bv=bvRaw?normBV(bvRaw):"";
+        if(bvRaw && !bv){ toast("BV 号看不懂，请粘贴 B站视频链接或 BV 号"); $("soloBv").classList.add("err"); $("soloBv").focus(); return; }
         lastSoloDate=d;
         if(soloEditId!=null){
           var it=solo.find(function(x){ return x.id===soloEditId; });
-          if(it){ it.date=d; it.time=tm; it.lines=lines; delete it.songs; delete it.show; }
+          if(it){ it.date=d; it.time=tm; it.lines=lines; delete it.songs; delete it.show; if(bv) it.bv=bv; else delete it.bv; }
           toast("已保存修改");
         } else {
-          solo.push({id:Date.now()+Math.random(), date:d, time:tm, lines:lines});
+          var rec={id:Date.now()+Math.random(), date:d, time:tm, lines:lines};
+          if(bv) rec.bv=bv;
+          solo.push(rec);
           toast("已登记");
         }
         soloEditId=null; soloFormOpen=false; saveSolo(); renderSolo();
