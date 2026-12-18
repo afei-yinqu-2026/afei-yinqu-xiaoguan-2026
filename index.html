@@ -1718,47 +1718,65 @@ input,select{font-family:inherit}
   .bd-mine-add{font-size:10px;padding:5px 8px}
 }
 
-/* 数字炸弹 · 简洁版 */
-.bomb-stage{display:flex;flex-direction:column;align-items:center;padding:4px 0 16px;width:100%}
-.bomb-card{position:relative;width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px 14px;text-align:center;box-shadow:var(--shadow);overflow:hidden}
-.bomb-card::before{content:"";position:absolute;left:50%;top:-84px;width:260px;height:180px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--accent-soft),rgba(239,166,196,0));pointer-events:none}
-.bm-top{position:relative;display:flex;align-items:center;justify-content:space-between;font-size:9.5px;letter-spacing:1.6px;color:var(--muted);margin-bottom:14px}
-.bm-top b{font-weight:700;letter-spacing:.6px;color:var(--ink2)}
-.bm-title{position:relative;font-family:"Noto Serif SC",Georgia,serif;font-size:24px;font-weight:700;color:var(--ink);letter-spacing:3px}
-.bm-sub{position:relative;font-size:11.5px;line-height:1.6;color:var(--muted);margin:6px 0 18px}
-.bm-range{position:relative;display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:"Playfair Display",Georgia,serif;margin:0 0 10px}
-.bm-range b{font-size:34px;line-height:1;color:var(--accent);font-weight:700}
-.bm-range span{font-size:13px;color:var(--muted)}
-.bm-track{position:relative;height:9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin:0 0 9px;overflow:hidden}
-.bm-track i{position:absolute;top:0;bottom:0;border-radius:999px;min-width:9px;background:linear-gradient(90deg,var(--accent),var(--gold));transition:left .22s ease,width .22s ease}
-.bm-meta{font-size:11px;color:var(--muted);letter-spacing:.4px;margin-bottom:15px}
-.bm-input{display:flex;gap:8px;margin-bottom:11px}
-.bm-input input{flex:1;min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 12px;font-size:16px;font-weight:700;color:var(--ink);text-align:center;outline:none;font-family:inherit;letter-spacing:2px;box-sizing:border-box}
-.bm-input input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--card)}
-.bm-input input::placeholder{font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted)}
-.bm-input .btn{flex:0 0 auto;padding:0 18px;border-radius:14px;font-size:13.5px;min-height:46px}
-.bm-guesses{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 6px}
-.bm-guess{font-size:10.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);letter-spacing:.2px;white-space:nowrap}
-.bm-guess b{font-weight:700;color:var(--ink)}
-.bm-guess.low b{color:#4E8E7E}
-.bm-guess.high b{color:#C0674E}
-.bm-restart{margin-top:4px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:11.5px;letter-spacing:.5px;padding:7px 12px;cursor:pointer}
-.bm-restart:active{opacity:.65}
-.bomb-win{position:relative;width:100%;max-width:380px;border-radius:24px;overflow:hidden;border:1px solid var(--line);
-  background:linear-gradient(160deg,var(--accent-soft),var(--card) 62%);
-  display:flex;flex-direction:column;align-items:center;padding:22px 18px 24px;box-shadow:var(--shadow)}
-.bomb-win::before{content:"";position:absolute;left:50%;top:56px;width:230px;height:230px;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(circle,var(--accent-soft) 0%,rgba(244,167,185,.10) 46%,rgba(244,167,185,0) 70%);pointer-events:none}
-.bomb-boom{position:absolute;left:50%;top:18px;font-size:48px;line-height:1;z-index:2;pointer-events:none;animation:boomPop .9s ease forwards}
-@keyframes boomPop{0%{transform:translateX(-50%) scale(.3);opacity:0}25%{transform:translateX(-50%) scale(1.3);opacity:1}55%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1);opacity:0}}
-.bomb-mascot{position:relative;z-index:1;display:block;height:200px;width:auto;max-width:70%;object-fit:contain;
-  transform:scaleX(.85);transform-origin:50% 62%;
-  filter:drop-shadow(0 12px 16px rgba(64,40,84,.20));animation:devilIn .6s ease .95s both}
-@keyframes devilIn{0%{transform:scaleX(.85) scale(.3);opacity:0}100%{transform:scaleX(.85) scale(1);opacity:1}}
-.bomb-answer{font-family:"Noto Serif SC",Georgia,serif;font-size:20px;letter-spacing:1.5px;margin:6px 0 2px;color:var(--ink)}
-.bomb-answer b{color:var(--accent);font-weight:700}
-.bm-stats{font-size:11.5px;color:var(--muted);letter-spacing:.5px;margin-bottom:4px}
-.bomb-win .btn.primary{margin-top:12px;min-width:150px;font-size:13px;padding:11px 18px}
+/* 数字炸弹 · 点选版 */
+.bomb-wrap{width:100%;max-width:580px;margin:0 auto}
+.bomb-stage{position:relative;border-radius:30px;padding:22px 18px 20px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);overflow:hidden;
+  --bmb-danger:#C05A48;--bmb-danger-soft:rgba(192,90,72,.10);--bmb-safe:#4E8C7A;--bmb-safe-soft:rgba(78,140,122,.10);
+  --bmb-tile:#FFFDFF;--bmb-tile-line:rgba(52,46,68,.11);--bmb-gap:5px}
+.bomb-stage::before{content:"";position:absolute;left:50%;top:-110px;width:340px;height:190px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--accent-soft),rgba(239,166,196,0));pointer-events:none}
+:root[data-theme="dark"] .bomb-stage{--bmb-danger:#E07965;--bmb-danger-soft:rgba(224,121,101,.13);--bmb-safe:#6FB49E;--bmb-safe-soft:rgba(111,180,158,.13);--bmb-tile:#1C1827;--bmb-tile-line:rgba(255,255,255,.08)}
+:root[data-eye="on"] .bomb-stage{--bmb-danger:#B45B44;--bmb-danger-soft:rgba(180,91,68,.11);--bmb-safe:#5A8F76;--bmb-safe-soft:rgba(90,143,118,.11);--bmb-tile:#FDF9EF;--bmb-tile-line:rgba(59,53,42,.12)}
+:root[data-theme="dark"][data-eye="on"] .bomb-stage{--bmb-danger:#D38262;--bmb-danger-soft:rgba(211,130,98,.14);--bmb-safe:#8FB39B;--bmb-safe-soft:rgba(143,179,155,.13);--bmb-tile:#2B2820;--bmb-tile-line:rgba(232,224,206,.11)}
+.bomb-stage.shake{animation:bmbShk .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bmbShk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.bomb-stage.booming{min-height:500px}
+.bomb-stage.booming .bmb-readout,.bomb-stage.booming .bmb-fuse,.bomb-stage.booming .bmb-board{display:none}
+.bmb-readout{position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:0 4px 16px}
+.bmb-range{display:flex;align-items:baseline;gap:10px;font-family:"Playfair Display","Noto Serif SC",Georgia,serif;line-height:1}
+.bmb-range b{font-size:46px;font-weight:700;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.bmb-range b.low{color:var(--bmb-safe)}
+.bmb-range b.high{color:var(--bmb-danger)}
+.bmb-range i{font-style:normal;font-size:22px;color:var(--muted);font-family:Georgia,serif;transform:translateY(-4px)}
+.bmb-reset{margin-top:2px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .18s,border-color .18s,transform .3s}
+.bmb-reset:hover{color:var(--ink);border-color:var(--ink2)}
+.bmb-reset:active{transform:scale(.92)}
+.bmb-reset svg{width:15px;height:15px;display:block}
+.bmb-fuse{position:relative;height:5px;border-radius:999px;background:var(--chip);margin:0 4px 18px}
+.bmb-fuse i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--bmb-safe),var(--gold) 58%,var(--bmb-danger))}
+.bmb-spark{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#FFF6DD 0 28%,var(--gold) 45%,rgba(217,177,94,0) 72%);box-shadow:0 0 12px 2px rgba(217,177,94,.5)}
+.bmb-board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--bmb-gap);padding:0 2px}
+.bmb-tile{position:relative;flex:0 0 calc((100% - 9*var(--bmb-gap))/10);display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;border-radius:11px;border:1px solid var(--bmb-tile-line);background:var(--bmb-tile);color:var(--ink);
+  font-family:"DIN Alternate","SF Pro Display","PingFang SC",system-ui,sans-serif;font-weight:600;font-size:clamp(11px,2.9vw,15px);font-variant-numeric:tabular-nums;letter-spacing:-.2px;
+  cursor:pointer;user-select:none;transition:background .16s,border-color .16s,color .2s,box-shadow .16s}
+.bmb-tile:hover{border-color:var(--accent);background:var(--accent-soft)}
+.bmb-tile:active{transform:scale(.93)}
+.bmb-tile.boom-hit{border-color:var(--bmb-danger);background:var(--bmb-danger);color:#fff;box-shadow:0 0 0 4px var(--bmb-danger-soft);pointer-events:none}
+.bmb-boom{position:absolute;inset:0;z-index:6;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px 28px;border-radius:30px;overflow:hidden}
+.bmb-burst{position:absolute;left:50%;top:46%;width:350px;height:350px;transform:translate(-50%,-50%);pointer-events:none;opacity:.85}
+.bmb-burst svg{width:100%;height:100%;animation:bmbSpin 30s linear infinite}
+@keyframes bmbSpin{to{transform:rotate(360deg)}}
+.bmb-boom-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.bmb-boom-word{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:52px;font-weight:700;letter-spacing:12px;text-indent:12px;color:var(--bmb-danger);line-height:1;animation:bmbPop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bmbPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.bmb-mascot{height:210px;width:auto;max-width:72%;object-fit:contain;transform:scaleX(.9);transform-origin:50% 70%;filter:drop-shadow(0 16px 20px rgba(92,66,138,.22));animation:bmbDevil .55s ease .26s both;margin:6px 0 2px}
+@keyframes bmbDevil{0%{transform:scaleX(.9) scale(.35);opacity:0}100%{transform:scaleX(.9) scale(1);opacity:1}}
+.bmb-boom-num{font-family:"Playfair Display","Noto Serif SC",Georgia,serif;font-size:44px;font-weight:700;color:var(--bmb-danger);line-height:1;letter-spacing:1px;font-variant-numeric:tabular-nums;margin-bottom:20px;animation:bmbNum .5s ease .5s both}
+@keyframes bmbNum{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.bmb-again{border:0;border-radius:999px;background:var(--ink);color:var(--card);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:2px;padding:12px 34px;cursor:pointer;box-shadow:0 10px 22px -12px rgba(52,46,68,.6)}
+.bmb-again:active{transform:scale(.97)}
+@media(max-width:420px){
+  .bomb-stage{padding:17px 11px 15px;border-radius:26px}
+  .bomb-stage.booming{min-height:470px}
+  .bmb-readout{padding:0 3px 12px}
+  .bmb-range b{font-size:38px}
+  .bmb-fuse{margin:0 3px 14px}
+  .bmb-board{--bmb-gap:3.5px;padding:0 1px}
+  .bmb-tile{border-radius:9px}
+  .bmb-boom{border-radius:26px;padding:20px 16px 24px}
+  .bmb-boom-word{font-size:46px}
+  .bmb-mascot{height:176px}
+  .bmb-boom-num{font-size:38px}
+}
 
 .dateflex{display:flex;align-items:center;gap:8px}
 .datefree{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:13px;padding:11px 12px;font-family:inherit;font-size:13px}
@@ -4082,35 +4100,59 @@ function hashPw(s){ var h=0,i,str="afei$"+s; for(i=0;i<str.length;i++){ h=(h*31+
     }
   }catch(e){}
 })();
+/* 默认访客：打开网页一律访客；只有输入管理员密码的那一次会话才算管理员，
+   在站内切换页面保持有效，离开/无操作满 5 分钟或重新打开网页自动退回访客。 */
+var ADMIN_IDLE_MS = 5*60*1000;
 var Admin={
+  _ok:false,
+  _last:0,
   hasPassword:function(){ try{ return !!localStorage.getItem(KEY_PW); }catch(e){ return false; } },
-  isAdmin:function(){ try{
-    if(sessionStorage.getItem(KEY_OK)==="1") return true;
-    var raw=localStorage.getItem(KEY_OK);
-    if(raw==="1") return true;
-    /* 兼容旧版带过期时间的记录：统一升级成“直到退出管理才失效” */
-    if(raw){ try{ var o=JSON.parse(raw); if(o){ localStorage.setItem(KEY_OK,"1"); return true; } }catch(e){} }
-    return false;
-  }catch(e){ return false; } },
-  remember:function(){ try{ localStorage.setItem(KEY_OK,"1"); }catch(e){} },
+  isAdmin:function(){ return Admin._ok===true; },
+  touch:function(){ Admin._last=Date.now(); },
   unlock:function(p){
     if(!Admin.hasPassword()){
       if(p!==DEFAULT_PW) return false;
       Admin.setPassword(p); return true;
     }
-    if(localStorage.getItem(KEY_PW)===hashPw(p)){ sessionStorage.setItem(KEY_OK,"1"); Admin.remember(); return true; }
+    if(localStorage.getItem(KEY_PW)===hashPw(p)){ Admin._ok=true; Admin.touch(); return true; }
     return false;
   },
-  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); sessionStorage.setItem(KEY_OK,"1"); Admin.remember(); }catch(e){} },
+  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); Admin._ok=true; Admin.touch(); }catch(e){} },
   changePassword:function(oldp,newp){
     if(Admin.hasPassword() && localStorage.getItem(KEY_PW)!==hashPw(oldp)) return false;
     Admin.setPassword(newp); return true;
   },
-  lock:function(){ try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK);
+  lock:function(){ Admin._ok=false; Admin._last=0; try{
+    sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK);
     sessionStorage.removeItem(KEY_ZB_ME); localStorage.removeItem(KEY_ZB_ME);
     zbMe=""; zbMeFull=false; zbMeOpen=false; zbMeTab="";
     zbDetailKey=""; zbItemFilter=""; }catch(e){} }
 };
+/* 清掉旧版本留在本机的管理员登录记录：每次打开页面，一律从访客开始 */
+(function(){ try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK); }catch(e){} })();
+/* 离开页面超过 5 分钟，回来时自动退回访客 */
+(function(){
+  var hidAt=0;
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){ hidAt=Date.now(); return; }
+    if(Admin.isAdmin() && hidAt && Date.now()-hidAt>=ADMIN_IDLE_MS){
+      Admin.lock(); hidAt=0;
+      try{ toast("已离开 5 分钟，自动退回访客模式"); paint(); }catch(e){}
+      return;
+    }
+    hidAt=0; Admin.touch();
+  });
+  /* 站内无操作满 5 分钟也自动退回访客 */
+  ["pointerdown","keydown","input","wheel","touchstart","scroll"].forEach(function(ev){
+    document.addEventListener(ev,function(){ if(Admin.isAdmin()) Admin.touch(); },{passive:true,capture:true});
+  });
+  setInterval(function(){
+    if(Admin.isAdmin() && Date.now()-Admin._last>=ADMIN_IDLE_MS){
+      Admin.lock();
+      try{ toast("已 5 分钟未操作，自动退回访客模式"); paint(); }catch(e){}
+    }
+  },15000);
+})();
 function pwSecretArm(el){
   if(!el || el._pwArmed) return;
   el._pwArmed=1;
@@ -6101,39 +6143,43 @@ function stageHTML(tpl){
     '</div>';
   }
   if(tpl==="bomb"){
-    var tries=bombState.history.length;
-    if(bombState.solved){
-      return '<div class="bomb-stage">'+
-        '<div class="bomb-win"><div class="bomb-boom" aria-hidden="true">💥</div><img class="bomb-mascot" src="'+MASCOT.devil+'" alt="小恶魔阿飞">'+
-        '<div class="bomb-answer">数字 <b>'+bombState.bomb+'</b> 是炸弹</div>'+
-        '<div class="bm-stats">试了 '+tries+' 次，踩中啦</div>'+
-        '<button class="btn primary" id="btnBombReset">再来一局</button></div>'+
-      '</div>';
-    }
-    var poss=Math.max(0,bombState.high-bombState.low+1);
-    var pL=Math.max(0,Math.min(100,bombState.low-1));
-    var pW=Math.max(1,Math.min(100,bombState.high-bombState.low+1));
-    var chips=bombState.history.map(function(v){
-      var low=(v<bombState.bomb);
-      return '<span class="bm-guess '+(low?'low':'high')+'"><b>'+v+'</b> '+(low?'小了':'大了')+'</span>';
-    }).join("");
-    var meta=(poss>1) ? ('炸弹就在这段范围里 · 还剩 '+poss+' 个数字') : '只剩最后 1 个数字，猜中就中！';
-    return '<div class="bomb-stage">'+
-      '<div class="bomb-card">'+
-        '<div class="bm-top"><span>NUMBER BOMB · 1–100</span><b>'+(tries?('已猜 '+tries+' 次'):'新一局')+'</b></div>'+
-        '<div class="bm-title">数字炸弹</div>'+
-        '<div class="bm-sub">1–100 里藏着一个炸弹数字，猜中就会“砰”。</div>'+
-        '<div class="bm-range"><b>'+bombState.low+'</b><span>—</span><b>'+bombState.high+'</b></div>'+
-        '<div class="bm-track"><i style="left:'+pL+'%;width:'+pW+'%"></i></div>'+
-        '<div class="bm-meta">'+meta+'</div>'+
-        '<div class="bm-input">'+
-          '<input id="bombInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="输入 '+bombState.low+' – '+bombState.high+'">'+
-          '<button type="button" class="btn primary" id="btnBombGuess">拆弹</button>'+
+    var bs=bombState;
+    if(bs.solved){
+      return '<div class="bomb-wrap"><div class="bomb-stage booming" id="bombStage">'+
+        '<div class="bmb-boom">'+
+          '<div class="bmb-burst"><svg viewBox="0 0 200 200" aria-hidden="true">'+
+            '<g fill="none" stroke="rgba(192,90,72,.26)" stroke-width="1.1">'+
+              '<circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="58" stroke-dasharray="3 7"/><circle cx="100" cy="100" r="84" stroke-dasharray="1 9"/>'+
+            '</g>'+
+            '<g stroke="rgba(217,177,94,.55)" stroke-width="1">'+
+              '<path d="M100 8v20M100 172v20M8 100h20M172 100h20M35 35l14 14M151 151l14 14M165 35l-14 14M49 151l-14 14"/>'+
+            '</g>'+
+          '</svg></div>'+
+          '<div class="bmb-boom-in">'+
+            '<div class="bmb-boom-word">砰！</div>'+
+            '<img class="bmb-mascot" src="'+MASCOT.devil+'" alt="小恶魔阿飞">'+
+            '<div class="bmb-boom-num">'+bs.bomb+'</div>'+
+            '<button type="button" class="bmb-again" id="btnBombReset">再来一局</button>'+
+          '</div>'+
         '</div>'+
-        (chips?'<div class="bm-guesses">'+chips+'</div>':'')+
-        '<button type="button" class="bm-restart" id="btnBombRestart">换一颗炸弹 · 重新开始</button>'+
+      '</div></div>';
+    }
+    var poss=Math.max(0,bs.high-bs.low+1);
+    var pct=Math.max(0,Math.min(100,(100-poss)));
+    var tileHTML="";
+    for(var bn=bs.low;bn<=bs.high;bn++){
+      tileHTML+='<button type="button" class="bmb-tile" data-n="'+bn+'">'+bn+'</button>';
+    }
+    return '<div class="bomb-wrap"><div class="bomb-stage" id="bombStage">'+
+      '<div class="bmb-readout">'+
+        '<div class="bmb-range"><b class="low">'+(bs.low<10?("0"+bs.low):bs.low)+'</b><i>–</i><b class="high">'+(bs.high<10?("0"+bs.high):bs.high)+'</b></div>'+
+        '<button type="button" class="bmb-reset" id="btnBombRestart" aria-label="重来" title="重来">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v5h5"/></svg>'+
+        '</button>'+
       '</div>'+
-    '</div>';
+      '<div class="bmb-fuse"><i style="width:'+pct+'%"></i><span class="bmb-spark" style="left:'+Math.max(2,Math.min(98,pct))+'%"></span></div>'+
+      '<div class="bmb-board" id="bombBoard">'+tileHTML+'</div>'+
+    '</div></div>';
   }
 }
 function wheelAdminCardHTML(){
@@ -6278,15 +6324,9 @@ function bindStage(tpl){
     if(reset) reset.onclick=function(){ resetBomb(); };
     var restart=$("btnBombRestart");
     if(restart) restart.onclick=function(){ resetBomb(); toast("换了一颗新炸弹"); };
-    var inp=$("bombInput"), go=$("btnBombGuess");
-    if(inp){
-      inp.oninput=function(){ inp.value=inp.value.replace(/[^0-9]/g,"").slice(0,3); };
-      inp.onkeydown=function(e){
-        if(e.isComposing||e.keyCode===229) return;
-        if(e.key==="Enter"){ e.preventDefault(); bombSubmit(); }
-      };
-    }
-    if(go) go.onclick=bombSubmit;
+    Array.prototype.forEach.call(document.querySelectorAll(".bmb-tile"),function(b){
+      b.onclick=function(){ guessBomb(parseInt(b.dataset.n,10)); };
+    });
   }
 }
 function bindAdmin(){
@@ -6837,23 +6877,40 @@ function undoBoard(){
   boardState.rolled=false; boardState.pending=0; boardState.moving=false; boardState.lastStep=0; boardState.dice=[]; boardState.jump=false; boardState.slotTarget=null;
   renderWheel(); toast("已退回上一步");
 }
-function bombSubmit(){
-  var el=$("bombInput"); if(!el) return;
-  var raw=String(el.value||"").replace(/[^0-9]/g,"");
-  if(!raw){ toast("先输入一个数字"); el.focus(); return; }
-  var v=parseInt(raw,10);
-  if(v<1 || v>100 || v<bombState.low || v>bombState.high){ toast("要在 "+bombState.low+" – "+bombState.high+" 之间哦"); el.focus(); return; }
-  guessBomb(v);
-}
 function guessBomb(v){
   if(bombState.solved) return;
-  if(isNaN(v)||v<1||v>100){ toast("请输入 1–100 的数字"); return; }
-  if(v<bombState.low||v>bombState.high){ toast("要在 "+bombState.low+" – "+bombState.high+" 之间哦"); return; }
+  if(isNaN(v)||v<1||v>100) return;
+  if(v<bombState.low||v>bombState.high) return;
+  if(v===bombState.bomb){
+    bombState.solved=true;
+    bombState.history.push(v);
+    var hit=document.querySelector('.bmb-tile[data-n="'+v+'"]');
+    if(hit) hit.classList.add('boom-hit');
+    var st=$("bombStage");
+    if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+    setTimeout(function(){
+      if(route==="wheel" && curTpl==="bomb" && bombState.solved) renderWheel();
+    },320);
+    return;
+  }
+  /* 记录旧位置，重绘后做位移动画 */
+  var oldPos={};
+  Array.prototype.forEach.call(document.querySelectorAll('#bombBoard .bmb-tile'),function(t){ oldPos[t.dataset.n]=t.getBoundingClientRect(); });
   bombState.history.push(v);
-  if(v===bombState.bomb){ bombState.solved=true; renderWheel(); return; }
-  if(v<bombState.bomb){ bombState.low=v+1; toast("安全！炸弹比 "+v+" 大"); }
-  else { bombState.high=v-1; toast("安全！炸弹比 "+v+" 小"); }
+  if(v<bombState.bomb){ bombState.low=v+1; } else { bombState.high=v-1; }
   renderWheel();
+  Array.prototype.forEach.call(document.querySelectorAll('#bombBoard .bmb-tile'),function(t){
+    var o=oldPos[t.dataset.n]; if(!o) return;
+    var nr=t.getBoundingClientRect();
+    var dx=o.left-nr.left, dy=o.top-nr.top;
+    if(!dx && !dy) return;
+    t.style.transition='none';
+    t.style.transform='translate('+dx+'px,'+dy+'px)';
+    void t.offsetWidth;
+    t.style.transition='transform .4s cubic-bezier(.2,.8,.2,1)';
+    t.style.transform='';
+    setTimeout(function(){ t.style.transition=''; },430);
+  });
 }
 
 /* ================= 曲库 ================= */
@@ -7301,12 +7358,26 @@ function renderSetlist(){
     if(setFilter==="range"){ if(setRange.start&&d<setRange.start) return false; if(setRange.end&&d>setRange.end) return false; return true; }
     return true;
   }
+  function dateLikeMatch(q,d){
+    if(!d) return false;
+    var raw=String(q||"").trim().toLowerCase();
+    if(!raw) return false;
+    var s=raw.replace(/[年月]/g,"-").replace(/日/g,"").replace(/[./]/g,"-");
+    if(d.toLowerCase().indexOf(raw)>=0) return true;
+    var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(m){ return d===(m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2)); }
+    m=s.match(/^(\d{1,2})-(\d{1,2})$/);
+    if(m){ return d.slice(5)===("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2); }
+    m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if(m){ return d===(m[1]+"-"+m[2]+"-"+m[3]); }
+    return false;
+  }
   function matchQuery(it){
     if(!setQuery) return true;
     var q=normName(setQuery);
     if(normName(it.song).indexOf(q)>=0) return true;
     var d=it.date||"";
-    if(d.toLowerCase().indexOf(setQuery.toLowerCase())>=0) return true;
+    if(dateLikeMatch(setQuery,d)) return true;
     var t=pureTime(it).replace(/\s+/g,"").toLowerCase();
     if(t.indexOf(q)>=0) return true;
     return false;
@@ -7440,7 +7511,8 @@ function renderSetlist(){
   '<div class="card" id="freq-card"><h3><span>🎵 按歌曲名汇总</span>'+
   (filteredSongs.length>FREQ_LIMIT&&!fSearching?'<button class="btn ghost" data-freqfull="1" style="padding:7px 11px;font-size:11px;flex:0 0 auto">'+(freqFull?'收起全部 ▲':'展开全部 · 共 '+filteredSongs.length+' 首 ▼')+'</button>':'')+
   '</h3>'+
-  '<div class="search-wrap"><input id="setSearch" class="search-input" type="text" placeholder="🔎 输歌名 / 时间 / 日期，自动查找" value="'+esc(setQuery)+'"></div>'+
+  '<div class="search-wrap"><input id="setSearch" class="search-input" type="text" placeholder="🔎 输歌名 / 时间 / 日期（如 12-3），自动查找" value="'+esc(setQuery)+'"></div>'+
+  '<div style="margin:8px 2px 2px;font-size:11.5px;color:var(--muted);line-height:1.7">日期写法：<b style="color:var(--ink2);font-weight:600">12-3</b>、<b style="color:var(--ink2);font-weight:600">12-03</b>、<b style="color:var(--ink2);font-weight:600">2026-12-03</b> 都能搜到；时间可写 <b style="color:var(--ink2);font-weight:600">13点</b>；也可直接搜歌名。</div>'+
   freqHTML+
   (filteredSongs.length>FREQ_LIMIT&&!fSearching?'<button class="btn ghost block" data-freqfull="1" style="margin-top:10px">'+(freqFull?'收起全部 ▲':'展开全部 · 共 '+filteredSongs.length+' 首 ▼')+'</button>':'')+
   '</div>'+
