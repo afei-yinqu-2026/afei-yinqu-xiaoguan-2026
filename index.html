@@ -842,8 +842,14 @@ input,select{font-family:inherit}
 .wy-disc canvas{display:block;width:100%;height:100%}
 .wy-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:100px;height:100px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;overflow:hidden;background:#173746;
-  border:0;
+  border:0;cursor:pointer;outline:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .18s ease,box-shadow .25s ease;
   box-shadow:0 0 0 3px rgba(255,251,241,.94),0 0 0 4.5px rgba(210,170,120,.46),0 12px 22px -12px rgba(24,48,62,.58)}
+.wy-hub:hover{transform:translate(-50%,-50%) scale(1.035);box-shadow:0 0 0 3px rgba(255,251,241,.96),0 0 0 5px rgba(210,170,120,.7),0 15px 26px -12px rgba(24,48,62,.62)}
+.wy-hub:active{transform:translate(-50%,-50%) scale(.965)}
+.wy-hub:focus-visible{box-shadow:0 0 0 3px rgba(255,251,241,.96),0 0 0 5.5px rgba(210,170,120,.92),0 12px 22px -12px rgba(24,48,62,.58)}
+.wy-stage.turning .wy-hub{cursor:default}
+.wy-stage.turning .wy-hub:hover,.wy-stage.turning .wy-hub:active{transform:translate(-50%,-50%)}
 .wy-hub>svg{width:100%;height:100%;display:block}
 .wy-hub .wy-hstar{transform-box:fill-box;transform-origin:50% 50%;animation:wyHubTwinkle 3.8s ease-in-out infinite}
 @keyframes wyHubTwinkle{0%,100%{opacity:.92;transform:scale(1)}50%{opacity:.46;transform:scale(.78)}}
@@ -1023,6 +1029,28 @@ input,select{font-family:inherit}
   100%{opacity:0;transform:rotate(var(--a)) translateY(calc((var(--d) - 30) * var(--u) * -1)) translateX(calc((var(--dx) + var(--drift)) * var(--u))) scale(.82) rotate(var(--rot))}}
 [data-theme="dark"] .wy-flyer{filter:drop-shadow(0 9px 16px rgba(0,0,0,.46))}
 @media(max-width:380px){.wy-flyer{--fh:clamp(138px,40vw,160px)}}
+/* 抽奖记录（在转盘下方，点清空才清空；按轮次记录，刷新/换页仍在） */
+.wy-hist{position:relative;width:100%;margin:0 0 10px;padding:13px 14px 12px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(255,255,255,.42));text-align:left;box-sizing:border-box}
+[data-theme="dark"] .wy-hist{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border-color:rgba(255,255,255,.08)}
+.wy-hist-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:0 2px}
+.wy-hist-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--ink)}
+.wy-hist-title i{display:block;width:14px;height:1px;background:var(--gold);opacity:.85;flex:0 0 auto}
+.wy-hist-title small{font-family:"Playfair Display",Georgia,serif;font-size:8.5px;font-weight:600;letter-spacing:1.5px;color:var(--muted);opacity:.85}
+.wy-hist-clear{font-family:inherit;font-size:10.5px;letter-spacing:1.1px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);cursor:pointer;transition:color .16s ease,border-color .16s ease}
+.wy-hist-clear:hover{color:#A64B3A;border-color:rgba(195,72,50,.38)}
+.wy-hist-clear:disabled{opacity:.42;cursor:default}
+[data-theme="dark"] .wy-hist-clear:hover{color:#E8A08A;border-color:rgba(232,160,138,.4)}
+.wy-hist-list{display:flex;flex-direction:column;gap:6px;max-height:212px;overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+.wy-hist-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:13px;background:var(--card);border:1px solid var(--line);min-width:0}
+[data-theme="dark"] .wy-hist-row{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.07)}
+.wy-hist-no{flex:0 0 auto;min-width:46px;text-align:center;padding:2px 8px;border-radius:8px;font-size:10.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;
+  color:#8A5F26;background:rgba(200,155,88,.13);border:1px solid rgba(200,155,88,.26)}
+[data-theme="dark"] .wy-hist-no{color:#E4C488;background:rgba(200,155,88,.14);border-color:rgba(200,155,88,.3)}
+.wy-hist-name{flex:1;min-width:0;color:var(--ink);font-size:12px;font-weight:600;line-height:1.5;word-break:break-word}
+.wy-hist-meta{flex:0 0 auto;font-size:9px;line-height:1.45;color:var(--muted);text-align:right;letter-spacing:.2px;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wy-hist-empty{padding:9px 2px 7px;font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-align:center}
 .wy-spin{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:198px;height:48px;padding:0 30px;
   border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:2.4px;
   color:#F7E7C4;background:linear-gradient(135deg,#3B6479,#1F3F51);
@@ -4324,7 +4352,7 @@ $("bigClose").onclick=closeBig;
 $("bigMask").addEventListener("click",function(e){ if(e.target===$("bigMask")) closeBig(); });
 
 /* ================= 多玩法：转盘 / 飞行棋 / 抽签筒 ================= */
-var wheelState={angle:0,hit:null,spinning:false,order:null,wkey:""};
+var wheelState={angle:0,hit:null,spinning:false,order:null,wkey:"",flyers:false};
 var boardPos=-1, boardHistory=[];
 var boardState={lastStep:0,rolling:false,rolled:false,pending:0,moving:false,dir:1};
 var bombState={bomb:0,low:1,high:100,history:[],solved:false};
@@ -4501,6 +4529,47 @@ function wheelFlyerHTML(){
   }
   return '<div class="wy-flyers" aria-hidden="true">'+side("l",WY_AFEI_L,"L")+side("r",WY_AFEI_R,"R")+'</div>';
 }
+/* ---- 抽奖记录：按轮次显示在转盘下方，只有点「清空」才会清空 ---- */
+var KEY_WHEEL_HIST="afei_wheel_hist_v1";
+function wheelHistLoad(){
+  try{ var a=JSON.parse(localStorage.getItem(KEY_WHEEL_HIST)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function wheelHistSave(a){ try{ localStorage.setItem(KEY_WHEEL_HIST, JSON.stringify(a)); }catch(e){} }
+function wheelHistWhen(ts){
+  var d=new Date(ts||Date.now());
+  function p(n){ return n<10?"0"+n:""+n; }
+  return p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function wheelHistHTML(){
+  var list=wheelHistLoad();
+  var rows=list.map(function(h){
+    return '<div class="wy-hist-row">'+
+      '<span class="wy-hist-no">第 '+esc(String(h.n||0))+' 轮</span>'+
+      '<span class="wy-hist-name">'+esc(h.text||"")+'</span>'+
+      '<span class="wy-hist-meta">'+esc(h.wheel||"转盘")+'<br>'+esc(h.at||"")+'</span>'+
+    '</div>';
+  }).join("");
+  return '<div class="wy-hist-head">'+
+      '<div class="wy-hist-title"><i></i>抽奖记录<small>LUCKY LOG</small></div>'+
+      '<button type="button" class="wy-hist-clear" id="btnHistClear"'+(list.length?'':' disabled')+'>清空</button>'+
+    '</div>'+
+    (list.length?'<div class="wy-hist-list" id="wheelHistList">'+rows+'</div>'
+      :'<div class="wy-hist-empty">还没有抽奖记录，抽一次就会记在这里</div>');
+}
+function wheelHistRender(scroll){
+  var box=$("wheelHist"); if(!box) return;
+  box.innerHTML=wheelHistHTML();
+  if(scroll){ var l=$("wheelHistList"); if(l) l.scrollTop=l.scrollHeight; }
+}
+function wheelHistAdd(hit){
+  var list=wheelHistLoad();
+  var last=list.length?list[list.length-1]:null;
+  var nextN=(last&&last.n)?(Number(last.n)+1):(list.length+1);
+  list.push({n:nextN,text:(hit&&hit.text)||"",wheel:(wheelActive()&&wheelActive().name)||"转盘",at:wheelHistWhen(Date.now())});
+  if(list.length>500) list=list.slice(-500);
+  wheelHistSave(list);
+  wheelHistRender(true);
+}
 function wheelResultInner(){
   if(wheelState.hit){
     var orn='<span class="wy-orn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">'+
@@ -4510,7 +4579,7 @@ function wheelResultInner(){
     return '<div class="wy-cap"><i></i>恭喜抽中<i></i></div><div class="wy-name">'+esc(wheelState.hit.text)+'</div>'+
       '<div class="wy-note"><i></i>'+orn+'<span>好运已开启 · 记得截图留念</span><i></i></div>';
   }
-  return '<div class="wy-name">转一下转盘，看看今晚的运气</div>';
+  return '<div class="wy-name">点「开始抽奖」或中间月亮，看看今晚的运气</div>';
 }
 function renderWheel(){
   var admin=Admin.isAdmin();
@@ -4549,7 +4618,7 @@ function stageHTML(tpl){
     '</div>';
     return '<div class="wheel-stage">'+
       pickHTML+
-      '<div class="wy-stage'+(wheelState.hit&&!wheelState.spinning?' won':'')+(wheelState.spinning?' turning':'')+'">'+
+      '<div class="wy-stage'+(wheelState.hit&&!wheelState.spinning&&wheelState.flyers?' won':'')+(wheelState.spinning?' turning':'')+'">'+
         '<span class="wy-spine" aria-hidden="true">SIDE L · LUCKY LOUNGE</span>'+
         '<div class="pk-kicker"><i></i>SPIN FOR LUCK<i></i></div>'+
         '<div class="wy-wheel">'+
@@ -4564,13 +4633,14 @@ function stageHTML(tpl){
           '</svg>'+
           '<div class="wy-pointer" aria-hidden="true">'+WY_BFLY_SVG+'<span class="wy-needle"></span><span class="wy-tip"></span></div>'+
           '<div class="wy-disc" id="wheelDisc"><canvas id="wheelCanvas" width="560" height="560"></canvas></div>'+
-          '<div class="wy-hub">'+wyHubHTML()+'</div>'+
+          '<div class="wy-hub" role="button" tabindex="0" title="点一下月亮，也可以开始抽奖" aria-label="点击月亮开始抽奖">'+wyHubHTML()+'</div>'+
         '</div>'+
         '<div class="wy-result'+(wheelState.hit?' hit':' idle')+'" id="wheelResult">'+wheelResultInner()+'</div>'+
         '<div class="wy-actions"><button type="button" class="wy-spin" id="btnWheelSpin">'+WY_STAR_ICON+'<span>开始抽奖</span></button></div>'+
         wheelFlyerHTML()+
         (items.length?'':'<p class="tip" style="text-align:center;margin:12px 0 0">转盘还没有条目，管理员在「管理」里添加后即可抽奖。</p>')+
       '</div>'+
+      '<div class="wy-hist" id="wheelHist">'+wheelHistHTML()+'</div>'+
     '</div>';
   }
   if(tpl==="board"){
@@ -4681,23 +4751,52 @@ function gameListHTML(){
 }
 function bindStage(tpl){
   Array.prototype.forEach.call(document.querySelectorAll(".tpl"),function(b){
-    b.onclick=function(){ setTpl(b.dataset.tpl); renderWheel(); };
+    b.onclick=function(){
+      if(b.dataset.tpl!==gameTpl && (gameTpl==="wheel"||b.dataset.tpl==="wheel")){
+        wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; wheelState.flyers=false;
+      }
+      setTpl(b.dataset.tpl); renderWheel();
+    };
   });
   var wpick=$("wheelPick");
   if(wpick){
     wpick.onchange=function(){
       if(wheelState.spinning){ toast("转盘正在转，等它停下再换"); wpick.value=String(wheelActive()&&wheelActive().id||""); return; }
-      wheelSetActive(wpick.value); wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; renderWheel();
+      wheelSetActive(wpick.value); wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; wheelState.flyers=false; renderWheel();
     };
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-wsel]"),function(b){
     b.onclick=function(){
       if(wheelState.spinning){ toast("转盘正在转，等它停下再换"); return; }
-      wheelSetActive(b.dataset.wsel); wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; renderWheel();
+      wheelSetActive(b.dataset.wsel); wheelState.hit=null; wheelState.order=null; wheelState.wkey=""; wheelState.flyers=false; renderWheel();
     };
   });
   var spin=$("btnWheelSpin"), roll=$("btnBoardRoll");
-  if(tpl==="wheel"){ paintWheel(); if(spin) spin.onclick=spinWheel; }
+  if(tpl==="wheel"){
+    paintWheel();
+    if(spin) spin.onclick=spinWheel;
+    var hub=document.querySelector(".wy-hub");
+    if(hub){
+      hub.onclick=function(){
+        if(wheelState.spinning){ toast("转盘正在转，等它停下"); return; }
+        spinWheel();
+      };
+      hub.onkeydown=function(e){
+        if(e.key==="Enter"||e.key===" "||e.keyCode===13||e.keyCode===32){
+          e.preventDefault();
+          if(wheelState.spinning){ toast("转盘正在转，等它停下"); return; }
+          spinWheel();
+        }
+      };
+    }
+    var hc=$("btnHistClear");
+    if(hc) hc.onclick=function(){
+      if(!wheelHistLoad().length) return;
+      wheelHistSave([]);
+      wheelHistRender(false);
+      toast("抽奖记录已清空");
+    };
+  }
   else if(tpl==="board"){
     if(roll) roll.onclick=function(){ boardState.rolled?moveBoard():rollBoard(); };
     var undo=$("btnBoardUndo"), home=$("btnBoardHome");
@@ -4895,6 +4994,7 @@ function paintWheel(){
 }
 function wheelCelebrate(){
   var st=document.querySelector(".wy-stage"); if(!st) return;
+  wheelState.flyers=true;
   st.classList.add("won");
   st.classList.remove("win"); void st.offsetWidth; st.classList.add("win");
   var old=st.querySelector(".wy-fx"); if(old&&old.parentNode) old.parentNode.removeChild(old);
@@ -4945,6 +5045,12 @@ function wheelCelebrate(){
     if(fx.parentNode) fx.parentNode.removeChild(fx);
     st.classList.remove("win");
   },3400);
+  /* 礼花阿飞只在停转后出现约 5 秒，随后自动收起，不常驻、不无限循环 */
+  clearTimeout(st.__wyfly);
+  st.__wyfly=setTimeout(function(){
+    wheelState.flyers=false;
+    st.classList.remove("won");
+  },5200);
 }
 function spinWheel(){
   var items=activeOf("wheel");
@@ -4952,6 +5058,7 @@ function spinWheel(){
   if(wheelState.spinning) return;
   wheelState.spinning=true;
   wheelState.hit=null;
+  wheelState.flyers=false;
   var stLive=document.querySelector(".wy-stage");
   if(stLive){
     stLive.classList.remove("won","win","turning");
@@ -4959,6 +5066,7 @@ function spinWheel(){
     stLive.classList.add("turning");
     var ofx=stLive.querySelector(".wy-fx"); if(ofx&&ofx.parentNode) ofx.parentNode.removeChild(ofx);
     clearTimeout(stLive.__wywin);
+    clearTimeout(stLive.__wyfly);
   }
   /* 每次开转前先把扇区顺序重新洗乱，再随机抽一个位置 → 没有固定顺序、没有固定落点 */
   var shown=shuffleArr(items);
@@ -4988,6 +5096,7 @@ function spinWheel(){
     if(r){ r.className="wy-result hit"; r.innerHTML=wheelResultInner(); }
     var b=$("btnWheelSpin");
     if(b){ b.disabled=false; b.innerHTML=WY_STAR_ICON+'<span>开始抽奖</span>'; }
+    wheelHistAdd(wheelState.hit);
     wheelCelebrate();
   },4300);
 }
