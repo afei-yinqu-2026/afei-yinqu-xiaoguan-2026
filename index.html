@@ -1426,9 +1426,9 @@ input,select{font-family:inherit}
 .ds-die-idle{font-family:"Playfair Display",Georgia,serif;font-size:21px;font-weight:700;color:#C8B89A;opacity:.5}
 .ds-info{display:flex;flex-direction:column;gap:2.5px;min-width:0;flex:1;padding-right:58px}
 .ds-avatar{position:absolute;right:16px;top:50%;transform:translateY(-50%);height:54px;width:auto;max-width:60px;object-fit:contain;opacity:.96;filter:drop-shadow(0 4px 5px rgba(50,30,80,.18));pointer-events:none}
-.ds-em{font-style:normal;font-size:8.5px;letter-spacing:1.6px;color:var(--rgold);font-weight:700}
-.ds-big{font-family:"Noto Serif SC",Georgia,serif;font-size:clamp(12px,3vw,16px);font-weight:800;color:var(--ink);line-height:1.3;word-break:break-all}
-.ds-sub{font-size:9.5px;color:var(--muted);line-height:1.3;letter-spacing:.3px}
+.ds-em{font-style:normal;font-size:7.5px;letter-spacing:2px;color:var(--rgold);font-weight:700}
+.ds-big{font-family:"Noto Serif SC",Georgia,serif;font-size:clamp(12px,2.5vw,14.5px);font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word;letter-spacing:.3px}
+.ds-sub{font-size:9px;color:var(--muted);line-height:1.3;letter-spacing:.5px}
 @keyframes dsPulse{from{transform:scale(1)}to{transform:scale(1.01)}}
 @keyframes pawnHop{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-3px)}}
 :root[data-theme="dark"] .trk.ta .tc{background:linear-gradient(160deg,#2C2540,#241E34)}
@@ -1535,9 +1535,10 @@ input,select{font-family:inherit}
   .rt-c.editable:hover{border-color:var(--rg-42);z-index:6;transform:translateY(-1px);box-shadow:0 8px 14px -10px var(--rshadow)}
 }
 .rt-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px;text-align:center}
-.rt-n{position:absolute;top:4px;left:5px;font-family:"Playfair Display",Georgia,serif;font-size:10px;font-weight:700;line-height:1;z-index:3;letter-spacing:.2px}
-.rt-c.rt-a .rt-n{color:var(--ra);opacity:.8}
-.rt-c.rt-b .rt-n{color:var(--rb);opacity:.8}
+.rt-n{position:absolute;top:4px;left:5px;font-family:"Playfair Display",Georgia,serif;font-size:9px;font-weight:500;line-height:1;z-index:3;letter-spacing:.2px}
+.rt-c.rt-a .rt-n{color:var(--ra);opacity:.72}
+.rt-c.rt-b .rt-n{color:var(--rb);opacity:.72}
+:root[data-theme="dark"] .rt-c .rt-n{opacity:.86}
 /* 空格：中心一盏小圆点，留白也像一枚棋位 */
 .rt-c.plain .rt-in::after{content:"";width:3px;height:3px;border-radius:50%;margin-top:1px;opacity:.26;background:var(--ink)}
 .rt-c.rt-a.plain .rt-in::after{background:var(--ra)}
@@ -1547,27 +1548,27 @@ input,select{font-family:inherit}
 .rt-c.trap .rt-in{padding:0}
 .rt-c.trap .rt-n{top:2px;left:2px;padding:1px 3.5px;border-radius:5px;background:var(--card);box-shadow:0 1px 3px rgba(30,20,50,.16);opacity:1}
 .rt-face{position:absolute;left:50%;top:12%;transform:translateX(-50%);height:78%;max-width:94%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.14))}
-.rt-tag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:block;z-index:2;
-  font-size:7px;font-weight:800;line-height:1.3;white-space:nowrap;letter-spacing:.2px;padding:0 3.5px;border-radius:5px;
-  background:var(--card);box-shadow:0 1px 3px rgba(30,20,50,.16)}
-.rt-tag.up{color:#2F7A4C;border:1px solid rgba(62,142,90,.45)}
-.rt-tag.dn{color:#B04A31;border:1px solid rgba(192,86,59,.45)}
-.rt-tag.sy{color:#68439B;border:1px solid rgba(122,82,176,.45)}
-.rt-tag.hm{color:#94651F;border:1px solid rgba(176,120,46,.5)}
+.rt-tag{position:absolute;left:50%;bottom:2.5px;transform:translateX(-50%);display:block;z-index:2;
+  font-size:6.5px;font-weight:600;line-height:1.45;white-space:nowrap;letter-spacing:.4px;padding:0 3px;border-radius:4px;
+  background:var(--card);box-shadow:0 1px 2px rgba(30,20,50,.1)}
+.rt-tag.up{color:#3D7C55;border:1px solid rgba(62,142,90,.32)}
+.rt-tag.dn{color:#A9523D;border:1px solid rgba(192,86,59,.32)}
+.rt-tag.sy{color:#6E4F9E;border:1px solid rgba(122,82,176,.32)}
+.rt-tag.hm{color:#8F6729;border:1px solid rgba(176,120,46,.34)}
 /* 文字格（含访客自填） */
 .rt-c.spec{background:linear-gradient(170deg,var(--rg-14),var(--rg-06)),var(--card);border-color:var(--rg-42)}
-.rt-c.spec .rt-in{padding:4px 1px 0}
-.rt-sp{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;
-  font-size:10px;font-weight:800;line-height:1;text-align:center;letter-spacing:.2px;color:var(--rtxt)}
-.rt-sp.up{color:#2F7A4C}.rt-sp.dn{color:#B04A31}.rt-sp.jm{color:#68439B}.rt-sp.hm{color:#94651F}.rt-sp.gl{color:#8A5A16}
+.rt-c.spec .rt-in{padding:5px 1px 0}
+.rt-sp{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;
+  font-size:8.5px;font-weight:600;line-height:1.1;text-align:center;letter-spacing:.45px;color:var(--rtxt)}
+.rt-sp.up{color:#3D7C55}.rt-sp.dn{color:#A9523D}.rt-sp.jm{color:#6E4F9E}.rt-sp.hm{color:#8F6729}.rt-sp.gl{color:#8A5A16}
 :root[data-theme="dark"] .rt-sp.up{color:#9BE3B4}
 :root[data-theme="dark"] .rt-sp.dn{color:#F4AC96}
 :root[data-theme="dark"] .rt-sp.jm{color:#D2B8F6}
 :root[data-theme="dark"] .rt-sp.hm,:root[data-theme="dark"] .rt-sp.gl{color:#F0CD92}
 .rt-c.txt{background:linear-gradient(170deg,var(--rg-12),var(--rg-06)),var(--card);border-color:var(--rg-42)}
-.rt-c.txt .rt-in{padding-top:4px}
+.rt-c.txt .rt-in{padding-top:5px}
 .rt-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:9px;font-weight:700;line-height:1.18;color:var(--rtxt);word-break:break-all;padding:0 2px;letter-spacing:.2px}
+  font-size:7.8px;font-weight:500;line-height:1.38;color:var(--rtxt);word-break:break-all;padding:0 2px;letter-spacing:.15px;opacity:.92}
 .rt-c.mine::after{content:"";position:absolute;right:3.5px;bottom:3.5px;width:4px;height:4px;border-radius:50%;background:var(--rgold);box-shadow:0 0 0 2px var(--rg-22);z-index:4}
 /* 当前棋子 */
 .rt-c.here{z-index:8;overflow:visible;transform:translateY(-1px);border-color:var(--rg-42);
@@ -1585,7 +1586,7 @@ input,select{font-family:inherit}
 .rt-end-l{grid-column:1;background:linear-gradient(170deg,var(--ra-14),var(--ra-05)),var(--card)}
 .rt-end-r{grid-column:12;background:linear-gradient(170deg,var(--rb-14),var(--rb-05)),var(--card);border-color:var(--rb-32)}
 .rt-end-av{height:26px;width:auto;max-width:86%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(60,40,90,.2));position:relative;z-index:1}
-.rt-end-lb{font-size:7px;font-weight:700;letter-spacing:.6px;white-space:nowrap;position:relative;z-index:1}
+.rt-end-lb{font-size:6.5px;font-weight:600;letter-spacing:.8px;white-space:nowrap;position:relative;z-index:1;opacity:.9}
 .rt-end-l .rt-end-lb{color:var(--ra)}
 .rt-end-r .rt-end-lb{color:var(--rb)}
 .rt-end.here{z-index:10}
@@ -1617,6 +1618,29 @@ input,select{font-family:inherit}
   background:linear-gradient(135deg,#A9803F 0%,#EACB86 48%,#B58A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 2px 5px rgba(140,100,40,.22))}
 :root[data-theme="dark"] .rt-vs i{background:linear-gradient(135deg,#C9A263 0%,#F6DFAE 48%,#C9A263 100%);-webkit-background-clip:text;background-clip:text}
+/* 内场落点提示：踩到障碍格 / 指定格 / 自填格，直接在正中弹出内容 */
+.rt-field.has-fx .rt-mascot{opacity:.14;filter:grayscale(.5) blur(.4px);transform:none}
+.rt-field.has-fx .rt-vs{opacity:.16}
+.rt-pop{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(86%,320px);max-height:calc(100% - 26px);box-sizing:border-box;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:17px 18px 15px;text-align:center;
+  border-radius:18px;background:var(--card);border:1px solid var(--rg-42);
+  box-shadow:0 22px 42px -26px var(--rshadow),0 0 0 4px var(--rg-06);
+  animation:rtPopIn .34s cubic-bezier(.2,1.25,.35,1) both}
+.rt-pop::before{content:"";position:absolute;inset:5px;border-radius:12px;border:1px solid var(--rg-12);pointer-events:none}
+.rt-pop::after{content:"";position:absolute;left:50%;top:0;width:54px;height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,var(--rg-72),transparent)}
+.rt-pop-av{height:56px;width:auto;max-width:120px;object-fit:contain;position:relative;z-index:1;
+  filter:drop-shadow(0 6px 8px rgba(50,30,80,.14))}
+.rt-pop-em{font-size:7.5px;font-weight:700;letter-spacing:2.6px;color:var(--rgold);text-indent:2.6px;line-height:1;position:relative;z-index:1}
+.rt-pop-tx{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:clamp(15px,2.7vw,19px);font-weight:700;
+  line-height:1.55;letter-spacing:.5px;color:var(--ink);word-break:break-word;position:relative;z-index:1;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rt-pop-sub{font-size:9px;font-weight:500;letter-spacing:1.2px;color:var(--muted);line-height:1.3;position:relative;z-index:1}
+.rt-pop.k-trap{border-color:var(--rg-72);background:linear-gradient(170deg,var(--rg-12),transparent 62%),var(--card)}
+.rt-pop.k-spec{border-color:var(--ra-32)}
+.rt-pop.k-txt{border-color:var(--rb-32)}
+@keyframes rtPopIn{0%{opacity:0;transform:translate(-50%,-46%) scale(.84)}60%{opacity:1;transform:translate(-50%,-51%) scale(1.02)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 /* 暗色细节 */
 :root[data-theme="dark"] .rt-tag.up{color:#9BE3B4;border-color:rgba(110,200,140,.5)}
 :root[data-theme="dark"] .rt-tag.dn{color:#F4AC96;border-color:rgba(240,140,110,.5)}
@@ -1644,6 +1668,75 @@ input,select{font-family:inherit}
   .rt-vs i{font-size:21px}
   .rt-end{height:44px}
   .rt-c.here{transform:none}
+}
+/* —— 双人对战 · 一屏紧凑布局 —— */
+body.bd-rand-on .pk-hero{display:none}
+body.bd-rand-on .tpl-tabs{margin:2px 2px 10px;padding-bottom:9px}
+body.bd-rand-on .bd-modes{margin:0 0 6px}
+body.bd-rand-on .rt-shell{border-radius:22px}
+body.bd-rand-on .race-card{min-height:54px;padding:8px 16px 9px;gap:8px}
+body.bd-rand-on .rc-who img{width:23px;height:23px}
+body.bd-rand-on .rc-knot{width:26px;height:26px;margin-top:-13px}
+body.bd-rand-on .rc-knot img{width:20px;height:20px}
+body.bd-rand-on .rt-scroll{padding:9px 9px 7px}
+body.bd-rand-on .ds-stage{min-height:58px;padding:8px 16px 9px}
+body.bd-rand-on .ds-avatar{height:46px;max-width:50px;right:12px}
+body.bd-rand-on .ds-info{padding-right:48px}
+body.bd-rand-on .rt-tip{margin:6px auto 0;font-size:9.5px}
+body.bd-rand-on .rt-swipe{display:none}
+body.bd-rand-on .board-cta{margin-top:6px}
+body.bd-rand-on .board-go{height:40px}
+body.bd-rand-on .board-minor{margin-top:2px}
+/* 行走中的棋子：每走一格跳一下，方向感更明显 */
+.rt-c.here.walking .rt-pawn{animation:rtWalkStep .19s ease-out both}
+@keyframes rtWalkStep{0%{transform:translateX(-50%) translateY(4px) scale(.9)}70%{transform:translateX(-50%) translateY(-3px) scale(1.05)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
+@media (max-width:600px){
+  body.bd-rand-on .rt-board{min-width:0;width:100%;max-width:none;gap:3px;padding:6px;border-radius:15px}
+  body.bd-rand-on .rt-scroll{padding:7px 7px 5px}
+  body.bd-rand-on .rt-c{border-radius:7px}
+  body.bd-rand-on .rt-in{padding:0}
+  body.bd-rand-on .rt-n{top:2px;left:2.5px;font-size:7.5px}
+  body.bd-rand-on .rt-c.trap .rt-n{top:1px;left:1px;padding:0 2px;border-radius:3px}
+  body.bd-rand-on .rt-face{top:11%;height:74%}
+  body.bd-rand-on .rt-tag{bottom:1.5px;font-size:5.6px;padding:0 2px;border-radius:3px;letter-spacing:.2px}
+  body.bd-rand-on .rt-c.spec .rt-in{padding:3px 0 0}
+  body.bd-rand-on .rt-sp{font-size:6.8px;letter-spacing:0;line-height:1.1}
+  body.bd-rand-on .rt-c.txt .rt-in{padding-top:3px}
+  body.bd-rand-on .rt-txt{font-size:6.4px;line-height:1.28;padding:0 1px;letter-spacing:0}
+  body.bd-rand-on .rt-pop{width:88%;max-height:calc(100% - 16px);padding:12px 12px 11px;gap:4px;border-radius:14px}
+  body.bd-rand-on .rt-pop::before{inset:4px;border-radius:10px}
+  body.bd-rand-on .rt-pop-av{height:42px;max-width:90px}
+  body.bd-rand-on .rt-pop-em{font-size:6.5px;letter-spacing:2px;text-indent:2px}
+  body.bd-rand-on .rt-pop-tx{font-size:14px;letter-spacing:.3px;line-height:1.5}
+  body.bd-rand-on .rt-pop-sub{font-size:8px;letter-spacing:.8px}
+  body.bd-rand-on .rt-c.mine::after{right:2px;bottom:2px;width:3px;height:3px}
+  body.bd-rand-on .rt-pawn{bottom:-3px;height:114%;max-width:128%}
+  body.bd-rand-on .rt-end{height:30px;border-radius:9px;gap:0}
+  body.bd-rand-on .rt-end-av{height:15px}
+  body.bd-rand-on .rt-end-lb{font-size:5.5px;letter-spacing:.2px}
+  body.bd-rand-on .rt-end-pawn{height:22px}
+  body.bd-rand-on .rt-field{border-radius:10px}
+  body.bd-rand-on .rt-mascot{height:72px}
+  body.bd-rand-on .rt-vs{width:36px;height:36px;box-shadow:0 10px 18px -14px var(--rshadow),0 0 0 3px var(--rg-06)}
+  body.bd-rand-on .rt-vs i{font-size:14px}
+  body.bd-rand-on .race-card{min-height:50px;padding:7px 13px 8px;gap:6px}
+  body.bd-rand-on .rc-who img{width:21px;height:21px}
+  body.bd-rand-on .rc-who .rc-nm{font-size:11.5px}
+  body.bd-rand-on .rc-tug{height:7px;margin:0 8px}
+  body.bd-rand-on .rc-knot{width:24px;height:24px;margin-top:-12px}
+  body.bd-rand-on .rc-knot img{width:18px;height:18px}
+  body.bd-rand-on .ds-stage{min-height:52px;padding:6px 12px 7px;gap:9px}
+  body.bd-rand-on .ds-die{width:36px;height:36px;border-radius:10px}
+  body.bd-rand-on .ds-die .bd-die{width:30px;height:30px}
+  body.bd-rand-on .ds-avatar{right:8px;height:40px;max-width:44px}
+  body.bd-rand-on .ds-info{padding-right:40px;gap:1px}
+  body.bd-rand-on .ds-big{font-size:12.5px}
+  body.bd-rand-on .ds-sub{font-size:9px}
+  body.bd-rand-on .bd-modes{padding:2px;margin:0 0 5px}
+  body.bd-rand-on .bd-mode{padding:5px 14px;font-size:11px}
+  body.bd-rand-on .board-cta{margin-top:5px;max-width:320px}
+  body.bd-rand-on .board-go{height:38px;font-size:13px}
+  body.bd-rand-on .rt-tip{margin:5px auto 0;font-size:9px;gap:5px}
 }
 /* 兼容抽格扫描残留（保留避免JS报错） */
 .rw-tile.scan{transform:scale(1.12)}
@@ -4242,6 +4335,7 @@ function paint(){
   route=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","messages","admin"].indexOf(h)>=0?h:"home";
   try{window.scrollTo(0,0);}catch(e){}
   try{ document.body.classList.toggle("is-home", route==="home"); }catch(e){}
+  try{ if(route!=="wheel") document.body.classList.remove("bd-rand-on"); }catch(e){}
   if(route!=="zhoubian"){ try{ zbDetailKey=""; }catch(e){} try{ if($("view")) $("view").className=""; }catch(e){} }
   ({home:renderHome,picker:renderPicker,wheel:renderWheel,library:renderLibrary,setlist:renderSetlist,solo:renderSolo,chronicle:renderChronicle,zhoubian:renderZhoubian,messages:renderMessages,admin:renderAdmin})[route]();
   var _tg=TAB_GROUP[route]||route;
@@ -5209,7 +5303,7 @@ var boardState={lastStep:0,rolling:false,rolled:false,pending:0,moving:false,dir
    每方 2–19 格随机放 4 个障碍格(格内是对方 Q 版) + 5 个指定功能格
    (前进几格 / 后退几格 / 跳到指定格子 / 返回起点 / 直达终点)，
    其余格子留白，访客可轻点自己填内容；双方格子位置随机、互不镜像。
-   开局先各掷一次「先手骰」比大小定谁先走；轮流掷 1–6 点；
+   开局先掷一次「先手骰」随机定谁先手；之后轮流掷 1–6 点、默认前进；
    骰子点数能到达或越过对方的起点(第 21 步 = 自己的终点)即获胜。 */
 var TRACK_N=20;          // 编号格 1..20
 var FINISH=TRACK_N+1;    // 21 = 对方的起点（自己的终点）
@@ -5297,13 +5391,13 @@ function makeLanes(){
 var rtScrollMem=0;
 var duel={a:0,b:0,turn:'a',winner:null,phase:'toss',roll:0,left:0,round:1,
           fx:null,hist:[],lastDice:0,starter:null,lanes:null,
-          toss:{stage:'a',ra:0,rb:0,spin:false}};
+          toss:{spin:false,who:null}};
 function duelReset(){
   duel.a=0; duel.b=0; duel.turn='a'; duel.winner=null;
   duel.phase='toss'; duel.roll=0; duel.left=0; duel.round=1;
   duel.fx=null; duel.hist=[]; duel.lastDice=0; duel.starter=null;
   duel.lanes=makeLanes();
-  duel.toss={stage:'a',ra:0,rb:0,spin:false};
+  duel.toss={spin:false,who:null};
 }
 duel.lanes=makeLanes();
 /* 每次掷骰前压栈快照，供返回上一步 */
@@ -5321,7 +5415,20 @@ function duelUndo(){
   duel.phase='idle'; duel.roll=0; duel.left=0;
   renderWheel(); toast('已退回上一步');
 }
-/* 落点结算：障碍格执行进退/跳/回；文字格只展示台词；其余原地 */
+/* 从格子文字里读出效果：单元格写什么就执行什么（单人棋盘与双人自填格共用） */
+function parseCellEffect(text){
+  if(!text) return null;
+  var s=String(text);
+  if(/回到起点|回起点|返回起点|退到起点/.test(s)) return {kind:'home'};
+  if(/直达终点|到终点|通关/.test(s)) return {kind:'goal'};
+  var m=s.match(/(?:跳到|回到|退到|返回)第?\s*(\d+)\s*格?/); if(m) return {kind:'jump',to:parseInt(m[1],10)};
+  m=s.match(/(?:前进|进)\s*(\d+)\s*格?/); if(m) return {kind:'fwd',n:parseInt(m[1],10)};
+  m=s.match(/(?:后退|退)\s*(\d+)\s*格?/); if(m) return {kind:'back',n:parseInt(m[1],10)};
+  if(/再掷一次|重掷/.test(s)) return {kind:'again'};
+  if(/停一轮|暂停一轮|停一回合/.test(s)) return {kind:'skip'};
+  return null;
+}
+/* 落点结算：障碍格 / 指定格 / 自填文字格都按格子内容执行；其余原地 */
 function duelLand(who,pos){
   var lane=duel.lanes[who], t=lane.trap[pos], sp=lane.spec[pos];
   if(t){
@@ -5347,38 +5454,38 @@ function duelLand(who,pos){
     return {pos:mp,win:win,fx:{who:who,kind:sp.kind,text:mtxt,from:pos,to:mp}};
   }
   var ct=ringCustomGet(who,pos);
-  if(ct) return {pos:pos,win:false,fx:{who:who,kind:'text',text:ct,from:pos,to:pos}};
+  if(ct){
+    var pe=parseCellEffect(ct), cp=pos, cwin=false, ckeep=false;
+    if(pe){
+      if(pe.kind==='home') cp=0;
+      else if(pe.kind==='fwd') cp=Math.min(TRACK_N,pos+pe.n);
+      else if(pe.kind==='back') cp=Math.max(0,pos-pe.n);
+      else if(pe.kind==='jump') cp=Math.max(1,Math.min(TRACK_N,pe.to));
+      else if(pe.kind==='goal'){ cp=FINISH; cwin=true; }
+      else if(pe.kind==='again') ckeep=true;
+    }
+    return {pos:cp,win:cwin,keep:ckeep,fx:{who:who,kind:'text',text:ct,from:pos,to:cp}};
+  }
   return {pos:pos,win:false,fx:null};
 }
-/* 开局掷先手骰：阿飞先掷、蝴蝶后掷，点数大者先走；平手重来 */
+/* 开局掷先手骰：只掷一次，随机决定谁先手；随后先手方掷骰、点数就是前进格数 */
 function rollToss(){
   var t=duel.toss;
   if(t.spin||duel.phase!=='toss') return;
-  var stage=t.stage;
   t.spin=true; renderWheel();
   var ticks=0;
   var iv=setInterval(function(){
     if(route!=="wheel"||curTpl!=="board"||boardMode()!=="random"){ clearInterval(iv); t.spin=false; return; }
     ticks++;
     var box=$("boardDice"); if(box) box.innerHTML=dieHTML(1+rndInt(6),true);
-    if(ticks>=11){
+    if(ticks>=9){
       clearInterval(iv);
-      var v=1+rndInt(6);   // 加密级无偏随机 1–6
-      duel.lastDice=v;
-      if(stage==='a'){
-        t.ra=v; t.stage='b'; t.spin=false; renderWheel();
-        toast('小阿飞掷出 '+v+' 点 · 轮到小蝴蝶');
-      } else {
-        t.rb=v; t.spin=false;
-        if(t.ra===t.rb){
-          t.stage='a'; t.ra=0; t.rb=0; duel.lastDice=0;
-          duel.phase='toss'; renderWheel(); toast('先手打平 '+v+' : '+v+'，再各掷一次');
-        } else {
-          duel.starter=(t.ra>t.rb)?'a':'b'; duel.turn=duel.starter;
-          duel.round=1; duel.phase='idle'; duel.roll=0; duel.lastDice=0; duel.fx=null;
-          renderWheel(); toast((duel.starter==='a'?'小阿飞':'小蝴蝶')+' 先手，出发！');
-        }
-      }
+      t.spin=false;
+      var next=(rndInt(2)===0)?'a':'b';   // 随机定先手：阿飞 or 小蝴蝶
+      duel.starter=next; duel.turn=next;
+      duel.round=1; duel.phase='idle'; duel.roll=0; duel.left=0; duel.lastDice=0; duel.fx=null;
+      renderWheel();
+      toast((next==='a'?'小阿飞':'小蝴蝶')+' 先手，出发！');
     }
   },65);
 }
@@ -5394,7 +5501,7 @@ function rollDuel(){
     if(route!=="wheel"||curTpl!=="board"||boardMode()!=="random"){ clearInterval(iv); duel.phase='idle'; return; }
     ticks++;
     var box=$("boardDice"); if(box) box.innerHTML=dieHTML(1+rndInt(6),true);
-    if(ticks>=11){
+    if(ticks>=9){
       clearInterval(iv);
       var v=1+rndInt(6);   // 加密级无偏随机，点数严格 1–6
       var curPos=(who==='a')?duel.a:duel.b;
@@ -5430,7 +5537,8 @@ function rollDuel(){
           if(activeOf("board").length) confetti(30);
           return;
         }
-        duel.turn=(who==='a'?'b':'a'); duel.round++;
+        if(!r.keep) duel.turn=(who==='a'?'b':'a');
+        if(!r.keep) duel.round++;
         duel.phase='idle'; renderWheel();
       },190);
     }
@@ -5843,6 +5951,7 @@ function renderWheel(){
   var admin=Admin.isAdmin();
   if(WHEEL_TABS.indexOf(gameTpl)<0) gameTpl="wheel";
   curTpl=gameTpl;
+  try{ document.body.classList.toggle("bd-rand-on", route==="wheel" && curTpl==="board" && boardMode()==="random"); }catch(e){}
   $("view").innerHTML=
   '<div class="pk-hero">'+
     '<div class="pk-hero-art"><img src="'+PIC_TOY+'" alt="阿飞形象"></div>'+
@@ -5937,7 +6046,7 @@ function stageHTML(tpl){
     if(mode==="random"){
       if(duel.phase==='toss'){
         if(duel.toss.spin) rollLabel='骰子落定中…';
-        else rollLabel='掷先手 · '+(duel.toss.stage==='a'?'小阿飞':'小蝴蝶');
+        else rollLabel='掷先手骰';
       }
       else if(duel.winner) rollLabel='再来一局';
       else if(duel.phase==='rolling') rollLabel='骰子落定中…';
@@ -6043,7 +6152,7 @@ function stageHTML(tpl){
         }
         else { cls+=' plain editable'; }
         if(here){
-          cls+=' here';
+          cls+=' here'+(duel.phase==='moving'?' walking':'');
           inner+='<img class="rt-pawn" src="'+((who==='a')?Q_AFEI:Q_BFLY)+'" alt="">';
         }
         return '<div class="'+cls+'"'+((t||sp)?'':' data-redit="r'+who+n+'"')+' style="grid-row:'+r+';grid-column:'+c+'"><div class="rt-in">'+inner+'</div></div>';
@@ -6066,13 +6175,28 @@ function stageHTML(tpl){
       var ringCells='';
       for(var nA=1;nA<=TRACK_N;nA++) ringCells+=rtCell('a',nA);
       for(var nB=1;nB<=TRACK_N;nB++) ringCells+=rtCell('b',nB);
-      // 内场：只保留两位 Q 版面对面 + VS，不放任何说明文字
+      // 内场：两位 Q 版面对面 + VS；踩到障碍/指定/自填格时，正中直接弹出对应内容
       var aOn=inToss?true:(duel.winner?duel.winner==='a':duel.turn==='a');
       var bOn=inToss?true:(duel.winner?duel.winner==='b':duel.turn==='b');
-      var fieldHTML='<div class="rt-field">'+
+      var popHTML='';
+      if(duel.fx){
+        var pfx=duel.fx;
+        var pImg=pfx.face?QIMG[pfx.face]:((pfx.who==='a')?Q_AFEI:Q_BFLY);
+        var pKind=pfx.face?'trap':(pfx.kind==='text'?'txt':'spec');
+        var pEm=pfx.kind==='text'?'自填格':(pfx.face?'障碍格':'指定格');
+        var pSub=(pfx.from===pfx.to)?('停在第 '+pfx.from+' 格'):(pfx.to===0?'第 '+pfx.from+' 格 → 起点':(pfx.to>=FINISH?'第 '+pfx.from+' 格 → 终点':'第 '+pfx.from+' 格 → 第 '+pfx.to+' 格'));
+        popHTML='<div class="rt-pop k-'+pKind+'">'+
+          '<img class="rt-pop-av" src="'+pImg+'" alt="">'+
+          '<span class="rt-pop-em">'+pEm+'</span>'+
+          '<span class="rt-pop-tx">'+esc(pfx.text)+'</span>'+
+          '<span class="rt-pop-sub">'+pSub+'</span>'+
+        '</div>';
+      }
+      var fieldHTML='<div class="rt-field'+(duel.fx?' has-fx':'')+'">'+
         '<img class="rt-mascot a'+(aOn?' on':'')+'" src="'+Q_AFEI+'" alt="">'+
         '<span class="rt-vs"><i>VS</i></span>'+
         '<img class="rt-mascot b'+(bOn?' on':'')+'" src="'+Q_BFLY+'" alt="">'+
+        popHTML+
       '</div>';
       var ringHTML='<div class="rt-scroll"><div class="rt-board">'+
         endBadge('a')+endBadge('b')+
@@ -6094,19 +6218,16 @@ function stageHTML(tpl){
       if(duel.winner){
         stHTML+='<img class="ds-avatar" src="'+winImg+'" alt=""><span class="ds-em">本局结束</span><span class="ds-big">'+winName+' 获胜</span>';
       } else if(inToss){
-        var tStage=toss.stage, tImg=(tStage==='a')?Q_AFEI:Q_BFLY, tName=(tStage==='a')?'小阿飞':'小蝴蝶';
         if(toss.spin){
-          stHTML+='<img class="ds-avatar" src="'+tImg+'" alt=""><span class="ds-em">先手骰</span><span class="ds-big">'+tName+' 掷骰…</span>';
-        } else if(tStage==='a'){
-          stHTML+='<img class="ds-avatar" src="'+tImg+'" alt=""><span class="ds-em">先手骰</span><span class="ds-big">小阿飞 掷骰</span><span class="ds-sub">点数大者先走</span>';
+          stHTML+='<img class="ds-avatar" src="'+Q_AFEI+'" alt=""><span class="ds-em">先手骰</span><span class="ds-big">掷骰定先手…</span>';
         } else {
-          stHTML+='<img class="ds-avatar" src="'+tImg+'" alt=""><span class="ds-em">先手骰 · 阿飞 '+toss.ra+' 点</span><span class="ds-big">小蝴蝶 掷骰</span><span class="ds-sub">点数大者先走</span>';
+          stHTML+='<img class="ds-avatar" src="'+Q_AFEI+'" alt=""><span class="ds-em">先手骰</span><span class="ds-big">掷骰定先手</span><span class="ds-sub">随机决定谁先走</span>';
         }
       } else if(duel.fx){
         var fxImg=duel.fx.face?QIMG[duel.fx.face]:((duel.fx.who==='a')?Q_AFEI:Q_BFLY);
         var fxEm=(duel.fx.kind==='text')?'自填格':(duel.fx.face?'障碍格':'指定格');
-        var fxSub=(duel.fx.kind==='text')?'':((duel.fx.from===duel.fx.to)?('停在第 '+duel.fx.from+' 格'):(duel.fx.to===0?'第'+duel.fx.from+'格 → 起点':(duel.fx.to>=FINISH?'第'+duel.fx.from+'格 → 终点':('第'+duel.fx.from+' → '+duel.fx.to+'格'))));
-        stHTML+='<img class="ds-avatar" src="'+fxImg+'" alt=""><span class="ds-em">'+fxEm+'</span><span class="ds-big">'+esc(duel.fx.text)+'</span>'+ (fxSub?'<span class="ds-sub">'+fxSub+'</span>':'');
+        var fxSub=(duel.fx.from===duel.fx.to)?('停在第 '+duel.fx.from+' 格'):(duel.fx.to===0?'第 '+duel.fx.from+' 格 → 起点':(duel.fx.to>=FINISH?'第 '+duel.fx.from+' 格 → 终点':'第 '+duel.fx.from+' 格 → 第 '+duel.fx.to+' 格'));
+        stHTML+='<img class="ds-avatar" src="'+fxImg+'" alt=""><span class="ds-em">'+fxEm+'</span><span class="ds-big">'+fxSub+'</span>';
       } else if(duel.phase==='rolling'){
         stHTML+='<img class="ds-avatar" src="'+actorImg+'" alt=""><span class="ds-em">'+actorName+'</span><span class="ds-big">掷骰中…</span>';
       } else if(duel.phase==='moving'){
@@ -6128,6 +6249,7 @@ function stageHTML(tpl){
     else if(gInfo) songHTML='<div class="bd-song garden-song"><em>'+esc(gInfo.say)+'</em><b class="'+(gInfo.win?'win':(gInfo.down?'dn':''))+'">'+esc(gInfo.reward)+'</b></div>';
     else if(gFx) songHTML='<div class="bd-song garden-song"><b>'+esc(gFx)+'</b></div>';
     else if(curCell) songHTML='<div class="bd-song">'+esc(curCell.text)+'</div>';
+    else if(boardPos>0&&boardCellText(boardPos)) songHTML='<div class="bd-song">'+esc(boardCellText(boardPos))+'</div>';
     else if(boardPos>0) songHTML='<div class="bd-song muted">这格空着 · 休息一下</div>';
     else songHTML='<div class="bd-song muted">下一掷，故事就开始</div>';
     var posTxt=(boardPos>0)?('第 <b>'+boardPos+'</b> 格'):'站在起点';
@@ -6750,7 +6872,7 @@ function rollBoard(){
   var lay=boardLayout(), total=lay.maxPos+1, cellCount=lay.maxPos;
   if(boardPos<0||boardPos>=total){ boardPos=0; boardHistory=[]; }
   var started=boardPos;
-  var dir=(started<=0||!boardHistory.length)?1:(Math.random()<0.5?1:-1);
+  var dir=1;   // 掷骰始终按点数往前走；前进/后退由落点格子里写的内容决定
   boardState.jump=false;
   if(mode==="random"){ rollDuel(); return; }
   boardState.rolling=true; boardState.rolled=false; boardState.pending=0; boardState.lastStep=0; boardState.dice=[]; boardState.dir=dir;
@@ -6799,10 +6921,17 @@ function initRandomScan(){
   }
   randomScanTimer=setTimeout(tick,50);
 }
-/* 蝴蝶园格子效果：落子后按设计稿触发前进/后退/回起点/停一轮/再掷一次/通关 */
+/* 蝴蝶园格子效果：按格子内容触发前进/后退/回起点/停一轮/再掷一次/通关 */
+function boardCellText(n){
+  var it=boardLayout().arr[n];
+  if(it&&it.text) return it.text;
+  return cellTextGet(n)||"";
+}
 function parseGardenEffect(n){
   var c=GARDEN.chars[n]; if(c) return c.reward;
-  return GARDEN.fx[n]||"";
+  if(GARDEN.fx[n]) return GARDEN.fx[n];
+  var tx=boardCellText(n);
+  return (tx&&tx!=="待填")?tx:"";
 }
 function gardenStep(steps,dir,msg,depth){
   if(steps<=0){ renderWheel(); return; }
@@ -6814,7 +6943,7 @@ function gardenStep(steps,dir,msg,depth){
     boardPos=Math.max(0,Math.min(tot,boardPos+dir));
     boardState.pending--; renderWheel();
     if(boardState.pending<=0){
-      clearInterval(iv); boardState.moving=false; renderWheel();
+      clearInterval(iv); boardState.moving=false; boardState.dir=1; renderWheel();
       if(activeOf("board").length) confetti(8);
       applyGardenEffect((depth||0)+1);
     }
@@ -6824,20 +6953,23 @@ function applyGardenEffect(depth){
   depth=depth||0;
   if(boardMode()!=="single"||boardState.rolling||depth>4) return;
   var eff=parseGardenEffect(boardPos);
-  if(!eff) return;
-  if(/回到起点/.test(eff)){
+  var pe=parseCellEffect(eff);
+  if(!pe) return;
+  if(pe.kind==='home'){
     setTimeout(function(){ boardPos=0; boardHistory=[]; renderWheel(); toast('回到起点，重新开始'); },420);
-  } else if(/前进\s*\d+/.test(eff)){
-    var m=parseInt((eff.match(/前进\s*(\d+)/)||[])[1],10);
-    gardenStep(m,1,'前进 '+m+' 格',depth);
-  } else if(/后退\s*\d+/.test(eff)){
-    var m2=parseInt((eff.match(/后退\s*(\d+)/)||[])[1],10);
-    gardenStep(m2,-1,'后退 '+m2+' 格',depth);
-  } else if(/再掷一次/.test(eff)){
+  } else if(pe.kind==='fwd'){
+    gardenStep(pe.n,1,'前进 '+pe.n+' 格',depth);
+  } else if(pe.kind==='back'){
+    gardenStep(pe.n,-1,'后退 '+pe.n+' 格',depth);
+  } else if(pe.kind==='jump'){
+    var jt=Math.max(1,Math.min(boardLayout().maxPos,pe.to));
+    var jd=(jt>=boardPos)?1:-1;
+    gardenStep(Math.abs(jt-boardPos),jd,'跳到第 '+jt+' 格',depth);
+  } else if(pe.kind==='again'){
     toast('再掷一次！');
-  } else if(/停一轮/.test(eff)){
+  } else if(pe.kind==='skip'){
     boardState.skipTurn=true; toast('停一轮，下回合跳过一次');
-  } else if(/通关/.test(eff)){
+  } else if(pe.kind==='goal'){
     confetti(30); toast('恭喜通关，抵达蝴蝶园终点！');
   }
 }
@@ -6854,7 +6986,7 @@ function moveBoard(){
     renderWheel();
     if(boardState.pending<=0){
       clearInterval(iv);
-      boardState.moving=false; boardState.rolled=false;
+      boardState.moving=false; boardState.rolled=false; boardState.dir=1;
       renderWheel();
       if(activeOf("board").length) confetti(12);
       applyGardenEffect();
