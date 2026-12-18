@@ -1710,6 +1710,43 @@ input,select{font-family:inherit}
 :root[data-theme="dark"] .rt-c.trap .rt-n{background:#241D2E;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 :root[data-theme="dark"] .ds-big{color:#EFE8E0}
 :root[data-theme="dark"] .race-card.rc-won{background:linear-gradient(115deg,rgba(214,175,104,.16),rgba(214,175,104,.04) 52%,rgba(214,175,104,.14))}
+/* ── 行动中显眼化：当前格脉动 + 状态胶囊呼吸 + 棋子放大 ── */
+/* 行走跳步放慢到与步长一致，看清每一步 */
+.rt-c.here.walking .rt-pawn{animation:rtWalkStep .48s ease-out both}
+/* 当前所在格：常态就比别格亮，走动时强脉动 */
+.rt-c.here{box-shadow:0 12px 20px -12px var(--rshadow),0 0 0 2px var(--rg-42)}
+.rt-c.rt-a.here{box-shadow:0 12px 20px -12px var(--rshadow),0 0 0 2px var(--ra-55),0 0 16px -3px var(--ra-32)}
+.rt-c.rt-b.here{box-shadow:0 12px 20px -12px var(--rshadow),0 0 0 2px var(--rb-55),0 0 16px -3px var(--rb-32)}
+.rt-c.here.walking{z-index:14;animation:rtHerePulse .9s ease-in-out infinite}
+@keyframes rtHerePulse{
+  0%,100%{box-shadow:0 0 0 2px var(--rg-42),0 0 12px -2px var(--rg-72),0 8px 16px -10px var(--rshadow);transform:scale(1.03)}
+  50%    {box-shadow:0 0 0 3px var(--rg-72),0 0 22px 1px var(--rg-42),0 10px 20px -10px var(--rshadow);transform:scale(1.09)}
+}
+.rt-c.here.walking .rt-pawn{height:126%;max-width:148%;filter:drop-shadow(0 0 7px var(--rg-72)) drop-shadow(0 3px 5px rgba(40,25,60,.42))}
+/* 当前行动方头像：呼吸放大 */
+.rt-mascot.on{animation:mascotBreath 1.4s ease-in-out infinite}
+@keyframes mascotBreath{0%,100%{transform:translateY(-2px) scale(1.03)}50%{transform:translateY(-4px) scale(1.07)}}
+/* 双人状态区“正在前进中”胶囊：带跳动圆点 */
+.ds-big.act-moving{display:inline-flex;align-items:center;gap:7px;padding:1px 12px 2px;border-radius:999px;
+  background:linear-gradient(120deg,var(--ra-05),var(--rb-05));border:1px solid var(--rg-42);
+  box-shadow:0 0 0 3px var(--rg-06);animation:actBreath 1.15s ease-in-out infinite}
+.ds-big.act-moving::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;
+  background:var(--rgold);box-shadow:0 0 0 3px var(--rg-12);animation:actDot 1s ease-in-out infinite}
+@keyframes actBreath{0%,100%{box-shadow:0 0 0 3px var(--rg-06)}50%{box-shadow:0 0 0 6px var(--rg-12),0 0 15px -2px var(--rg-42)}}
+@keyframes actDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.78)}}
+/* 单人状态条动作胶囊 */
+.bd-song.act-moving{display:inline-flex;align-items:center;gap:7px;padding:3px 13px;border-radius:999px;
+  background:linear-gradient(120deg,var(--ra-05),var(--rb-05));border:1px solid var(--rg-42);
+  color:var(--ink);font-weight:700;animation:actBreath 1.15s ease-in-out infinite}
+.bd-song.act-moving::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;
+  background:var(--rgold);box-shadow:0 0 0 3px var(--rg-12);animation:actDot 1s ease-in-out infinite}
+/* 单人当前格脉动 + 棋子放大（设计稿原样上叠加可见反馈） */
+.gd-cell.on:not(.chr){animation:gdHerePulse .85s ease-in-out infinite}
+@keyframes gdHerePulse{0%,100%{filter:drop-shadow(0 0 .25cqw rgba(246,169,188,.7))}50%{filter:drop-shadow(0 0 1cqw rgba(246,169,188,1))}}
+.gd-cell.chr.on .halo{animation:gdHaloPulse .9s ease-in-out infinite}
+@keyframes gdHaloPulse{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.16)}}
+.gd-cell.on .gpiece{animation:gpPulse .85s ease-in-out infinite}
+@keyframes gpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
 /* 填字提示行 */
 .rt-tip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:11px auto 0;max-width:420px;
   font-size:10px;line-height:1.5;color:var(--muted);letter-spacing:.4px;text-align:center}
@@ -1749,7 +1786,7 @@ body.bd-rand-on .board-cta{margin-top:6px}
 body.bd-rand-on .board-go{height:40px}
 body.bd-rand-on .board-minor{margin-top:2px}
 /* 行走中的棋子：每走一格跳一下，方向感更明显 */
-.rt-c.here.walking .rt-pawn{animation:rtWalkStep .19s ease-out both}
+.rt-c.here.walking .rt-pawn{animation:rtWalkStep .48s ease-out both}
 @keyframes rtWalkStep{0%{transform:translateX(-50%) translateY(4px) scale(.9)}70%{transform:translateX(-50%) translateY(-3px) scale(1.05)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
 @media (max-width:600px){
   body.bd-rand-on .rt-board{min-width:0;width:100%;max-width:none;gap:3px;padding:6px;border-radius:15px}
@@ -5565,7 +5602,7 @@ function rollToss(){
       renderWheel();
       toast((next==='a'?'小阿飞':'小蝴蝶')+' 先手，出发！');
     }
-  },65);
+  },115);
 }
 function rollDuel(){
   if(duel.phase==='toss'){ rollToss(); return; }
@@ -5618,9 +5655,9 @@ function rollDuel(){
         if(!r.keep) duel.turn=(who==='a'?'b':'a');
         if(!r.keep) duel.round++;
         duel.phase='idle'; renderWheel();
-      },190);
+      },520);
     }
-  },65);
+  },115);
 }
 var bombState={bomb:0,low:1,high:100,history:[],solved:false};
 function resetBomb(silent){ bombState.bomb=1+Math.floor(Math.random()*100); bombState.low=1; bombState.high=100; bombState.history=[]; bombState.solved=false; if(!silent) renderWheel(); }
@@ -6108,12 +6145,12 @@ function stageHTML(tpl){
     if(mode==="random"){
       if(duel.winner) tip=(duel.winner==='a'?'小阿飞':'小蝴蝶')+'占领了对方起点，赢得这一局！';
       else if(duel.phase==='rolling') tip=(duel.turn==='a'?'小阿飞':'小蝴蝶')+'正在掷骰…';
-      else if(duel.phase==='moving') tip='前进中 · 还剩 '+duel.left+' 步';
+      else if(duel.phase==='moving') tip=(duel.turn==='a'?'小阿飞':'小蝴蝶')+' 正在前进中 · 还剩 '+duel.left+' 步';
       else if(duel.fx) tip=duel.fx.text;
       else tip='第 '+duel.round+' 回合 · 轮到'+(duel.turn==='a'?'小阿飞':'小蝴蝶')+'掷骰';
     } else {
       if(boardState.rolling) tip="骰子正在转…";
-      else if(boardState.moving) tip=(dWord+"中… 还剩 "+boardState.pending+" 步");
+      else if(boardState.moving) tip="正在"+dWord+"中 · 还剩 "+boardState.pending+" 步";
       else if(boardState.rolled&&boardState.pending>0) tip="准备"+dWord+" "+boardState.pending+" 步";
       else if(boardState.lastStep) tip="掷出 "+boardState.lastStep+" 点 · "+dWord+" "+boardState.lastStep+" 步";
       else if(boardPos>0) tip="停在第 "+boardPos+" 格";
@@ -6128,11 +6165,11 @@ function stageHTML(tpl){
       }
       else if(duel.winner) rollLabel='再来一局';
       else if(duel.phase==='rolling') rollLabel='骰子落定中…';
-      else if(duel.phase==='moving') rollLabel='前进中…';
+      else if(duel.phase==='moving') rollLabel='正在前进中…';
       else rollLabel=(duel.turn==='a'?'小阿飞':'小蝴蝶')+' 掷骰';
     } else {
       if(boardState.rolling) rollLabel="骰子落定中…";
-      else if(boardState.moving) rollLabel=(dWord+"中…");
+      else if(boardState.moving) rollLabel=("正在"+dWord+"中…");
       else if(boardState.lastStep) rollLabel="再掷一次";
       else rollLabel="掷一次骰子";
     }
@@ -6309,7 +6346,7 @@ function stageHTML(tpl){
       } else if(duel.phase==='rolling'){
         stHTML+='<img class="ds-avatar" src="'+actorImg+'" alt=""><span class="ds-em">'+actorName+'</span><span class="ds-big">掷骰中…</span>';
       } else if(duel.phase==='moving'){
-        stHTML+='<img class="ds-avatar" src="'+actorImg+'" alt=""><span class="ds-em">'+actorName+'</span><span class="ds-big">前进 '+duel.roll+' 点</span><span class="ds-sub">还剩 '+duel.left+' 步</span>';
+        stHTML+='<img class="ds-avatar" src="'+actorImg+'" alt=""><span class="ds-em">'+actorName+'</span><span class="ds-big act-moving">正在前进中</span><span class="ds-sub">前进 '+duel.roll+' 点 · 还剩 '+duel.left+' 步</span>';
       } else {
         stHTML+='<img class="ds-avatar" src="'+actorImg+'" alt=""><span class="ds-em">轮到</span><span class="ds-big">'+actorName+'</span>';
       }
@@ -6323,7 +6360,7 @@ function stageHTML(tpl){
     var songHTML="";
     var gInfo=(boardPos>0)?(GARDEN.chars[boardPos]||null):null;
     var gFx=(boardPos>0)?GARDEN.fx[boardPos]:null;
-    if(boardState.rolling||boardState.moving) songHTML='<div class="bd-song muted">'+(boardState.jump?'正在挑选…':'小人正在走…')+'</div>';
+    if(boardState.rolling||boardState.moving) songHTML='<div class="bd-song muted act-moving">'+(boardState.jump?'正在挑选…':('正在'+dWord+'中…'))+'</div>';
     else if(gInfo) songHTML='<div class="bd-song garden-song"><em>'+esc(gInfo.say)+'</em><b class="'+(gInfo.win?'win':(gInfo.down?'dn':''))+'">'+esc(gInfo.reward)+'</b></div>';
     else if(gFx) songHTML='<div class="bd-song garden-song"><b>'+esc(gFx)+'</b></div>';
     else if(curCell) songHTML='<div class="bd-song">'+esc(curCell.text)+'</div>';
@@ -6940,7 +6977,7 @@ var BD_ICO_DICE='<svg class="bd-ico" viewBox="0 0 24 24" aria-hidden="true"><rec
 var BD_ICO_SPARK='<svg class="bd-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.6l1.75 4.9 4.85 1.75-4.85 1.75L11 16.9l-1.75-4.9L4.4 10.25l4.85-1.75L11 3.6z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><path d="M18.4 14.6l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75.75-2.05z" fill="currentColor" opacity=".72"/></svg>';
 function boardMode(){ return BOARD_MODES[boardState.mode]?boardState.mode:"single"; }
 function setBoardMode(m){
-  if(boardState.rolling||boardState.moving){ toast("小人还在走，走完再换玩法"); return; }
+  if(boardState.rolling||boardState.moving){ toast("棋格还在行动，走完再换玩法"); return; }
   if(!BOARD_MODES[m]) m="single";
   boardState.mode=m; boardState.lastStep=0; boardState.dice=[]; boardState.jump=false;
   boardState.rolled=false; boardState.pending=0; boardState.slotTarget=null;
@@ -7043,7 +7080,7 @@ function gardenStep(steps,dir,msg,depth){
       if(activeOf("board").length) confetti(8);
       applyGardenEffect((depth||0)+1);
     }
-  },300);
+  },560);
 }
 function applyGardenEffect(depth){
   depth=depth||0;
@@ -7052,21 +7089,21 @@ function applyGardenEffect(depth){
   var pe=parseCellEffect(eff);
   if(!pe) return;
   if(pe.kind==='home'){
-    setTimeout(function(){ boardPos=0; boardHistory=[]; renderWheel(); toast('回到起点，重新开始'); },420);
+    setTimeout(function(){ boardPos=0; boardHistory=[]; renderWheel(); toast('正在惩罚中 · 回到起点'); },420);
   } else if(pe.kind==='fwd'){
-    gardenStep(pe.n,1,'前进 '+pe.n+' 格',depth);
+    gardenStep(pe.n,1,'正在奖励中 · 前进 '+pe.n+' 格',depth);
   } else if(pe.kind==='back'){
-    gardenStep(pe.n,-1,'后退 '+pe.n+' 格',depth);
+    gardenStep(pe.n,-1,'正在惩罚中 · 后退 '+pe.n+' 格',depth);
   } else if(pe.kind==='jump'){
     var jt=Math.max(1,Math.min(boardLayout().maxPos,pe.to));
     var jd=(jt>=boardPos)?1:-1;
-    gardenStep(Math.abs(jt-boardPos),jd,'跳到第 '+jt+' 格',depth);
+    gardenStep(Math.abs(jt-boardPos),jd,'正在奖励中 · 跳到第 '+jt+' 格',depth);
   } else if(pe.kind==='again'){
-    toast('再掷一次！');
+    toast('正在奖励中 · 再掷一次！');
   } else if(pe.kind==='skip'){
-    boardState.skipTurn=true; toast('停一轮，下回合跳过一次');
+    boardState.skipTurn=true; toast('正在惩罚中 · 停一轮');
   } else if(pe.kind==='goal'){
-    confetti(30); toast('恭喜通关，抵达蝴蝶园终点！');
+    confetti(30); toast('正在奖励中 · 恭喜通关！');
   }
 }
 function moveBoard(){
@@ -7087,11 +7124,11 @@ function moveBoard(){
       if(activeOf("board").length) confetti(12);
       applyGardenEffect();
     }
-  },330);
+  },560);
 }
 function resetBoard(){
   if(boardMode()==="random"){ duelReset(); renderWheel(); toast('已重新开局'); return; }
-  if(boardState.rolling||boardState.moving){ toast("小人还在走，等它停下"); return; }
+  if(boardState.rolling||boardState.moving){ toast("正在前进中，等它停下"); return; }
   boardPos=0; boardHistory=[];
   boardState.rolling=false; boardState.rolled=false; boardState.pending=0;
   boardState.moving=false; boardState.lastStep=0; boardState.dir=1; boardState.dice=[]; boardState.jump=false; boardState.slotTarget=null;
@@ -7099,7 +7136,7 @@ function resetBoard(){
 }
 function undoBoard(){
   if(boardMode()==="random"){ duelUndo(); return; }
-  if(boardState.rolling||boardState.moving){ toast("小人还在走，等它停下再撤销"); return; }
+  if(boardState.rolling||boardState.moving){ toast("正在前进中，等它停下再撤销"); return; }
   if(!boardHistory.length){ toast("已经在起点，没有上一步"); return; }
   boardPos=boardHistory.pop();
   boardState.rolled=false; boardState.pending=0; boardState.moving=false; boardState.lastStep=0; boardState.dice=[]; boardState.jump=false; boardState.slotTarget=null;
