@@ -5841,7 +5841,7 @@ function wheelFlyerHTML(){
   }
   return '<div class="wy-flyers" aria-hidden="true">'+side("l",WY_AFEI_L,"L")+side("r",WY_AFEI_R,"R")+'</div>';
 }
-/* ---- 抽奖记录：按轮次显示在转盘下方，只有点「清空」才会清空 ---- */
+/* ---- 抽奖记录：按轮次显示在转盘下方，只有点「清除记录」才会清空 ---- */
 var KEY_WHEEL_HIST="afei_wheel_hist_v1";
 function wheelHistLoad(){
   try{ var a=JSON.parse(localStorage.getItem(KEY_WHEEL_HIST)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; }
@@ -5863,7 +5863,7 @@ function wheelHistHTML(){
   }).join("");
   return '<div class="wy-hist-head">'+
       '<div class="wy-hist-title"><i></i>抽奖记录<small>LUCKY LOG</small></div>'+
-      '<button type="button" class="wy-hist-clear" id="btnHistClear"'+(list.length?'':' disabled')+'>清空</button>'+
+      '<button type="button" class="wy-hist-clear" id="btnHistClear"'+((list.length||wheelState.hit)?'':' disabled')+'>清除记录</button>'+
     '</div>'+
     (list.length?'<div class="wy-hist-list" id="wheelHistList">'+rows+'</div>'
       :'<div class="wy-hist-empty">还没有抽奖记录，抽一次就会记在这里</div>');
@@ -6364,10 +6364,18 @@ function bindStage(tpl){
     if(hbox) hbox.onclick=function(e){
       var hc=e.target&&e.target.closest?e.target.closest("#btnHistClear"):null;
       if(!hc||hc.disabled) return;
-      if(!wheelHistLoad().length) return;
+      if(!wheelHistLoad().length && !wheelState.hit) return;
       wheelHistSave([]);
+      wheelState.hit=null; wheelState.flyers=false; wheelState.order=null;
+      var hstage=document.querySelector('.wy-stage');
+      if(hstage){
+        hstage.classList.remove('won','win','turning');
+        var hfx=hstage.querySelector('.wy-fx'); if(hfx&&hfx.parentNode) hfx.parentNode.removeChild(hfx);
+      }
+      var hres=$("wheelResult"); if(hres){ hres.className='wy-result idle'; hres.innerHTML=''; }
+      try{ paintWheel(); }catch(err){}
       wheelHistRender(false);
-      toast("抽奖记录已清空");
+      toast("记录已清除");
     };
     var wAdd=$("btnWheelMineAdd");
     if(wAdd) wAdd.onclick=function(){ openMineDialog("wheel"); };
@@ -11132,6 +11140,1380 @@ document.addEventListener("keydown",function(e){
   <div class="chg-bar"><b>12-18 · 逐条确认改动清单</b><button type="button" class="chg-close" id="btnChgClose">← 返回</button></div>
   <iframe class="chg-frame" id="chgFrame" title="12-18 逐条确认改动清单" data-src="data:text/html;charset=utf-8;base64,PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InpoLUNOIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9IlVURi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLjAiPgo8dGl0bGU+6Z+z6Laj5bCP6aaGIMK3IOS4i+WNiOmAkOadoeehruiupOaUueWKqOa4heWNle+8iDEyLTE477yJPC90aXRsZT4KPHN0eWxlPgogIDpyb290ewogICAgLS1iZzojRjNFRkU3OyAtLWNhcmQ6I0ZGRkRGOTsgLS1pbms6IzJCM0E0MjsgLS1pbmsyOiM1RDZCNzI7IC0tbXV0ZWQ6Izk1OUZBNDsKICAgIC0tbGluZTpyZ2JhKDQzLDU4LDY2LC4xMSk7IC0tYWNjZW50OiNDODlCNTg7IC0tYWNjZW50LXNvZnQ6cmdiYSgyMDAsMTU1LDg4LC4xNCk7CiAgICAtLWJsdWU6IzRFNzQ4ODsgLS1ibHVlLXNvZnQ6cmdiYSg3OCwxMTYsMTM2LC4xMyk7IC0tZ29sZDojQjk4QTRBOyAtLWdyZWVuOiM0RThDNkE7IC0tcHVycGxlOiM3RTZGQjA7CiAgICAtLXJlZDojQjQ2MzRFOyAtLXJlZC1zb2Z0OnJnYmEoMTgwLDk5LDc4LC4xMik7CiAgICAtLXNoYWRvdzowIDE0cHggMzRweCByZ2JhKDQzLDU4LDY2LC4xMCk7CiAgfQogICp7Ym94LXNpemluZzpib3JkZXItYm94fQogIGJvZHl7bWFyZ2luOjA7YmFja2dyb3VuZDoKICAgICAgcmFkaWFsLWdyYWRpZW50KDcwMHB4IDM4MHB4IGF0IDg4JSAtOCUscmdiYSg3OCwxMTYsMTM2LC4xNSksdHJhbnNwYXJlbnQgNjIlKSwKICAgICAgcmFkaWFsLWdyYWRpZW50KDYyMHB4IDM0MHB4IGF0IDAlIDEyJSxyZ2JhKDIwMCwxNTUsODgsLjE2KSx0cmFuc3BhcmVudCA2MCUpLAogICAgICB2YXIoLS1iZyk7CiAgICBjb2xvcjp2YXIoLS1pbmspO2ZvbnQtZmFtaWx5OiJQaW5nRmFuZyBTQyIsIk1pY3Jvc29mdCBZYUhlaSIsc3lzdGVtLXVpLC1hcHBsZS1zeXN0ZW0sc2Fucy1zZXJpZjtsaW5lLWhlaWdodDoxLjc1OwogICAgLXdlYmtpdC1mb250LXNtb290aGluZzphbnRpYWxpYXNlZH0KICAud3JhcHttYXgtd2lkdGg6OTIwcHg7bWFyZ2luOjAgYXV0bztwYWRkaW5nOjM0cHggMThweCA2NHB4fQogIC5oZWFke3Bvc2l0aW9uOnJlbGF0aXZlO292ZXJmbG93OmhpZGRlbjtib3JkZXItcmFkaXVzOjMwcHg7cGFkZGluZzozMHB4IDI2cHg7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTsKICAgIGJhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDEzNWRlZyxyZ2JhKDI1NSwyNTUsMjU1LC44MCksdmFyKC0tY2FyZCkgNjIlKTtib3gtc2hhZG93OnZhcigtLXNoYWRvdyl9CiAgLmhlYWQ6OmJlZm9yZXtjb250ZW50OiIiO3Bvc2l0aW9uOmFic29sdXRlO3JpZ2h0Oi04MHB4O3RvcDotMTEwcHg7d2lkdGg6MzAwcHg7aGVpZ2h0OjMwMHB4O2JvcmRlci1yYWRpdXM6NTAlOwogICAgYmFja2dyb3VuZDpyYWRpYWwtZ3JhZGllbnQoY2lyY2xlLHJnYmEoNzgsMTE2LDEzNiwuMjApLHRyYW5zcGFyZW50IDY4JSl9CiAgLmhlYWQ6OmFmdGVye2NvbnRlbnQ6IiI7cG9zaXRpb246YWJzb2x1dGU7bGVmdDotOTBweDtib3R0b206LTEzMHB4O3dpZHRoOjI4MHB4O2hlaWdodDoyODBweDtib3JkZXItcmFkaXVzOjUwJTsKICAgIGJhY2tncm91bmQ6cmFkaWFsLWdyYWRpZW50KGNpcmNsZSxyZ2JhKDIwMCwxNTUsODgsLjE4KSx0cmFuc3BhcmVudCA2OCUpfQogIC5raWNrZXJ7cG9zaXRpb246cmVsYXRpdmU7Zm9udC1zaXplOjExcHg7bGV0dGVyLXNwYWNpbmc6Mi42cHg7Y29sb3I6IzlBNkIyRTtmb250LXdlaWdodDo3MDA7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtnYXA6OHB4fQogIC5raWNrZXIgaXtkaXNwbGF5OmlubGluZS1ibG9jazt3aWR0aDoyMnB4O2hlaWdodDoxLjVweDtiYWNrZ3JvdW5kOnZhcigtLWFjY2VudCk7Ym9yZGVyLXJhZGl1czoycHh9CiAgaDF7cG9zaXRpb246cmVsYXRpdmU7bWFyZ2luOjhweCAwIDZweDtmb250LWZhbWlseToiU29uZ3RpIFNDIiwiTm90byBTZXJpZiBTQyIsR2VvcmdpYSxzZXJpZjtmb250LXNpemU6MzJweDtsZXR0ZXItc3BhY2luZzoycHg7bGluZS1oZWlnaHQ6MS4zfQogIC5oZWFkIHB7cG9zaXRpb246cmVsYXRpdmU7bWFyZ2luOjA7Y29sb3I6dmFyKC0taW5rMik7Zm9udC1zaXplOjEzLjVweDttYXgtd2lkdGg6NzIwcHh9CiAgLm1ldGF7cG9zaXRpb246cmVsYXRpdmU7ZGlzcGxheTpmbGV4O2ZsZXgtd3JhcDp3cmFwO2dhcDo4cHg7bWFyZ2luLXRvcDoxNnB4fQogIC5waWxse2Rpc3BsYXk6aW5saW5lLWZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo2cHg7cGFkZGluZzo1cHggMTFweDtib3JkZXItcmFkaXVzOjk5OXB4O2ZvbnQtc2l6ZToxMS41cHg7CiAgICBiYWNrZ3JvdW5kOnZhcigtLWFjY2VudC1zb2Z0KTtjb2xvcjojOEE1RjI2O2JvcmRlcjoxcHggc29saWQgcmdiYSgyMDAsMTU1LDg4LC4zNSl9CiAgLnBpbGwuYmx1ZXtiYWNrZ3JvdW5kOnZhcigtLWJsdWUtc29mdCk7Y29sb3I6IzNDNjE3NTtib3JkZXItY29sb3I6cmdiYSg3OCwxMTYsMTM2LC4zMil9CiAgLnBpbGwuZ3JlZW57YmFja2dyb3VuZDpyZ2JhKDc4LDE0MCwxMDYsLjEyKTtjb2xvcjojMkY3MjUwO2JvcmRlci1jb2xvcjpyZ2JhKDc4LDE0MCwxMDYsLjMpfQogIC5waWxsLmdyYXl7YmFja2dyb3VuZDpyZ2JhKDQzLDU4LDY2LC4wNik7Y29sb3I6dmFyKC0taW5rMik7Ym9yZGVyLWNvbG9yOnJnYmEoNDMsNTgsNjYsLjE0KX0KICAuc3RhdHN7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczpyZXBlYXQoMiwxZnIpO2dhcDoxMnB4O21hcmdpbi10b3A6MjRweH0KICAuc3RhdHtiYWNrZ3JvdW5kOnZhcigtLWNhcmQpO2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czoyMnB4O3BhZGRpbmc6MTZweCAxOHB4O2JveC1zaGFkb3c6MCA4cHggMjRweCByZ2JhKDQzLDU4LDY2LC4wNik7dGV4dC1hbGlnbjpjZW50ZXJ9CiAgLnN0YXQgYntkaXNwbGF5OmJsb2NrO2ZvbnQtZmFtaWx5OiJTb25ndGkgU0MiLCJOb3RvIFNlcmlmIFNDIixHZW9yZ2lhLHNlcmlmO2ZvbnQtc2l6ZTozMHB4O2xpbmUtaGVpZ2h0OjEuMjtsZXR0ZXItc3BhY2luZzoxcHh9CiAgLnN0YXQgc3Bhbntmb250LXNpemU6MTJweDtjb2xvcjp2YXIoLS1pbmsyKX0KICAuc3RhdC5vayBie2NvbG9yOiMyRjcyNTB9CiAgLnN0YXQud2FybiBie2NvbG9yOiNBODUyM0J9CiAgLnNlY3ttYXJnaW4tdG9wOjI4cHh9CiAgLnNlYy10aXRsZXtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDoxMHB4O21hcmdpbjowIDAgMTJweDtmb250LWZhbWlseToiU29uZ3RpIFNDIiwiTm90byBTZXJpZiBTQyIsR2VvcmdpYSxzZXJpZjsKICAgIGZvbnQtc2l6ZToyMHB4O2xldHRlci1zcGFjaW5nOjFweH0KICAuc2VjLXRpdGxlIHNwYW4ubnVte2Rpc3BsYXk6aW5saW5lLWZsZXg7d2lkdGg6MjhweDtoZWlnaHQ6MjhweDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtib3JkZXItcmFkaXVzOjEwcHg7CiAgICBiYWNrZ3JvdW5kOnZhcigtLWluayk7Y29sb3I6I2ZmZjtmb250LWZhbWlseTpzeXN0ZW0tdWksc2Fucy1zZXJpZjtmb250LXNpemU6MTNweDtsZXR0ZXItc3BhY2luZzowO2ZsZXg6bm9uZX0KICAuc2VjLXN1Yntmb250LXNpemU6MTIuNXB4O2NvbG9yOnZhcigtLW11dGVkKTttYXJnaW46LTRweCAwIDEycHh9CiAgLmNhcmR7YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MjJweDtwYWRkaW5nOjIwcHggMjBweCAxOHB4O2JveC1zaGFkb3c6MCA4cHggMjRweCByZ2JhKDQzLDU4LDY2LC4wNil9CiAgLmNhcmQgKyAuY2FyZHttYXJnaW4tdG9wOjEycHh9CiAgLmNhcmQgaDN7bWFyZ2luOjAgMCA4cHg7Zm9udC1zaXplOjE1LjVweDtsZXR0ZXItc3BhY2luZzouM3B4O2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjhweDtmbGV4LXdyYXA6d3JhcH0KICAuY2FyZCBoMyAubm97ZGlzcGxheTppbmxpbmUtZmxleDt3aWR0aDoyNHB4O2hlaWdodDoyNHB4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2JvcmRlci1yYWRpdXM6OHB4OwogICAgYmFja2dyb3VuZDp2YXIoLS1pbmspO2NvbG9yOiNmZmY7Zm9udC1zaXplOjEycHg7Zm9udC1mYW1pbHk6c3lzdGVtLXVpLHNhbnMtc2VyaWY7ZmxleDpub25lfQogIC5jYXJkIGgzIGVte2ZvbnQtc3R5bGU6bm9ybWFsO2ZvbnQtc2l6ZToxMXB4O2ZvbnQtd2VpZ2h0OjYwMDtwYWRkaW5nOjJweCA4cHg7Ym9yZGVyLXJhZGl1czo5OTlweDtiYWNrZ3JvdW5kOnZhcigtLWFjY2VudC1zb2Z0KTtjb2xvcjojOEE1RjI2fQogIC5jYXJkIHB7bWFyZ2luOjA7Y29sb3I6dmFyKC0taW5rMik7Zm9udC1zaXplOjEzcHh9CiAgLnF1b3Rle21hcmdpbjowIDAgMTBweDtwYWRkaW5nOjEwcHggMTRweDtib3JkZXItbGVmdDozcHggc29saWQgdmFyKC0tYWNjZW50KTtib3JkZXItcmFkaXVzOjAgMTJweCAxMnB4IDA7CiAgICBiYWNrZ3JvdW5kOnJnYmEoMjAwLDE1NSw4OCwuMDgpO2ZvbnQtc2l6ZToxMi44cHg7Y29sb3I6IzZFNTIyM30KICAucXVvdGUgYntjb2xvcjojNTMzOTBGfQogIHVse21hcmdpbjo4cHggMCAwO3BhZGRpbmc6MDtsaXN0LXN0eWxlOm5vbmV9CiAgbGl7cG9zaXRpb246cmVsYXRpdmU7cGFkZGluZy1sZWZ0OjE4cHg7bWFyZ2luOjdweCAwO2ZvbnQtc2l6ZToxM3B4O2NvbG9yOnZhcigtLWluazIpfQogIGxpOjpiZWZvcmV7Y29udGVudDoiIjtwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjJweDt0b3A6OXB4O3dpZHRoOjZweDtoZWlnaHQ6NnB4O2JvcmRlci1yYWRpdXM6NTAlO2JhY2tncm91bmQ6dmFyKC0tYWNjZW50KX0KICBsaSBie2NvbG9yOnZhcigtLWluayk7Zm9udC13ZWlnaHQ6NjAwfQogIGNvZGV7Zm9udC1mYW1pbHk6dWktbW9ub3NwYWNlLE1lbmxvLENvbnNvbGFzLG1vbm9zcGFjZTtmb250LXNpemU6MTJweDtiYWNrZ3JvdW5kOnJnYmEoNDMsNTgsNjYsLjA2KTtwYWRkaW5nOjFweCA2cHg7Ym9yZGVyLXJhZGl1czo2cHg7Y29sb3I6dmFyKC0taW5rKX0KICAuc3RhdHVze2Rpc3BsYXk6aW5saW5lLWZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo1cHg7Zm9udC1zaXplOjExLjVweDtmb250LXdlaWdodDo3MDA7cGFkZGluZzozcHggMTBweDtib3JkZXItcmFkaXVzOjk5OXB4O3doaXRlLXNwYWNlOm5vd3JhcH0KICAuc3RhdHVzLmRvbmV7YmFja2dyb3VuZDpyZ2JhKDc4LDE0MCwxMDYsLjEzKTtjb2xvcjojMkY3MjUwO2JvcmRlcjoxcHggc29saWQgcmdiYSg3OCwxNDAsMTA2LC4zMil9CiAgLnN0YXR1cy50b2Rve2JhY2tncm91bmQ6dmFyKC0tcmVkLXNvZnQpO2NvbG9yOiM5NjQyMkY7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDE4MCw5OSw3OCwuMzIpfQogIC50YWJsZS13cmFwe292ZXJmbG93LXg6YXV0bzttYXJnaW4tdG9wOjZweH0KICB0YWJsZXt3aWR0aDoxMDAlO2JvcmRlci1jb2xsYXBzZTpjb2xsYXBzZTtmb250LXNpemU6MTIuOHB4fQogIHRoLHRke3RleHQtYWxpZ246bGVmdDtwYWRkaW5nOjExcHggMTJweDtib3JkZXItYm90dG9tOjFweCBzb2xpZCB2YXIoLS1saW5lKTt2ZXJ0aWNhbC1hbGlnbjp0b3B9CiAgdGh7Y29sb3I6dmFyKC0taW5rKTtmb250LXdlaWdodDo2MDA7YmFja2dyb3VuZDpyZ2JhKDQzLDU4LDY2LC4wMzUpO3doaXRlLXNwYWNlOm5vd3JhcH0KICB0ZHtjb2xvcjp2YXIoLS1pbmsyKX0KICB0ZCBie2NvbG9yOnZhcigtLWluayl9CiAgdHI6bGFzdC1jaGlsZCB0ZHtib3JkZXItYm90dG9tOm5vbmV9CiAgLnRvZG8tY2FyZHtib3JkZXItY29sb3I6cmdiYSgxODAsOTksNzgsLjMyKTtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgxMzVkZWcscmdiYSgyNTUsMjUzLDI0OSwuOTgpLHJnYmEoMjUwLDI0MSwyMzYsLjkpKX0KICAudG9kby1jYXJkIGgzIGVte2JhY2tncm91bmQ6dmFyKC0tcmVkLXNvZnQpO2NvbG9yOiM5NjQyMkZ9CiAgLm5vdGV7bWFyZ2luLXRvcDoxNHB4O3BhZGRpbmc6MTNweCAxNXB4O2JvcmRlci1yYWRpdXM6MTZweDtiYWNrZ3JvdW5kOnJnYmEoMjAwLDE1NSw4OCwuMTApO2JvcmRlcjoxcHggc29saWQgcmdiYSgyMDAsMTU1LDg4LC4yOCk7Zm9udC1zaXplOjEyLjVweDtjb2xvcjojNzI1MzFGfQogIC5ub3RlIGJ7Y29sb3I6IzU1M0IxMn0KICAub2stbm90ZXtwYWRkaW5nOjE0cHggMTZweDtib3JkZXItcmFkaXVzOjE2cHg7YmFja2dyb3VuZDpyZ2JhKDc4LDE0MCwxMDYsLjEwKTtib3JkZXI6MXB4IHNvbGlkIHJnYmEoNzgsMTQwLDEwNiwuMjgpO2ZvbnQtc2l6ZToxM3B4O2NvbG9yOiMyRjZCNEF9CiAgLm9rLW5vdGUgYntjb2xvcjojMjI1NDNBfQogIC5mb290e21hcmdpbi10b3A6MjhweDt0ZXh0LWFsaWduOmNlbnRlcjtjb2xvcjp2YXIoLS1tdXRlZCk7Zm9udC1zaXplOjExLjVweDtsZXR0ZXItc3BhY2luZzouNHB4fQogIEBtZWRpYShtYXgtd2lkdGg6NjIwcHgpewogICAgLndyYXB7cGFkZGluZzoyMnB4IDEycHggNDZweH0KICAgIC5oZWFke3BhZGRpbmc6MjJweCAxOHB4O2JvcmRlci1yYWRpdXM6MjRweH0KICAgIGgxe2ZvbnQtc2l6ZToyNXB4O2xldHRlci1zcGFjaW5nOjFweH0KICAgIC5zdGF0c3tncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyO2dhcDo4cHh9CiAgICAuc3RhdHtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO3RleHQtYWxpZ246bGVmdDtwYWRkaW5nOjEycHggMTZweH0KICAgIC5zdGF0IGJ7Zm9udC1zaXplOjI0cHh9CiAgfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8ZGl2IGNsYXNzPSJ3cmFwIj4KCiAgPGhlYWRlciBjbGFzcz0iaGVhZCI+CiAgICA8ZGl2IGNsYXNzPSJraWNrZXIiPjxpPjwvaT5BRlRFUk5PT04gQ0hFQ0tMSVNUIMK3IDIwMjYuMTIuMTg8L2Rpdj4KICAgIDxoMT7kuIvljYggwrcg6YCQ5p2h56Gu6K6k5pS55Yqo5riF5Y2VPC9oMT4KICAgIDxwPui/meS7veaVtOeQhueahOaYr+S7iuWkqeS4i+WNiOS9oOWPo+i/sOOAgeaIkeS7rOS4gOadoeadoeehruiupOimgeaUueeahOWGheWuue+8muavj+S4gOadoeOAjOS9oOaPkOeahOimgeaxgiDihpIg56Gu6K6k5ZCO55qE5pS55rOVIOKGkiDnjrDlnKjmnInmsqHmnInmlLnjgI3jgII8Yj4xNyDmnaHlt7Llhajpg6jmlLnlpb08L2I+77yM6YO96ZqP5pyA5paw54mIIDxjb2RlPmluZGV4Lmh0bWw8L2NvZGU+IOS4iue6v+S6hu+8m+acgOWQjiAyIOadoe+8iOaXpeacn+ekuuS+i+OAgem7mOiupOiuv+WuouS4jiA1IOWIhumSn+iHquWKqOmAgOWbnu+8ieS5n+W3suWcqCAxMi0xOCAyMTo1NSDooaXpvZDjgILlhajnqIsgMCDnp6/liIbjgII8L3A+CiAgICA8ZGl2IGNsYXNzPSJtZXRhIj4KICAgICAgPHNwYW4gY2xhc3M9InBpbGwiPuWPo+i/sOaJuSA3IOadoSArIOi/veWKoCAxMCDmnaE8L3NwYW4+CiAgICAgIDxzcGFuIGNsYXNzPSJwaWxsIGdyZWVuIj4xNyDmnaHlhajpg6jmlLnlpb3kuIrnur88L3NwYW4+CiAgICAgIDxzcGFuIGNsYXNzPSJwaWxsIGdyYXkiPuaXtumXtO+8mjEyLTE4IDEyOjU4IOi1tzwvc3Bhbj4KICAgIDwvZGl2PgogIDwvaGVhZGVyPgoKICA8ZGl2IGNsYXNzPSJzdGF0cyI+CiAgICA8ZGl2IGNsYXNzPSJzdGF0Ij48Yj4xNzwvYj48c3Bhbj7kuIvljYjnoa7orqTnmoTmlLnliqjpobk8L3NwYW4+PC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzdGF0IG9rIj48Yj4xNzwvYj48c3Bhbj7lt7LmlLnlpb0gwrcg5bey5LiK57q/PC9zcGFuPjwvZGl2PgogIDwvZGl2PgoKICA8IS0tID09PT09PT09PT09PSDkuIDjgIExMjo1OCDlj6Pov7DnmoQgNyDmnaEgPT09PT09PT09PT09IC0tPgogIDxzZWN0aW9uIGNsYXNzPSJzZWMiPgogICAgPGgyIGNsYXNzPSJzZWMtdGl0bGUiPjxzcGFuIGNsYXNzPSJudW0iPjE8L3NwYW4+5L2gIDEyOjU4IOWPo+i/sOeahCA3IOadoTwvaDI+CiAgICA8cCBjbGFzcz0ic2VjLXN1YiI+5oyJ5L2g5Y+j6L+w55qE6aG65bqP6YCQ5p2h5YiX5Ye677yM5q+P5p2h6YO95YaZ5LqG56Gu6K6k57uT6K665ZKM54q25oCB44CCPC9wPgoKICAgIDxkaXYgY2xhc3M9ImNhcmQiPgogICAgICA8aDM+PHNwYW4gY2xhc3M9Im5vIj4xPC9zcGFuPuW6lemDqOagj+ebruWkquWkmuWkque5geadgiA8c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suS4iue6vzwvc3Bhbj48L2gzPgogICAgICA8ZGl2IGNsYXNzPSJxdW90ZSI+PGI+5L2g55qE6KaB5rGC77yaPC9iPuW6leS4i+agh+mimOagj+WkquWkmuS6hu+8jOivleivleaKiui9rOebmOi3n+absuW6k+aUvuS4gOi1t+OAgeS4quaSrei3n+aOkuaho+aUvuS4gOi1t++8jOaOkuW+l+eugOa0geiHqueEtuOAgeaWueS+v+S9v+eUqOOAgjwvZGl2PgogICAgICA8dWw+CiAgICAgICAgPGxpPjxiPuehruiupOaWueahiCBB77yINiDmoI/vvInvvJo8L2I+6aaW6aG1772cPGI+54K55q2MPC9iPu+8iOi9rOebmOeCueatjCArIOabsuW6k++8ie+9nOi2o+eOqe+8iOW5uOi/kOi9rOebmCAvIOmjnuihjOajiyAvIOaVsOWtl+eCuOW8ue+8ie+9nDxiPuiusOW9lTwvYj7vvIjmjpLmoaMgLyDkuKrmkq0gLyDnuqrkuovvvInvvZzlkajovrnvvZznlZnoqIDjgII8L2xpPgogICAgICAgIDxsaT7ov5vljrvlkI7nlKjpobXpobbnu4bnur/lsI/moIfnrb7liIfmjaLlrZDpobXvvJvml6fpk77mjqXku43og73nm7Tovr7lr7nlupTlrZDpobXvvJvnrqHnkIbpvb/ova7jgIHlkI7lj7Dlip/og73jgIHmlbDmja7pg73kuI3lj5flvbHlk43jgII8L2xpPgogICAgICA8L3VsPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxoMz48c3BhbiBjbGFzcz0ibm8iPjI8L3NwYW4+54K55q2M6aG144CM5oqV5bGP5aSn5a2X44CNKyDovaznm5jml4vovazmmYPliqggPHNwYW4gY2xhc3M9InN0YXR1cyBkb25lIj7lt7LkuIrnur88L3NwYW4+PC9oMz4KICAgICAgPGRpdiBjbGFzcz0icXVvdGUiPjxiPuS9oOeahOimgeaxgu+8mjwvYj7ovaznm5jngrnmrYzph4zpnaLpgqPkuKrmipXlsY/lpKflrZfljrvmjonvvJvovaznm5jovazliqjml7bmnInngrnmmYPvvIzngrnmrYzovaznm5jlkozotqPnjqnovaznm5jpg73opoHlnKjljp/lnLDovazvvIzkuI3og73kuIrkuIvmmYPjgII8L2Rpdj4KICAgICAgPHVsPgogICAgICAgIDxsaT48Yj7mipXlsY/lpKflrZfvvJo8L2I+5bey5Yig6Zmk77yM54K55q2M6aG15LiN5YaN5Ye6546w44CCPC9saT4KICAgICAgICA8bGk+PGI+5pmD5Yqo5Y6f5Zug77yaPC9iPuS4gOaYr+i9rOebmOWBj+enu+mYtOW9sei3n+edgOebmOmdouS4gOi1t+i9rO+8jOS6jOaYr+agh+mimOWMuuS4gOihjCAvIOS4pOihjOmrmOW6puWPmOWMluaKiuebmOmdoumhtuWKqOOAgjwvbGk+CiAgICAgICAgPGxpPjxiPuS/ruWkje+8mjwvYj7nm5jpnaLmlLnkuLrlm7rlrprlnIblv4Pljp/lnLDml4vovazvvIzmoIfpopjljLrpq5jluqbplIHlrprvvJvkuKTkuKrovaznm5jpg73lrp7mtYvov4fvvIzml4vovazml7bkvY3nva7kuI3kuIrkuIvot7PjgII8L2xpPgogICAgICA8L3VsPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxoMz48c3BhbiBjbGFzcz0ibm8iPjM8L3NwYW4+5puy5bqT5pCc57Si5Yqg44CM5pCc57Si44CN5oyJ6ZKuIDxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvaDM+CiAgICAgIDxkaXYgY2xhc3M9InF1b3RlIj48Yj7kvaDnmoTopoHmsYLvvJo8L2I+5puy5bqT5pCc57Si54K55q2M5pe277yM5peB6L655pS+5LiA5Liq5pCc57Si5oyJ6ZKu77yM6L6T5a6M5a2X54K55oyJ6ZKu5bCx5pCc77yM5LiN6KaB6Z2g5Zue6L2m5p+l55yL44CCPC9kaXY+CiAgICAgIDx1bD4KICAgICAgICA8bGk+5puy5bqT6aaW6aG15ZKM5puy6aOO5YaF6aG155qE5pCc57Si5qGG5Y+z5L6n6YO95Yqg5LqGIDxiPuOAjOaQnOe0ouOAjeaMiemSrjwvYj7vvIzngrnkuIDkuIvljbPmkJzvvJvmjInlm57ovabku43nhLbkuZ/og73mkJzjgII8L2xpPgogICAgICA8L3VsPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxoMz48c3BhbiBjbGFzcz0ibm8iPjQ8L3NwYW4+6aOe6KGM5qOL6aG16Z2i6YeN5YGaICsg6aqw5a2Q5pu05aSa546p5rOVICsg5pWw5a2X54K45by56YeN5YGaIDxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvaDM+CiAgICAgIDxkaXYgY2xhc3M9InF1b3RlIj48Yj7kvaDnmoTopoHmsYLvvJo8L2I+6aOe6KGM5qOL5LiN5LiA5a6a5Zub5pa55Zu0552A77yM6IO95LiN6IO96ZqP5py655Sf5oiQ5LiN5ZCM5qih5byP55qE5Zu+77yb6aqw5a2Q546p5rOV5Yqg5LiA5Lqb5Yir55qE77yI5Zue5Yiw6LW354K5562J77yJ77yM5pu05aW9546p77yb6aOe6KGM5qOL5ZKM5pWw5a2X54K45by56YO96YeN5paw6K6+6K6h77yM5pWw5a2X5LiA5aSn5Liy5aSq6ZW/5aSq5LiR77yM6KaB566A5rSB5aSn5pa544CCPC9kaXY+CiAgICAgIDx1bD4KICAgICAgICA8bGk+PGI+5pWw5a2X54K45by577yaPC9iPuWOu+aOieS6hiAxMDAg5Liq57qi5qC85a2Q55qE6ZW/6aG16Z2i77yM5pS55oiQ57qv54K56YCJ55qE5pWw5a2X5pa56Zi177ya54K55LiA5Liq5pWw77yM6IyD5Zu05aSW55qE5qC85a2Q55u05o6l5riF6Zmk5pS25oui77yM5Y+q55WZ5LiL5a6J5YWo6IyD5Zu077yb54K55Lit54K45by544CM56Cw44CN5LiA5aOw5by55Ye65bCP5oG26a2U6Zi/6aOe77yM5Y+v5YaN5p2l5LiA5bGA44CCPC9saT4KICAgICAgICA8bGk+PGI+6aOe6KGM5qOL77yaPC9iPuS4i+WNiOaMieS9oOeahOaWsOaWueWQkei/nue7reaUueS6huWHoOeJiO+8jOacgOe7iOiQveWcsOS4uuS4ieWll+eOqeazle+8mjxiPuidtOidtuWbreaji+ebmDwvYj7jgIE8Yj7pmo/mnLrot7PmoLzmo4vnm5g8L2I+44CBPGI+5Y+M5Lq6546v5b2i5a+55oiYPC9iPu+8iOivpuingeesrCAyIOiKguesrCA14oCTOCDmnaHvvInjgII8L2xpPgogICAgICAgIDxsaT7pqrDlrZDlj6rmnInkuIDpopflha3pnaLpqrDvvIw8Yj7lj6rkvJrmjrflh7ogMeKAkzYg54K5PC9iPu+8m+eOqeazleWMheWQq+WJjei/myAvIOWQjumAgCAvIOWbnui1t+eCuSAvIOi3s+agvOetie+8iOivpuingeaji+ebmOadoeebru+8ieOAgjwvbGk+CiAgICAgIDwvdWw+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJjYXJkIj4KICAgICAgPGgzPjxzcGFuIGNsYXNzPSJubyI+NTwvc3Bhbj7ljrvmjonjgIzlpI3liLbmrYzljZXlj5HnvqTlhazlkYrjgI0rIOW9leWFpeaXtumXtOafpeaJvuekuuS+iyA8c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suS4iue6vzwvc3Bhbj48L2gzPgogICAgICA8ZGl2IGNsYXNzPSJxdW90ZSI+PGI+5L2g55qE6KaB5rGC77yaPC9iPuWkjeWItuatjOWNleWPkee+pOWFrOWRiui/meadoeWOu+aOie+8jOS4jeimge+8m+S7peW9leWFpeaXtumXtOafpeaJvuaYr+S7gOS5iOagvOW8j++8n+aKiuekuuS+i+WGmeWcqOepuueZveeahOWcsOaWue+8jOS4jeeEtuWGmSAxMi0zIOWcqOaOkuaho+mHjOaQnOS4jeWHuuadpeOAgjwvZGl2PgogICAgICA8dWw+CiAgICAgICAgPGxpPjxiPuWkjeWItuatjOWNle+8mjwvYj7mjpLmoaPpobXjgIHmm7LlupPpobXkuKTlpITnmoTjgIzlpI3liLbmrYzljZXlj5HnvqTlhazlkYrjgI3pg73lt7LliKDpmaTvvIzlt7LkuIrnur/jgII8L2xpPgogICAgICAgIDxsaT48Yj7ml6XmnJ/mn6Xmib7npLrkvovvvJo8L2I+5pCc57Si5qGG5LiL5bey5YaZ5piO44CMMTItM+OAgTEyLTAz44CBMjAyNi0xMi0wMyDpg73og73mkJzliLDvvJvml7bpl7Tlj6/lhpkgMTPngrnjgI3vvIzlubbkuJTov5nkuInnp43ml6XmnJ/lhpnms5Xpg73og73mraPnoa7ljLnphY3liLAgMTIg5pyIIDMg5pel55qE5o6S5qGj6K6w5b2V44CCPC9saT4KICAgICAgPC91bD4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9ImNhcmQiPgogICAgICA8aDM+PHNwYW4gY2xhc3M9Im5vIj42PC9zcGFuPueVmeiogOadv+euoeeQhuWRmOafpeeci+WFqOmDqOeVmeiogCA8c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suS4iue6vzwvc3Bhbj48L2gzPgogICAgICA8ZGl2IGNsYXNzPSJxdW90ZSI+PGI+5L2g55qE6KaB5rGC77yaPC9iPueVmeiogOadv+eUqOeuoeeQhuWvhueggeaJk+W8gOWQju+8jOaYr+S4jeaYr+WwseiDveeci+WIsOWFqOmDqOeVmeiogO+8n+afpeS4gOS4i+i/meS4qiBidWcg6L+Y5Zyo5LiN5Zyo77yM5Zyo5bCx5L+u44CCPC9kaXY+CiAgICAgIDx1bD4KICAgICAgICA8bGk+PGI+5bey5qC45p+l5bm25L+u5aSN77yaPC9iPueuoeeQhuWRmOi+k+WvhueggeWQju+8jOWFrOW8gOeVmeiogCArIOS7hemjnuWPr+ingeeVmeiogOmDveiDveeci+WIsO+8jOi/m+WFpeeVmeiogOmhtei/mOS8mumhuuaJi+aLieWPluS6keerr+aWsOeVmeiogOOAgjwvbGk+CiAgICAgICAgPGxpPui/memhueaUueWKqOS5i+WJjeW3suWcqCAxMi0xNyDkuIrkvKDniYjph4zvvIzmnKzmrKHpmo/mnIDmlrDniYjkuIDotbfooaXkuIrnur/jgII8L2xpPgogICAgICA8L3VsPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxoMz48c3BhbiBjbGFzcz0ibm8iPjc8L3NwYW4+6buY6K6k6K6/5a6i5qih5byPICsgNSDliIbpkp/oh6rliqjpgIDlm54gPHNwYW4gY2xhc3M9InN0YXR1cyBkb25lIj7lt7LkuIrnur88L3NwYW4+PC9oMz4KICAgICAgPGRpdiBjbGFzcz0icXVvdGUiPjxiPuS9oOeahOimgeaxgu+8mjwvYj7kuI3orrrosIHjgIHljIXmi6zmiJHoh6rlt7HnmoTmiYvmnLrvvIzmiZPlvIDpu5jorqTpg73mmK/orr/lrqLmqKHlvI/vvIzlv4Xpobvngrnorr7nva7ovpPlr4bnoIHmiY3mmK/nrqHnkIblkZjvvJvnvJbovpHmn5DkuIDpobnml7bliIfljrvliKvnmoTpobXpnaLlho3lm57mnaXku43kv53mjIHnvJbovpHnirbmgIHvvJvnprvlvIDpobXpnaLotoXov4cgNSDliIbpkp/msqHmk43kvZzoh6rliqjpgIDlm57orr/lrqLvvJvkuI3nrqHorr/lrqLov5jmmK/nrqHnkIblkZjvvIzotoXov4cgNSDliIbpkp/lho3miZPlvIDkuIDlvovorr/lrqLjgII8L2Rpdj4KICAgICAgPHVsPgogICAgICAgIDxsaT48Yj7lt7LmjInop4TliJnmlLnlpb3vvJo8L2I+4pGgIOavj+asoeaJk+W8gOmhtemdouS4gOW+i+iuv+WuouaooeW8j++8iOaXp+eJiOacrOaui+eVmeWcqOacrOacuueahOeZu+W9leiusOW9leS5n+S8mua4heaOie+8ie+8m+KRoSDlr4bnoIHlj6rlnKjlvZPmrKHkvJror53mnInmlYjvvJvikaIg5Zyo56uZ5YaF5YiH5o2i6aG16Z2i77yI5aSN5Yi25YaF5a655YaN5Zue5p2l77yJ5L+d5oyB566h55CG5ZGY54q25oCB77yb4pGjIOemu+W8gOmhtemdoiAvIOaXoOaTjeS9nOa7oSA1IOWIhumSn+iHquWKqOmAgOWbnuiuv+WuouW5tuaPkOekuu+8m+KRpCDph43mlrDmiZPlvIDnvZHpobXkuIDlvovorr/lrqLjgII8L2xpPgogICAgICAgIDxsaT7lt7Llrp7mtYvvvJrml6fnmbvlvZXmgIHliLfmlrDlkI7kuLrorr/lrqLjgIHovpPlr4bnoIHop6PplIHlkI7lj6/nrqHnkIblkZjmk43kvZzjgIHliIfpobXkv53mjIHjgIHmqKHmi5/nprvlvIAgNiDliIbpkp/ov5Tlm57oh6rliqjpgIDlm57orr/lrqLjgII8L2xpPgogICAgICA8L3VsPgogICAgPC9kaXY+CiAgPC9zZWN0aW9uPgoKICA8IS0tID09PT09PT09PT09PSDkuozjgIHkuIvljYjov73liqDlubblrozmiJDnmoQgPT09PT09PT09PT09IC0tPgogIDxzZWN0aW9uIGNsYXNzPSJzZWMiPgogICAgPGgyIGNsYXNzPSJzZWMtdGl0bGUiPjxzcGFuIGNsYXNzPSJudW0iPjI8L3NwYW4+5LiL5Y2I6ZmG57ut6L+95Yqg44CB5bey56Gu6K6k5bm25pS55aW955qEIDEwIOadoTwvaDI+CiAgICA8cCBjbGFzcz0ic2VjLXN1YiI+6YO95piv5LiL5Y2I5L2g6KGl5YWF56Gu6K6k55qE77yM5bey6ZqP5pyA5paw54mI5LiK57q/44CCPC9wPgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxkaXYgY2xhc3M9InRhYmxlLXdyYXAiPgogICAgICAgIDx0YWJsZT4KICAgICAgICAgIDx0aGVhZD4KICAgICAgICAgICAgPHRyPjx0aD4jPC90aD48dGg+5LqL6aG5PC90aD48dGg+56Gu6K6k57uT6K66IC8g5pS55rOVPC90aD48dGg+54q25oCBPC90aD48L3RyPgogICAgICAgICAgPC90aGVhZD4KICAgICAgICAgIDx0Ym9keT4KICAgICAgICAgICAgPHRyPgogICAgICAgICAgICAgIDx0ZD44PC90ZD4KICAgICAgICAgICAgICA8dGQ+PGI+54K55q2M6aG15paH5qGI5LiO5oyJ6ZKu5LyY5YyWPC9iPjwvdGQ+CiAgICAgICAgICAgICAgPHRkPuWOu+aOieOAjOaSpOmUgOS4iuS4gOmmluOAjeOAjOWGjei9rOS4gOasoeOAje+8m+OAjOaKveatjOiusOW9leOAjeaUueWQje+8m+OAjOaKveS4reOAjeaUueS4uuW9k+WJjeabsumjju+8m+WIoOaOieOAjOeCueW8gOWni+aKveWlluaIluS4remXtOaciOS6rueci+eci+S7iuaZmueahOi/kOawlOOAje+8m+W8gOWni+aKveWlluS4iuenu++8m+i9rOebmOatjOWNleihpem9kOOAgjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+OTwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxiPuabsuW6k+mhtemHjeaOkjwvYj48L3RkPgogICAgICAgICAgICAgIDx0ZD7pppbpobXmlLnmiJAgM8OXMyDmm7Lpo47oibLljaHlopkgK+OAjOWFqOmDqOatjOabsuOAjeWkp+aVsOWtl+WFpeWPo++8m+absumjjuWGhemhteaUueS4uuiJsuWNoeWRvOW6lOagh+mimCArIOWtl+avjeW+veeroOWIl+ihqO+8m+aQnOe0ouaMiemSruS/neeVme+8m+WOu+aOieWkjeWItuatjOWNleOAgjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+MTA8L3RkPgogICAgICAgICAgICAgIDx0ZD48Yj7mjpLmoaPlvZXlhaXoh6rliqjmlLblvZXmm7LlupM8L2I+PC90ZD4KICAgICAgICAgICAgICA8dGQ+5o6S5qGj5L+d5a2Y5q2M5puy5pe26Ieq5Yqo5a+55q+U5puy5bqT77ya5LiA5qih5LiA5qC355qE5LiN6YeN5aSN5paw5aKe77yM5rKh5pyJ5omN5pS26L+b5puy5bqT77yb5bim5Lmm5ZCN5Y+355qE5bey6Ieq5Yqo5Y675o6J5Lmm5ZCN5Y+357uf5LiA6aOO5qC877yb5Liq5pKt5LiN5pS25b2V44CCPGI+5bey56Gu6K6k6YC76L6R5q2j56Gu44CCPC9iPjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+MTE8L3RkPgogICAgICAgICAgICAgIDx0ZD48Yj7otqPnjqnpobXph43lgZrkuI7orr/lrqLmnYPpmZA8L2I+PC90ZD4KICAgICAgICAgICAgICA8dGQ+5Y675o6J5Y+M6aqw77yb5qCH562+5Y675o6J5ZCO6Z2i55qE5pWw5a2X77yb5qOL55uY5pS55Li65LiN6KeE5YiZ6JuH6KGMIC8g5Zue5a2X5b2iIC8g6J206J225Zut77yb5qC85a2Q5omp5YiwIDIwIOagvOW5tuS/neaMgeS4jeiHg+iCv++8m+maj+acuui3s+agvOaUueS4uuaoquWQkea7mui9riArIOmHkeahhuWPieWPt++8m+S4u+aMiemSruWNh+e6p+iDtuWbiuaMiemSru+8mzxiPuiuv+WuouWPr+iHquW3sea3u+WKoOagvOWtkCAvIOi9rOebmOmAiemhue+8jOWPquWtmOacrOacuuOAgeS4jei/m+WQjuWPsDwvYj7vvIznrqHnkIblkZjmt7vliqDmiY3otbDlkI7lj7DlkIzmraXjgII8L3RkPgogICAgICAgICAgICAgIDx0ZD48c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suS4iue6vzwvc3Bhbj48L3RkPgogICAgICAgICAgICA8L3RyPgogICAgICAgICAgICA8dHI+CiAgICAgICAgICAgICAgPHRkPjEyPC90ZD4KICAgICAgICAgICAgICA8dGQ+PGI+6J206J225Zut5qOL55uYPC9iPjwvdGQ+CiAgICAgICAgICAgICAgPHRkPuaMieS9oOe7meeahOWPguiAg+WbvumHjeWBmu+8muWiqOe7vyArIOWltuayuemFjeiJsuOAgVEg54mI6Zi/6aOeIC8g5bCP6J206J2256m/5o+S44CB5oyH5a6a5qC85LiO6Zqc56KN5qC844CB5bCB6Z2i5ZCM5qy+5qCH6aKY5a2X5L2T44CB5omL5py65qiq54mI5o6S54mI44CB5Lq654mp6ZqP5py65L2N572u77yM5bey5q2j5byP5bm25YWl5Li756uZ44CCPC90ZD4KICAgICAgICAgICAgICA8dGQ+PHNwYW4gY2xhc3M9InN0YXR1cyBkb25lIj7lt7LkuIrnur88L3NwYW4+PC90ZD4KICAgICAgICAgICAgPC90cj4KICAgICAgICAgICAgPHRyPgogICAgICAgICAgICAgIDx0ZD4xMzwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxiPumaj+acuui3s+agvOaji+ebmOmHjeWBmjwvYj48L3RkPgogICAgICAgICAgICAgIDx0ZD7loqjntKsgKyDpppnmp5/ph5HphY3oibLjgIE1IOWIl+WNoeeJjOWimeOAgemXsue9riBRIOWbvuWktOWDj+i9ruaNou+8jOS4juidtOidtuWbreaYjuaYvuWMuuWIhuOAgemrmOe6p+eugOa0geOAgjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+MTQ8L3RkPgogICAgICAgICAgICAgIDx0ZD48Yj7lj4zkurrlr7nmiJjnjq/lvaLot5HpgZM8L2I+PC90ZD4KICAgICAgICAgICAgICA8dGQ+6Zi/6aOeIC8g5bCP6J206J225LqS5Li66LW354K55LiO57uI54K577yM5Y+M5pa5IDHigJMyMCDmoLzjgIHlkITmnIkgNCDkuKrpmpznoo3moLzvvIjlr7nmlrkgUSDniYjvvInkuI4gNSDkuKrmjIflrprmoLzvvIjov5sgMyAvIOmAgCAzIC8g6Lez5qC8IC8g5Zue6LW354K5IC8g5Yiw57uI54K577yJ77yM5YW25L2Z55WZ55m955Sx6K6/5a6i6Ieq5bex5aGr5a2X77yb5Y2V5qC55a+55oiY6L+b5bqm5p2hICsgV0lOTkVSIOW6huelne+8m+WvueaImOadoeS4jeaYvuekuuatpeaVsO+8m+manOeijeagvOS4juaMh+WumuagvOS5i+WkluS4jeWKoOS7u+S9leaWh+Wtl+OAgjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+MTU8L3RkPgogICAgICAgICAgICAgIDx0ZD48Yj7mo4vnm5jorr/lrqLoh6rlrprkuYk8L2I+PC90ZD4KICAgICAgICAgICAgICA8dGQ+54K55qC85a2Q5Y2z5Y+v5aGr6Ieq5bex55qE5YaF5a6577yI5pyA5aSaIDEwIOWtl++8ie+8jOWPquWtmOi/meWPsOaJi+acuuOAgeWIt+aWsOS/neeVme+8jOS4jei/m+WQjuWPsOOAgeS4jeWQjOatpeS6keerr++8m+WPr+S4gOmUrua4heepuuOAgjwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxzcGFuIGNsYXNzPSJzdGF0dXMgZG9uZSI+5bey5LiK57q/PC9zcGFuPjwvdGQ+CiAgICAgICAgICAgIDwvdHI+CiAgICAgICAgICAgIDx0cj4KICAgICAgICAgICAgICA8dGQ+MTY8L3RkPgogICAgICAgICAgICAgIDx0ZD48Yj7pobbmoI/jgIzpmL/po57pn7PotqPlsI/ppobjgI3lrZfkvZM8L2I+PC90ZD4KICAgICAgICAgICAgICA8dGQ+5o2i5oiQ5LiO5bCB6Z2i5qCH6aKY5ZCM5qy+55qE6KGs57q/5bGV56S65a2X5L2T77yIQWZseSBEaXNwbGF577yJ77yM6aKc6Imy5Y2V54us6LCD5oiQ5rWF6YeRIC8g5rex5qOV5riQ5Y+Y77yM5LiN54Wn5pCs5bCB6Z2i44CCPC90ZD4KICAgICAgICAgICAgICA8dGQ+PHNwYW4gY2xhc3M9InN0YXR1cyBkb25lIj7lt7LkuIrnur88L3NwYW4+PC90ZD4KICAgICAgICAgICAgPC90cj4KICAgICAgICAgICAgPHRyPgogICAgICAgICAgICAgIDx0ZD4xNzwvdGQ+CiAgICAgICAgICAgICAgPHRkPjxiPuWFtuS9meS4reWNiOWJjeWQjuW3suS4iue6v+mhuTwvYj48L3RkPgogICAgICAgICAgICAgIDx0ZD7npLzoirHnrZLllrflsITliqDlr4bmm7TmnInluobnpZ3mhJ/vvJvni6znq4vmiqTnnLzmqKHlvI/lvIDlhbPvvIjmtYUgLyDmt7HkuKTlpZfmmpboibLvvInvvJvmnIjkuq7np7vliLDlt6bovrnlpLTlj5HvvJvmir3lpZborrDlvZXmuIXnqbrmjInpkq7kv67lpI3jgII8L3RkPgogICAgICAgICAgICAgIDx0ZD48c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suS4iue6vzwvc3Bhbj48L3RkPgogICAgICAgICAgICA8L3RyPgogICAgICAgICAgPC90Ym9keT4KICAgICAgICA8L3RhYmxlPgogICAgICA8L2Rpdj4KICAgIDwvZGl2PgogIDwvc2VjdGlvbj4KCiAgPCEtLSA9PT09PT09PT09PT0g5LiJ44CB6L+Y5rKh5pS555qEIDIg5p2hID09PT09PT09PT09PSAtLT4KICA8c2VjdGlvbiBjbGFzcz0ic2VjIj4KICAgIDxoMiBjbGFzcz0ic2VjLXRpdGxlIj48c3BhbiBjbGFzcz0ibnVtIj4zPC9zcGFuPuWOn+adpeW+heaUueeahCAyIOadoSDCtyDnjrDlt7LlnKggMjE6NTUg6KGl6b2QPC9oMj4KICAgIDxwIGNsYXNzPSJzZWMtc3ViIj7kuIvljYjkuIDnm7TooqvmiZPmlq3ljrvmlLnliKvnmoTlhoXlrrnvvIzov5nkuKTmnaHnjrDlnKjkuZ/okL3liLDku6PnoIHph4zkuobjgII8L3A+CgogICAgPGRpdiBjbGFzcz0iY2FyZCB0b2RvLWNhcmQiPgogICAgICA8aDM+QSDCtyDmjpLmoaPjgIzmjInlvZXlhaXml7bpl7Tmn6Xmib7jgI3moLzlvI/or7TmmI7kuI7npLrkvosgPHNwYW4gY2xhc3M9InN0YXR1cyBkb25lIj7lt7LmlLnlpb08L3NwYW4+PC9oMz4KICAgICAgPHVsPgogICAgICAgIDxsaT48Yj7pl67popjvvJo8L2I+5o6S5qGj5pCc57Si5qGG5Y+q5YaZ5LqG44CM6L6T5q2M5ZCNIC8g5pe26Ze0IC8g5pel5pyf77yM6Ieq5Yqo5p+l5om+44CN77yM5rKh5pyJ56S65L6L77yb5L2g5YaZIDxjb2RlPjEyLTM8L2NvZGU+IOaQnOS4jeWHuuadpe+8jOS4jeefpemBk+ivpeaAjuS5iOWGmeOAgjwvbGk+CiAgICAgICAgPGxpPjxiPuW3suaUueWlve+8mjwvYj7mkJzntKLmoYbkuIvmlrnooaXkuobkuIDooYzmoLzlvI/or7TmmI7jgIzml6XmnJ/lhpnms5XvvJoxMi0z44CBMTItMDPjgIEyMDI2LTEyLTAzIOmDveiDveaQnOWIsO+8m+aXtumXtOWPr+WGmSAxM+eCue+8m+S5n+WPr+ebtOaOpeaQnOatjOWQjeOAje+8m+aQnOe0oumAu+i+keS5n+WFvOWuuei/meWHoOenjeWGmeazle+8jDxjb2RlPjEyLTM8L2NvZGU+44CBPGNvZGU+MTItMDM8L2NvZGU+44CBPGNvZGU+MjAyNi0xMi0wMzwvY29kZT4g6YO96IO95pCc5YiwIDEyIOaciCAzIOaXpeeahOWFqOmDqOaOkuaho+iusOW9leOAgjwvbGk+CiAgICAgIDwvdWw+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJjYXJkIHRvZG8tY2FyZCI+CiAgICAgIDxoMz5CIMK3IOm7mOiupOiuv+WuouaooeW8jyArIOeuoeeQhuWRmCA1IOWIhumSn+iHquWKqOmAgOWbniA8c3BhbiBjbGFzcz0ic3RhdHVzIGRvbmUiPuW3suaUueWlvTwvc3Bhbj48L2gzPgogICAgICA8dWw+CiAgICAgICAgPGxpPjxiPuW3suaMieinhOWImeaUueWlve+8mjwvYj7ikaAg5Lu75L2V5Lq677yI5YyF5ous5L2g77yJ5omT5byA6aG16Z2i6buY6K6k6YO95pivPGI+6K6/5a6i5qih5byPPC9iPu+8m+KRoSDlj6rmnInlnKjorr7nva7ph4zovpPlhaXlr4bnoIHlkI7miY3mmK/nrqHnkIblkZjvvJvikaIg5q2j5Zyo57yW6L6R5p+Q6aG55YaF5a655pe25YiH5Y6756uZ5YaF5Yir55qE6aG16Z2i5YaN5Zue5p2l77yMPGI+5L+d5oyB57yW6L6R54q25oCB5LiN6YCA5Ye6PC9iPu+8m+KRoyDnprvlvIDpobXpnaLmiJbml6Dmk43kvZzotoXov4cgPGI+NSDliIbpkp88L2I+77yM6Ieq5Yqo6YCA5Zue6K6/5a6i5bm257uZ5Ye65o+Q56S677yb4pGkIOS4jeeuoeaYr+iuv+Wuoui/mOaYr+euoeeQhuWRmO+8jOmHjeaWsOaJk+W8gOe9kemhteS4gOW+i+aYr+iuv+WuouOAgjwvbGk+CiAgICAgICAgPGxpPjxiPua1i+ivlee7k+aenO+8mjwvYj7mrovnlZnnmbvlvZXmgIHliLfmlrDlkI7kuLrorr/lrqLjgIHovpPlr4bnoIHop6PplIHmraPluLjjgIHnq5nlhoXliIfpobXkv53mjIHjgIHmqKHmi5/nprvlvIAgNiDliIbpkp/ov5Tlm57oh6rliqjpgIDlm57orr/lrqLvvJvmoYzpnaLkuI7miYvmnLogMTIg5Liq6aG16Z2i5YaS54Of6Zu25oql6ZSZ44CCPC9saT4KICAgICAgPC91bD4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9Im5vdGUiPgogICAgICA8Yj7or7TmmI7vvJo8L2I+6L+Z5Lik5p2h5bey5pS55aW95bm25ZCM5q2l5Yiw5LiK5Lyg54mI5LiO5LiL6L296aG177yI5LiJ5aSEIE1ENSDkuIDoh7TvvInvvIzkuIrkvKDkuIDmrKEgPGNvZGU+aW5kZXguaHRtbDwvY29kZT4g5Y2z5Y+v55Sf5pWI44CCCiAgICA8L2Rpdj4KICA8L3NlY3Rpb24+CgogIDxkaXYgY2xhc3M9ImZvb3QiPumfs+i2o+Wwj+mmhiDCtyAxMi0xOCDkuIvljYjpgJDmnaHnoa7orqTmlLnliqjmuIXljZUgwrcg5pu05paw5LqOIDIwMjYtMTItMTggMjE6NTUgwrcg5pyq6LCD55So55Sf5Zu+77yMMCDnp6/liIY8L2Rpdj4KPC9kaXY+CjwvYm9keT4KPC9odG1sPgo="></iframe>
 </div>
+
+<style id="wheel-room-css">
+/* ============ 趣玩 · 遥控转盘（界面层） ============ */
+.wy-toolbar .wy-count{margin-left:auto}
+.wy-roombtn{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;
+  border-radius:999px;border:1px solid rgba(59,100,121,.30);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:700;
+  letter-spacing:.4px;white-space:nowrap;cursor:pointer;
+  box-shadow:0 10px 20px -16px rgba(20,45,60,.55);transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.wy-roombtn:active{transform:scale(.96)}
+.wy-roombtn.on{border-color:rgba(210,170,120,.65);background:linear-gradient(135deg,rgba(59,100,121,.10),var(--card) 72%)}
+:root[data-theme="dark"] .wy-roombtn{border-color:rgba(210,170,120,.32)}
+:root[data-theme="dark"] .wy-roombtn.on{background:linear-gradient(135deg,rgba(120,170,190,.16),var(--card) 72%)}
+.wr-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;background:#C7A46B;
+  box-shadow:0 0 0 3px rgba(199,164,107,.16);flex:0 0 auto;
+}
+.wr-dot.on{background:#4FA08A;box-shadow:0 0 0 3px rgba(79,160,138,.18)}
+@media(max-width:370px){
+  .wy-toolbar .wy-select{max-width:132px}
+  .wy-roombtn{padding:0 10px;font-size:11px}
+}
+
+/* 房间中：隐藏会与本机不同步的区域；展示页保留转盘选择器用于切换转盘，操控端隐藏整个工具条 */
+body.wroom-on .wy-mine,
+body.wroom-on .wy-hist,
+body.wroom-on #view>.tip,
+body.wroom-on #view>.card{display:none!important}
+body.wroom-guest .wy-toolbar{display:none!important}
+.wr-roomwheel{margin:0 0 10px}
+.wr-wnote{margin:0 2px 12px}
+.wr-solo{margin-top:10px}
+
+/* 转盘上方房间条 */
+.wy-roombar{
+  display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:9px 10px 9px 13px;
+  border-radius:16px;border:1px solid rgba(210,170,120,.38);
+  background:linear-gradient(135deg,rgba(59,100,121,.10),var(--card) 64%);
+  box-shadow:0 14px 26px -24px rgba(20,45,60,.55);
+  font-size:11.5px;color:var(--ink2);line-height:1;
+}
+:root[data-theme="dark"] .wy-roombar{background:linear-gradient(135deg,rgba(120,170,190,.13),var(--card) 64%);border-color:rgba(210,170,120,.28)}
+.wr-live{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);letter-spacing:.3px;white-space:nowrap}
+.wr-bcode{white-space:nowrap;color:var(--muted);font-size:11px}
+.wr-bcode b{font-family:"Playfair Display",Georgia,serif;font-size:14px;letter-spacing:1.6px;color:var(--ink);margin-left:2px}
+.wr-bstat{margin-left:auto;font-size:10.5px;letter-spacing:.4px;color:#8E7446;white-space:nowrap}
+.wr-bstat.on{color:#3F8A75}
+:root[data-theme="dark"] .wr-bstat.on{color:#8FD4BF}
+.wr-mini{
+  flex:0 0 auto;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
+}
+.wr-mini:active{transform:scale(.96)}
+
+/* ---------------- 房间弹层 ---------------- */
+.wr-mask{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  padding:22px;background:rgba(10,20,24,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.wr-mask.show{display:flex;animation:wrFade .18s ease both}
+@keyframes wrFade{from{opacity:0}to{opacity:1}}
+.wr-card{
+  --wr-main:#2F586D;--wr-main2:#1D3C4E;--wr-gold:#F5E4BD;--wr-soft:rgba(59,100,121,.10);
+  position:relative;width:100%;max-width:364px;max-height:88vh;overflow-y:auto;
+  padding:24px 20px 20px;border-radius:26px;border:1px solid var(--line);
+  background:linear-gradient(180deg,var(--card),var(--card) 74%,var(--bg));
+  color:var(--ink);box-shadow:0 34px 76px -28px rgba(6,20,26,.62),inset 0 1px 0 rgba(255,255,255,.55);
+  animation:wrPop .22s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes wrPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+:root[data-theme="dark"] .wr-card{--wr-main:#4A768D;--wr-main2:#27485C;--wr-soft:rgba(120,170,190,.13);box-shadow:0 34px 76px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+.wr-close{
+  position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink2);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.wr-close:active{transform:scale(.94)}
+.wr-head{padding-right:26px;text-align:left}
+.wr-kick{font-family:"Playfair Display",Georgia,serif;font-size:8.5px;letter-spacing:3px;color:var(--muted);font-weight:600}
+.wr-title{margin:7px 0 0;font-family:"Noto Serif SC",Georgia,serif;font-size:22px;line-height:1.2;letter-spacing:2px;color:var(--ink);font-weight:700}
+.wr-sub{margin:8px 0 0;font-size:11.5px;line-height:1.75;color:var(--muted);letter-spacing:.2px}
+
+.wr-tabs{display:flex;gap:2px;margin:16px 0 14px;padding:4px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.wr-tab{
+  flex:1;height:36px;border:0;border-radius:999px;background:transparent;color:var(--ink2);
+  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.6px;cursor:pointer;transition:.16s;
+}
+.wr-tab.on{background:linear-gradient(135deg,var(--wr-main),var(--wr-main2));color:var(--wr-gold);box-shadow:0 8px 16px -10px rgba(20,45,60,.7)}
+.wr-tab:disabled{opacity:.6;cursor:default}
+.wr-panel{display:block}
+.wr-winfo{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;
+  border:1px solid var(--line);background:var(--wr-soft);font-size:11px;color:var(--muted);
+}
+.wr-winfo b{flex:1;min-width:0;font-size:12.5px;color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-winfo em{font-style:normal;font-size:10.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.wr-note{margin:11px 2px 14px;font-size:11px;line-height:1.8;color:var(--muted);letter-spacing:.2px}
+.wr-warn{margin:-4px 2px 12px;font-size:11px;line-height:1.7;color:#A45A34;background:rgba(196,110,60,.09);border:1px solid rgba(196,110,60,.22);border-radius:11px;padding:8px 10px}
+.wr-lab{display:block;margin:2px 2px 7px;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink2)}
+.wr-inp{
+  width:100%;height:50px;padding:0 14px;border-radius:15px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-family:"Playfair Display",Georgia,serif;
+  font-size:22px;font-weight:600;letter-spacing:7px;text-align:center;outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+.wr-inp::placeholder{font-family:inherit;font-size:12.5px;letter-spacing:1px;color:var(--muted);opacity:.8;font-weight:500}
+.wr-inp:focus{border-color:rgba(59,100,121,.62);box-shadow:0 0 0 3px rgba(59,100,121,.12)}
+:root[data-theme="dark"] .wr-inp:focus{border-color:rgba(150,195,212,.6)}
+.wr-btn{
+  width:100%;height:47px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:13px;font-weight:700;letter-spacing:1.6px;color:var(--wr-gold);
+  background:linear-gradient(135deg,var(--wr-main),var(--wr-main2));
+  box-shadow:0 18px 30px -20px rgba(18,42,56,.85),0 0 0 1px rgba(228,196,132,.42) inset,0 1px 0 rgba(255,255,255,.14) inset;
+  transition:transform .16s ease,opacity .16s ease;
+}
+.wr-btn:active{transform:scale(.985)}
+.wr-btn:disabled{opacity:.62;cursor:default}
+.wr-ghost{
+  width:100%;height:42px;margin-top:9px;border:1px solid var(--line);border-radius:999px;
+  background:transparent;color:var(--ink2);font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.4px;cursor:pointer;
+}
+.wr-ghost:active{background:var(--chip)}
+.wr-err{display:none;margin:11px 2px 0;font-size:11.5px;line-height:1.65;color:#B8423A;text-align:center}
+:root[data-theme="dark"] .wr-err{color:#F09A92}
+.wr-foot{
+  display:flex;align-items:center;justify-content:center;gap:9px;margin-top:15px;
+  font-family:"Playfair Display",Georgia,serif;font-size:8px;letter-spacing:2px;color:var(--muted);opacity:.7;text-align:center;
+}
+.wr-foot i{width:18px;height:1px;background:currentColor;opacity:.5}
+
+/* 房间码大字盒 */
+.wr-codebox{
+  display:flex;align-items:center;gap:10px;margin:16px 0 14px;padding:13px 14px;
+  border-radius:18px;border:1px dashed rgba(210,170,120,.62);
+  background:linear-gradient(135deg,rgba(59,100,121,.10),var(--card) 64%);
+}
+:root[data-theme="dark"] .wr-codebox{background:linear-gradient(135deg,rgba(120,170,190,.14),var(--card) 64%)}
+.wr-codebox span{font-size:10.5px;color:var(--muted);letter-spacing:.4px;line-height:1.4;white-space:nowrap;flex:0 0 auto}
+.wr-codebox b{
+  flex:1;font-family:"Playfair Display",Georgia,serif;font-size:31px;line-height:1;
+  letter-spacing:5px;color:var(--ink);font-weight:600;text-align:center;text-indent:5px;
+}
+.wr-copy{
+  flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(210,170,120,.5);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+}
+.wr-copy:active{transform:scale(.96)}
+
+/* 两位玩家 */
+.wr-pair{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 2px 12px}
+.wr-person{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px;min-width:0}
+.wr-person.off{opacity:.48}
+.wr-ava{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-size:17px;font-weight:700;color:#F7EACB;
+  border:1px solid rgba(228,196,132,.5);box-shadow:0 10px 18px -12px rgba(20,45,60,.65);
+}
+.wr-ava.a{background:linear-gradient(135deg,#3B6479,#1F3F51)}
+.wr-ava.b{background:linear-gradient(135deg,#B7896A,#8A5E49)}
+.wr-person b{font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.wr-person small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.wr-link{flex:1;display:flex;align-items:center;gap:5px;min-width:0;font-size:9.5px;color:var(--muted);white-space:nowrap}
+.wr-link i{flex:1;height:1px;background:var(--line);min-width:8px}
+.wr-link.on{color:#3F8A75}
+.wr-link.on i{background:linear-gradient(90deg,transparent,rgba(79,160,138,.55),transparent)}
+:root[data-theme="dark"] .wr-link.on{color:#8FD4BF}
+.wr-status{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 14px;padding:8px 10px;
+  border-radius:12px;background:var(--chip);color:var(--ink2);font-size:10.5px;line-height:1.5;text-align:center;
+}
+.wr-status i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#C7A46B;box-shadow:0 0 0 3px rgba(199,164,107,.16)}
+.wr-status.on{color:#2F7764;background:rgba(79,160,138,.10)}
+.wr-status.on i{background:#4FA08A;box-shadow:0 0 0 3px rgba(79,160,138,.18)}
+:root[data-theme="dark"] .wr-status.on{color:#8FD4BF}
+
+/* 验证码操作行与清除记录 */
+.wr-codebox{margin-bottom:9px}
+.wr-codeops{display:flex;gap:8px;margin:0 0 14px}
+.wr-codeops .wr-copy{flex:1;height:37px;padding:0 12px;font-size:11.5px;letter-spacing:.5px}
+.wr-refresh{border-color:rgba(59,100,121,.42);background:linear-gradient(135deg,rgba(59,100,121,.08),var(--card) 70%)}
+:root[data-theme="dark"] .wr-refresh{border-color:rgba(150,195,212,.4);background:linear-gradient(135deg,rgba(120,170,190,.14),var(--card) 70%)}
+.wr-refresh:disabled{opacity:.6;cursor:default}
+.wr-ghostrow{display:flex;gap:8px;margin-top:9px}
+.wr-ghostrow .wr-ghost{flex:1;margin-top:0;height:42px}
+.wr-ghost.danger{color:#B8423A;border-color:rgba(184,66,58,.35)}
+:root[data-theme="dark"] .wr-ghost.danger{color:#F09A92;border-color:rgba(240,154,146,.32)}
+
+/* 展示页 / 操控端角色标识 */
+.wr-rolebar{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:10.5px;color:var(--muted);letter-spacing:.4px}
+.wr-rolebar em{font-style:normal;line-height:1.5}
+.wr-rolebadge{
+  flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:1px;border:1px solid rgba(59,100,121,.42);
+  color:#2F586D;background:rgba(59,100,121,.10);
+}
+.wr-rolebadge.b{border-color:rgba(183,137,106,.55);color:#8A5E49;background:rgba(183,137,106,.14)}
+:root[data-theme="dark"] .wr-rolebadge{color:#A9D2E2;border-color:rgba(150,195,212,.42);background:rgba(120,170,190,.14)}
+:root[data-theme="dark"] .wr-rolebadge.b{color:#E7C1A3;border-color:rgba(220,170,130,.45);background:rgba(200,144,104,.16)}
+
+</style>
+<script id="wheel-room-js">
+/* ============ 趣玩 · 遥控转盘：展示页同步显示 + 操控端远程操作 ============ */
+(function(){
+  if(window.__AFEI_WHEEL_ROOM__) return;
+  window.__AFEI_WHEEL_ROOM__ = true;
+
+  var WST = window.wheelState;
+  var origWheelActive = window.wheelActive;
+  var origSpinWheel = window.spinWheel;
+  var origRenderWheel = window.renderWheel;
+  var KEY_SESSION = 'afei_wheel_room_v1';
+  var FALLBACK_WS = 'wss://ae5402123fa7be889.app.workbuddy.host/?sharecode=A7JRHGZU74';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(v){
+    if(typeof window.esc === 'function'){ try{ return window.esc(String(v==null?'':v)); }catch(e){} }
+    return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function escAttr(v){ return esc(v).replace(/`/g,'&#96;'); }
+  function toastMsg(t){ try{ if(typeof window.toast === 'function'){ window.toast(t); return; } }catch(e){} }
+
+  var WR = {
+    active:false, code:'', role:'', peer:false, wheel:null, virtual:null,
+    state:null, spin:null, pendingSpin:false, pending:false, pendingKind:'',
+    flow:'', err:'', modalTab:'create', joinCode:'', restore:null,
+    leaveArm:false, seenSpin:0, lastLogged:0, timers:[], pendTimer:0, modalTimer:0, leaveTimer:0,
+    refreshing:false, refreshTimer:0,
+    wheelId:'', createWheelId:'', switching:false, switchTimer:0, pendingWheelId:''
+  };
+
+  var NET = {
+    ws:null, connected:false, connecting:false, http:false, sid:'', seq:0,
+    offset:0, pings:0, openCb:null, hadDown:false, pingTimer:0,
+    rcTimer:0, failTried:0
+  };
+
+  /* ---------------- 连接层（与对决同一套：同源 WS → 兜底 WS → 长轮询） ---------------- */
+  function genSid(){ return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
+  var CAND = [], CANDI = 0;
+
+  function buildCand(){
+    var out = [];
+    var q = ''; try{ q = new URLSearchParams(location.search).get('ws') || ''; }catch(e){}
+    if(q){ out.push(q); return out; }
+    if(location.protocol === 'http:' || location.protocol === 'https:'){
+      var same = (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host;
+      var sc = ''; try{ sc = new URLSearchParams(location.search).get('sharecode') || ''; }catch(e){}
+      if(sc) same += '/?sharecode=' + encodeURIComponent(sc);
+      out.push(same);
+    }
+    out.push(FALLBACK_WS);
+    return out;
+  }
+  function tgt(){ return CAND[CANDI] || FALLBACK_WS; }
+  function tgtHTTP(){ return tgt().replace(/^ws:/,'http:').replace(/^wss:/,'https:').split('?')[0].replace(/\/+$/,''); }
+  function tgtQS(){ var t = tgt(); var i = t.indexOf('?'); return i >= 0 ? t.slice(i+1) : ''; }
+  function apiURL(path){
+    var qs = tgtQS(); var sidq = 'sid=' + encodeURIComponent(NET.sid || '');
+    return tgtHTTP() + '/' + path + '?' + (qs ? qs + '&' : '') + sidq;
+  }
+  function wsSend(obj){
+    if(NET.http){
+      if(!NET.sid) return;
+      try{
+        fetch(apiURL('api/send'), {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(obj), keepalive: true
+        }).catch(function(){});
+      }catch(e){}
+      return;
+    }
+    if(NET.ws && NET.ws.readyState === 1){
+      try{ NET.ws.send(JSON.stringify(obj)); }catch(e){}
+    }
+  }
+  function clearPing(){ clearInterval(NET.pingTimer); NET.pingTimer = 0; }
+  function startPing(){
+    clearPing();
+    wsSend({ t:'ping', ts:Date.now() });
+    NET.pingTimer = setInterval(function(){
+      if(NET.connected) wsSend({ t:'ping', ts:Date.now() });
+    }, 6000);
+  }
+  function applyClock(now){
+    var sample = Number(now) - Date.now();
+    if(!isFinite(sample)) return;
+    if(!NET.pings){ NET.offset = sample; }
+    else { NET.offset = NET.offset * 0.7 + sample * 0.3; }
+    NET.pings++;
+  }
+
+  function onNetUp(isReconnect){
+    NET.connected = true;
+    NET.connecting = false;
+    startPing();
+    var cb = NET.openCb; NET.openCb = null;
+    if(cb){ try{ cb(); }catch(e){} }
+    else if(isReconnect){ sendRejoin(); }
+    updateAllUI();
+  }
+  function onNetDown(){
+    if(!NET.connected) return;
+    NET.connected = false;
+    if(WR.active || WR.restore){ scheduleReconnect(); }
+    updateAllUI();
+  }
+  function scheduleReconnect(){
+    if(NET.rcTimer) return;
+    NET.rcTimer = setTimeout(function(){
+      NET.rcTimer = 0;
+      if(!WR.active && !WR.restore) return;
+      resetCand();
+      connect(sendRejoin);
+    }, 1200);
+  }
+  function resetCand(){
+    NET.http = false; NET.connecting = false; NET.seq++; NET.connected = false;
+    try{ if(NET.ws){ NET.ws.onclose = null; NET.ws.onerror = null; NET.ws.close(); } }catch(e){}
+    NET.ws = null;
+    CAND = []; CANDI = 0;
+  }
+  function sendRejoin(){
+    var code = WR.code || (WR.restore && WR.restore.code) || '';
+    var role = WR.role || (WR.restore && WR.restore.role) || '';
+    if(!code) return;
+    var payload = { t:'join', code:code, reconnect:true, game:'wheel' };
+    if(role) payload.role = role;
+    wsSend(payload);
+  }
+  function nextCand(){
+    NET.http = false; NET.connecting = false; NET.seq++; NET.connected = false;
+    try{ if(NET.ws){ NET.ws.onclose = null; NET.ws.onerror = null; NET.ws.close(); } }catch(e){}
+    NET.ws = null;
+    if(CANDI + 1 < CAND.length){
+      CANDI++;
+      if(NET.openCb || WR.active || WR.restore) connect();
+    }else{
+      var cb = NET.openCb; NET.openCb = null;
+      NET.connecting = false;
+      if(cb){ onConnectFail(); }
+      else if(WR.active || WR.restore){ scheduleReconnect(); }
+      updateAllUI();
+    }
+  }
+  function onConnectFail(){
+    if(WR.pending || WR.flow === 'create' || WR.flow === 'join'){
+      clearModalTimer();
+      WR.pending = false; WR.flow = '';
+      WR.err = '连接不上联机服务，请检查网络后再试';
+      renderModal();
+      updateAllUI();
+    }
+  }
+  function httpConnect(){
+    if(!NET.sid) NET.sid = genSid();
+    NET.http = true; NET.ws = null; NET.connecting = false;
+    startHttpPoll();
+    setTimeout(function(){ if(NET.http && !NET.connected) nextCand(); }, 3200);
+  }
+  function startHttpPoll(){
+    var seq = ++NET.seq, first = true;
+    (function loop(){
+      if(seq !== NET.seq || !NET.http) return;
+      var url = apiURL('api/poll') + (first ? '&wait=0' : '');
+      fetch(url, {cache:'no-store'})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(list){
+          if(seq !== NET.seq || !NET.http) return;
+          first = false;
+          if(!NET.connected){
+            var wasDown = NET.hadDown;
+            NET.hadDown = false;
+            NET.connected = true;
+            startPing();
+            var cb = NET.openCb; NET.openCb = null;
+            if(cb){ try{ cb(); }catch(e){} }
+            else if(wasDown){ sendRejoin(); }
+            updateAllUI();
+          }
+          (list || []).forEach(function(m){ try{ handleNet(m); }catch(e){} });
+          loop();
+        })
+        .catch(function(){
+          if(seq !== NET.seq || !NET.http) return;
+          if(NET.connected){
+            NET.connected = false;
+            NET.hadDown = true;
+            updateAllUI();
+          }
+          setTimeout(loop, 1100);
+        });
+    })();
+  }
+  function openWS(){
+    var ws, settled = false;
+    var timer = setTimeout(function(){
+      if(settled) return; settled = true; NET.connecting = false;
+      try{ ws.close(); }catch(e){}
+      httpConnect();
+    }, 1800);
+    try{ ws = new WebSocket(tgt()); }catch(e){ clearTimeout(timer); httpConnect(); return; }
+    NET.ws = ws;
+    ws.onopen = function(){
+      if(settled) return; settled = true; clearTimeout(timer);
+      NET.connecting = false;
+      onNetUp(false);
+    };
+    ws.onmessage = function(ev){
+      var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      try{ handleNet(m); }catch(e){}
+    };
+    ws.onclose = function(){
+      if(!settled){ settled = true; clearTimeout(timer); NET.connecting = false; httpConnect(); return; }
+      if(NET.http) return;
+      if(ws !== NET.ws) return;
+      clearPing();
+      NET.connected = false;
+      scheduleReconnect();
+      updateAllUI();
+    };
+    ws.onerror = function(){
+      if(!settled){ settled = true; clearTimeout(timer); NET.connecting = false; try{ ws.close(); }catch(e){} httpConnect(); return; }
+    };
+  }
+  function connect(cb){
+    if(cb) NET.openCb = cb;
+    if(NET.connected){
+      var c = NET.openCb; NET.openCb = null;
+      if(c){ try{ c(); }catch(e){} }
+      return;
+    }
+    if(NET.connecting) return;
+    if(!CAND.length){ CAND = buildCand(); CANDI = 0; }
+    if(NET.http){ startHttpPoll(); return; }
+    NET.connecting = true;
+    openWS();
+  }
+
+  /* ---------------- 房间与状态 ---------------- */
+  function isWheelPage(){
+    try{
+      return window.route === 'wheel' && window.curTpl === 'wheel' && !!document.querySelector('.wheel-stage');
+    }catch(e){ return false; }
+  }
+  function roleName(r){ return r === 'a' ? '阿飞' : '小蝴蝶'; }
+  function roleGlyph(r){ return r === 'a' ? '飞' : '蝶'; }
+  function clearSpinTimers(){
+    (WR.timers || []).forEach(function(id){ clearTimeout(id); });
+    WR.timers = [];
+  }
+  function sched(fn, ms){
+    var id = setTimeout(fn, Math.max(0, ms));
+    WR.timers.push(id);
+    return id;
+  }
+  function saveSession(){
+    try{ sessionStorage.setItem(KEY_SESSION, JSON.stringify({ code:WR.code, role:WR.role })); }catch(e){}
+  }
+  function clearSession(){ try{ sessionStorage.removeItem(KEY_SESSION); }catch(e){} }
+  function clearModalTimer(){ clearTimeout(WR.modalTimer); WR.modalTimer = 0; }
+  function armModalTimeout(){
+    clearModalTimer();
+    WR.modalTimer = setTimeout(function(){
+      if(WR.pending && (WR.flow === 'create' || WR.flow === 'join')){
+        WR.pending = false; WR.flow = '';
+        WR.err = '连接超时，请检查网络后再试';
+        renderModal(); updateAllUI();
+      }
+    }, 12000);
+  }
+
+  function applyRoomMessage(m){
+    WR.restore = null;
+    WR.pending = false; WR.flow = ''; WR.err = '';
+    clearModalTimer();
+    WR.active = true;
+    WR.code = String(m.code || '');
+    WR.role = (m.role === 'b' || m.role === 'a') ? m.role : 'a';
+    WR.peer = !!m.peer;
+    var wh = m.wheel || {name:'幸运转盘', items:[]};
+    var items = (wh.items || []).map(function(x, i){
+      return { id:String(x.id == null ? ('i'+i) : x.id), text:String(x.text || ''), on:true };
+    });
+    WR.wheel = { name:String(wh.name || '幸运转盘'), items:items };
+    WR.virtual = { id:'wroom', name:WR.wheel.name, items:WR.wheel.items };
+    WR.switching = false; WR.pendingWheelId = ''; clearTimeout(WR.switchTimer); WR.switchTimer = 0;
+    if(WR.role === 'a'){
+      if(WR.createWheelId){ WR.wheelId = String(WR.createWheelId); WR.createWheelId = ''; }
+      else{
+        try{ var lw = origWheelActive ? origWheelActive() : null; WR.wheelId = lw ? String(lw.id) : ''; }
+        catch(e){ WR.wheelId = ''; }
+      }
+    }else{ WR.wheelId = ''; WR.createWheelId = ''; }
+    saveSession();
+
+    clearSpinTimers();
+    clearTimeout(WR.pendTimer);
+    WR.spin = null; WR.pendingSpin = false;
+    var ws = m.wstate || {};
+    WR.state = {
+      angle: Number(ws.angle) || 0,
+      order: Array.isArray(ws.order) ? ws.order : null,
+      hit: ws.hit || null,
+      spinId: Number(ws.spinId) || 0
+    };
+    WR.seenSpin = WR.state.spinId;
+    WR.lastLogged = WR.state.spinId;
+    WST.spinning = false; WST.flyers = false;
+    WST.angle = WR.state.angle;
+    WST.order = WR.state.order;
+    WST.wkey = 'wroom';
+    WST.hit = WR.state.hit;
+
+    if(ws.spinning && ws.startAt && ws.toAngle != null){
+      var srvNow = Date.now() + NET.offset;
+      if(srvNow < ws.startAt + ws.dur + 60){
+        var st = {
+          spinId:Number(ws.spinId) || 0,
+          order:Array.isArray(ws.order) ? ws.order : [],
+          hit:ws.hit || null,
+          fromAngle:Number(ws.fromAngle) || 0,
+          toAngle:Number(ws.toAngle) || 0,
+          startAt:Number(ws.startAt) || 0,
+          dur:Number(ws.dur) || 4300,
+          by:ws.by || null
+        };
+        WR.spin = st;
+        WR.lastLogged = st.spinId;
+        WST.spinning = true;
+        WST.hit = null;
+        WST.order = st.order;
+        WST.angle = st.fromAngle;
+      }
+    }
+    if(isWheelPage()){
+      window.renderWheel();
+    }else if(WR.spin){
+      scheduleSpin(WR.spin);
+    }
+    updateAllUI();
+  }
+
+  function teardownRoom(closeModal){
+    clearSpinTimers(); clearTimeout(WR.pendTimer); clearTimeout(WR.leaveTimer); clearTimeout(WR.refreshTimer); clearTimeout(WR.switchTimer);
+    WR.active = false; WR.code = ''; WR.role = ''; WR.peer = false;
+    WR.wheel = null; WR.virtual = null; WR.state = null; WR.spin = null;
+    WR.pending = false; WR.pendingSpin = false; WR.flow = ''; WR.err = '';
+    WR.refreshing = false; WR.refreshTimer = 0;
+    WR.wheelId = ''; WR.createWheelId = ''; WR.switching = false; WR.switchTimer = 0; WR.pendingWheelId = '';
+    WR.seenSpin = 0; WR.lastLogged = 0; WR.restore = null; WR.leaveArm = false;
+    clearSession();
+    WST.spinning = false; WST.hit = null; WST.order = null; WST.wkey = '';
+    WST.angle = 0; WST.flyers = false;
+    document.body.classList.remove('wroom-on','wroom-guest');
+    updateAllUI();
+    if(isWheelPage()) window.renderWheel();
+    if(closeModal) closeModalNow();
+  }
+
+  /* ---------------- 抽奖同步（服务器统一结果 + 时钟对齐） ---------------- */
+  function prepareSpinVisual(st){
+    WST.spinning = true; WST.hit = null; WST.order = st.order; WST.wkey = 'wroom';
+    WST.angle = st.fromAngle; WST.flyers = false;
+    var stage = document.querySelector('.wy-stage'); if(!stage) return;
+    stage.classList.remove('won','win');
+    stage.classList.add('turning');
+    var oldFx = stage.querySelector('.wy-fx'); if(oldFx && oldFx.parentNode) oldFx.parentNode.removeChild(oldFx);
+    clearTimeout(stage.__wywin); clearTimeout(stage.__wyfly);
+    try{ paintWheel(); }catch(e){}
+    var disc = $('wheelDisc');
+    if(disc){
+      disc.style.transition = 'none';
+      disc.style.transform = 'rotate(' + st.fromAngle + 'deg)';
+      void disc.offsetWidth;
+    }
+    var r = $('wheelResult');
+    if(r){ r.className = 'wy-result idle'; r.innerHTML = '<div class="wy-name">正在同步转动…</div>'; }
+    updateSpinBtn();
+  }
+  function scheduleSpin(st){
+    clearSpinTimers();
+    var srvNow = Date.now() + NET.offset;
+    var delay = st.startAt - srvNow;
+    var remain = st.startAt + st.dur - srvNow;
+    function beginOnTime(){
+      if(WR.spin !== st) return;
+      var d = $('wheelDisc'); if(!d) return;
+      d.style.transition = 'transform ' + st.dur + 'ms cubic-bezier(.15,.8,.25,1)';
+      void d.offsetWidth;
+      d.style.transform = 'rotate(' + st.toAngle + 'deg)';
+    }
+    function beginLate(){
+      if(WR.spin !== st) return;
+      var d = $('wheelDisc'); if(!d) return;
+      var elapsed = Math.max(0, Math.min(st.dur, st.dur - remain));
+      var p = elapsed / st.dur;
+      var eased = 1 - Math.pow(1 - p, 2.3);
+      var cur = st.fromAngle + (st.toAngle - st.fromAngle) * eased;
+      d.style.transition = 'none';
+      d.style.transform = 'rotate(' + cur + 'deg)';
+      void d.offsetWidth;
+      d.style.transition = 'transform ' + Math.max(120, remain) + 'ms cubic-bezier(.15,.8,.25,1)';
+      d.style.transform = 'rotate(' + st.toAngle + 'deg)';
+    }
+    if(delay > 25){
+      sched(beginOnTime, delay);
+      sched(function(){ finishSpin(st); }, delay + st.dur);
+    }else if(remain > 80){
+      sched(beginLate, 0);
+      sched(function(){ finishSpin(st); }, remain);
+    }else{
+      sched(function(){ finishSpin(st); }, 0);
+    }
+  }
+  function finishSpin(st){
+    if(WR.spin !== st) return;
+    WR.spin = null;
+    clearSpinTimers();
+    WST.spinning = false;
+    WST.angle = st.toAngle;
+    WST.hit = st.hit;
+    WST.order = st.order;
+    WST.wkey = 'wroom';
+    if(WR.state){
+      WR.state.angle = st.toAngle; WR.state.hit = st.hit;
+      WR.state.order = st.order; WR.state.spinId = st.spinId;
+    }
+    var onWheel = isWheelPage();
+    if(onWheel){
+      var stage = document.querySelector('.wy-stage');
+      if(stage) stage.classList.remove('turning');
+      var disc = $('wheelDisc');
+      if(disc){ disc.style.transition = 'none'; disc.style.transform = 'rotate(' + st.toAngle + 'deg)'; }
+      try{ paintWheel(); }catch(e){}
+      var r = $('wheelResult');
+      if(r){ r.className = 'wy-result hit'; r.innerHTML = (typeof window.wheelResultInner === 'function') ? window.wheelResultInner() : esc(st.hit && st.hit.text || ''); }
+    }
+    if(WR.lastLogged !== st.spinId){
+      WR.lastLogged = st.spinId;
+      try{ if(typeof window.wheelHistAdd === 'function') window.wheelHistAdd(st.hit); }catch(e){}
+    }
+    if(onWheel){
+      try{ if(typeof window.wheelCelebrate === 'function') window.wheelCelebrate(); }catch(e){}
+    }
+    updateAllUI();
+  }
+  function handleSpinStart(m){
+    if(!WR.active) return;
+    var sid = Number(m.spinId) || 0;
+    if(sid <= WR.seenSpin && WR.seenSpin !== 0) return;
+    WR.seenSpin = sid;
+    clearTimeout(WR.pendTimer);
+    WR.pendingSpin = false;
+    WR.err = '';
+    if(WR.state){
+      WR.state.spinId = sid;
+      WR.state.order = m.order;
+      WR.state.hit = m.hit;
+      WR.state.angle = m.toAngle;
+    }
+    var st = {
+      spinId:sid, order:Array.isArray(m.order) ? m.order : [], hit:m.hit || null,
+      fromAngle:Number(m.fromAngle) || 0, toAngle:Number(m.toAngle) || 0,
+      startAt:Number(m.startAt) || 0, dur:Number(m.dur) || 4300, by:m.by || null
+    };
+    WR.spin = st;
+    if(m.by && m.by !== WR.role){ toastMsg(WR.role === 'a' ? '对方开始抽奖，画面同步转动' : '对方开始抽奖，已同步转动'); }
+    if(isWheelPage()){
+      prepareSpinVisual(st);
+      scheduleSpin(st);
+    }else{
+      scheduleSpin(st);
+    }
+    updateAllUI();
+  }
+
+  /* ---------------- 收发的消息 ---------------- */
+  function handleNet(m){
+    if(!m || !m.t) return;
+    var t = m.t;
+    if(t === 'pong'){
+      var rtt = Date.now() - Number(m.ts || Date.now());
+      var serverAtRecv = Number(m.now || Date.now()) + Math.max(0, rtt) / 2;
+      var sample = serverAtRecv - Date.now();
+      if(isFinite(sample)){
+        if(!NET.pings) NET.offset = sample;
+        else NET.offset = NET.offset * 0.7 + sample * 0.3;
+        NET.pings++;
+      }
+      return;
+    }
+    if(t === 'created' || t === 'joined'){
+      if(m.game !== 'wheel'){
+        if(t === 'joined' && WR.flow === 'join'){
+          WR.pending = false; WR.flow = '';
+          WR.err = '这个验证码不是双人转盘房间，请核对后再试';
+          clearModalTimer(); renderModal(); updateAllUI();
+        }
+        return;
+      }
+      if(!NET.pings && m.now){ NET.offset = Number(m.now) - Date.now(); }
+      applyRoomMessage(m);
+      if(t === 'joined' && m.reconnect){
+        // 重连恢复时同步当前画面，不打扰
+      }
+      return;
+    }
+    if(t === 'peerJoin'){
+      if(!WR.active) return;
+      WR.peer = true;
+      toastMsg(m.reconnect ? '对方已重新连接' : '对方已加入，可以同步抽奖了');
+      updateAllUI();
+      return;
+    }
+    if(t === 'peerLeave'){
+      if(!WR.active) return;
+      WR.peer = false; WR.pendingSpin = false; clearTimeout(WR.pendTimer);
+      toastMsg('对方暂时离开，等待重新连接');
+      updateAllUI();
+      return;
+    }
+    if(t === 'roleChanged'){
+      if(m.role === 'a' || m.role === 'b'){
+        WR.role = m.role;
+        if(WR.active) saveSession();
+        updateAllUI();
+      }
+      return;
+    }
+    if(t === 'wheelSpinStart'){ handleSpinStart(m); return; }
+    if(t === 'wheelCodeRefreshed'){
+      if(!WR.active) return;
+      clearTimeout(WR.refreshTimer); WR.refreshTimer = 0;
+      WR.refreshing = false;
+      var nc = String(m.code || '');
+      if(/^\d{6}$/.test(nc)){
+        WR.code = nc;
+        WR.peer = false;
+        WR.pendingSpin = false;
+        clearTimeout(WR.pendTimer);
+        if(WR.state) WR.state.code = nc;
+        saveSession();
+        toastMsg('验证码已刷新：' + nc);
+      }
+      updateAllUI();
+      return;
+    }
+    if(t === 'wheelClosed'){
+      if(!WR.active || WR.role !== 'b') return;
+      teardownRoom(false);
+      WR.modalTab = 'create';
+      closeModalNow();
+      toastMsg('展示页已结束展示，已退出房间');
+      return;
+    }
+    if(t === 'wheelSwitched'){
+      if(!WR.active) return;
+      clearTimeout(WR.refreshTimer); WR.refreshTimer = 0; WR.refreshing = false;
+      clearTimeout(WR.switchTimer); WR.switchTimer = 0; WR.switching = false;
+      var nsw = String(m.code || '');
+      if(/^\d{6}$/.test(nsw)) WR.code = nsw;
+      if(m.wheel){
+        var nwh = m.wheel;
+        var nItems = (nwh.items || []).map(function(x, i){
+          return { id:String(x.id == null ? ('i'+i) : x.id), text:String(x.text || ''), on:true };
+        });
+        WR.wheel = { name:String(nwh.name || '幸运转盘'), items:nItems };
+        WR.virtual = { id:'wroom', name:WR.wheel.name, items:WR.wheel.items };
+      }
+      if(WR.pendingWheelId){ WR.wheelId = String(WR.pendingWheelId); WR.pendingWheelId = ''; }
+      var nws = m.wstate || {};
+      var keepSp = Number(nws.spinId) || (WR.state ? Number(WR.state.spinId) || 0 : 0);
+      WR.state = { angle:Number(nws.angle) || 0, order:null, hit:null, spinId:keepSp };
+      WR.seenSpin = keepSp; WR.lastLogged = keepSp;
+      WR.peer = false; WR.pendingSpin = false; clearTimeout(WR.pendTimer);
+      WST.spinning = false; WST.hit = null; WST.order = null; WST.flyers = false;
+      WST.angle = WR.state.angle; WST.wkey = 'wroom';
+      saveSession();
+      if(isWheelPage()) window.renderWheel(); else updateAllUI();
+      toastMsg('已切换转盘，验证码已更新：' + WR.code);
+      updateAllUI();
+      return;
+    }
+    if(t === 'wheelCodeChanged'){
+      if(!WR.active) return;
+      var bySwitch = (m.reason === 'switch');
+      teardownRoom(false);
+      WR.modalTab = 'join'; WR.joinCode = '';
+      WR.err = bySwitch
+        ? '展示页已切换转盘，请输入对方提供的新验证码重新进入'
+        : '验证码已刷新，请输入对方提供的新验证码重新进入';
+      openRoomModal();
+      WR.err = bySwitch
+        ? '展示页已切换转盘，请输入对方提供的新验证码重新进入'
+        : '验证码已刷新，请输入对方提供的新验证码重新进入';
+      renderModal();
+      toastMsg(bySwitch ? '展示页已切换转盘，请输入新验证码重新进入' : '验证码已刷新，请输入新验证码重新进入');
+      return;
+    }
+    if(t === 'wheelCleared'){
+      clearSpinTimers();
+      WR.spin = null; WR.pendingSpin = false; clearTimeout(WR.pendTimer);
+      if(WR.state){ WR.state.hit = null; WR.state.order = null; }
+      WST.spinning = false; WST.hit = null; WST.order = null; WST.flyers = false;
+      try{ wheelHistSave([]); }catch(e){}
+      if(isWheelPage()){
+        var stg = document.querySelector('.wy-stage');
+        if(stg){
+          stg.classList.remove('won','win','turning');
+          var fx = stg.querySelector('.wy-fx'); if(fx && fx.parentNode) fx.parentNode.removeChild(fx);
+        }
+        try{ paintWheel(); }catch(e){}
+        var rr = $('wheelResult');
+        if(rr){ rr.className = 'wy-result idle'; rr.innerHTML = ''; }
+        try{ wheelHistRender(false); }catch(e){}
+      }
+      toastMsg('记录已清除');
+      updateAllUI();
+      return;
+    }
+    if(t === 'wheelBusy'){
+      WR.pendingSpin = false; clearTimeout(WR.pendTimer);
+      updateAllUI();
+      return;
+    }
+    if(t === 'wheelErr'){
+      WR.pendingSpin = false; clearTimeout(WR.pendTimer);
+      clearTimeout(WR.refreshTimer); WR.refreshTimer = 0; WR.refreshing = false;
+      if(WR.switching){
+        clearTimeout(WR.switchTimer); WR.switchTimer = 0; WR.switching = false; WR.pendingWheelId = '';
+        try{ if(WR.wheelId && typeof wheelSetActive === 'function') wheelSetActive(WR.wheelId); }catch(e){}
+        if(isWheelPage()) window.renderWheel(); else updateAllUI();
+      }
+      toastMsg(m.msg || '现在还不能抽奖');
+      updateAllUI();
+      return;
+    }
+    if(t === 'error'){
+      var msg = m.msg || '操作失败，请重试';
+      if(WR.flow === 'create' || WR.flow === 'join'){
+        WR.pending = false; WR.flow = ''; WR.err = msg; WR.createWheelId = '';
+        clearModalTimer(); renderModal(); updateAllUI();
+        return;
+      }
+      if(WR.restore && !WR.active){
+        teardownRoom(false);
+        WR.modalTab = 'create';
+        closeModalNow();
+        toastMsg('原房间已失效，已恢复单机转盘');
+        return;
+      }
+      if(WR.active){
+        toastMsg(msg);
+        teardownRoom(false);
+        WR.modalTab = 'create';
+        closeModalNow();
+        return;
+      }
+      toastMsg(msg);
+      return;
+    }
+  }
+
+  /* ---------------- 操作 ---------------- */
+  function openRoomModal(){
+    initDom();
+    WR.err = ''; WR.leaveArm = false;
+    if(!WR.active){
+      if(WR.restore){ WR.modalTab = (WR.restore.role === 'a') ? 'create' : 'join'; }
+    }
+    var mask = $('wrMask'); if(mask) mask.classList.add('show');
+    if(!WR.active && !NET.connected) connect();
+    renderModal();
+  }
+  function closeModalNow(){
+    var mask = $('wrMask'); if(mask) mask.classList.remove('show');
+    WR.leaveArm = false;
+  }
+  function closeModal(){
+    WR.leaveArm = false;
+    closeModalNow();
+  }
+  function submitCreate(){
+    if(WR.pending) return;
+    var aw = (typeof window.wheelActive === 'function') ? window.wheelActive() : null;
+    var items = (typeof window.activeOf === 'function') ? window.activeOf('wheel') : [];
+    if(!aw || !items || items.length < 2){
+      WR.err = '当前转盘至少要有 2 个选项，才能开启遥控转盘';
+      renderModal(); return;
+    }
+    var payload = {
+      name: String(aw.name || '幸运转盘'),
+      items: items.map(function(x){
+        return { id:String(x.id == null ? Math.random() : x.id), text:String(x.text || '') };
+      })
+    };
+    WR.createWheelId = String(aw.id == null ? '' : aw.id);
+    WR.err = ''; WR.pending = true; WR.pendingKind = 'create'; WR.flow = 'create';
+    renderModal(); updateAllUI(); armModalTimeout();
+    connect(function(){
+      wsSend({ t:'create', game:'wheel', wheel:payload });
+    });
+  }
+  function submitJoin(){
+    if(WR.pending) return;
+    var inp = $('wrCode');
+    var code = String((inp && inp.value) || WR.joinCode || '').replace(/\D/g, '').slice(0, 6);
+    if(code.length !== 6){
+      WR.err = '请输入对方发来的 6 位数字验证码';
+      renderModal(); return;
+    }
+    WR.joinCode = code; WR.err = ''; WR.pending = true; WR.pendingKind = 'join'; WR.flow = 'join';
+    renderModal(); updateAllUI(); armModalTimeout();
+    connect(function(){
+      wsSend({ t:'join', game:'wheel', code:code });
+    });
+  }
+  function leaveRoomAction(){
+    if(!WR.active) return;
+    var wasHost = WR.role === 'a';
+    try{ wsSend({ t:'leave', close: wasHost ? 1 : 0 }); }catch(e){}
+    teardownRoom(false);
+    WR.modalTab = 'create';
+    closeModalNow();
+    toastMsg(wasHost ? '已结束展示，可自己继续转' : '已退出转盘');
+  }
+  function copyCode(){
+    var code = WR.code || '';
+    if(!code) return;
+    function done(){ toastMsg('验证码已复制：' + code); }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done, fallback);
+        return;
+      }
+    }catch(e){}
+    fallback();
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta); done();
+      }catch(e){ toastMsg('验证码：' + code); }
+    }
+  }
+  function switchWheelClick(newId){
+    if(!WR.active || WR.role !== 'a') return;
+    var oldId = String(WR.wheelId || '');
+    newId = String(newId == null ? '' : newId);
+    var wpick = $('wheelPick');
+    function resetPick(){ if(wpick && oldId) wpick.value = oldId; }
+    if(!newId || newId === oldId){ resetPick(); return; }
+    if(WR.switching || WR.refreshing){ resetPick(); toastMsg('正在处理，请稍等'); return; }
+    if(WR.spin || WST.spinning || WR.pendingSpin){ resetPick(); toastMsg('转盘正在转动，停稳后再切换转盘'); return; }
+    if(!NET.connected){ resetPick(); toastMsg('正在连接，请稍等'); return; }
+    var list = (window.games && Array.isArray(window.games.wheels)) ? window.games.wheels : [];
+    var target = null;
+    for(var i=0;i<list.length;i++){ if(String(list[i].id) === newId){ target = list[i]; break; } }
+    if(!target){ resetPick(); return; }
+    var raw = (target.items || []).filter(function(x){ return x && x.on !== false; });
+    var mine = (typeof window.funWheelList === 'function') ? window.funWheelList(newId) : [];
+    var all = raw.concat(mine || []).map(function(x){
+      return { id:String(x.id == null ? Math.random() : x.id), text:String(x.text || '') };
+    });
+    if(all.length < 2){ resetPick(); toastMsg('这个转盘至少要有 2 个选项'); return; }
+    try{ if(typeof wheelSetActive === 'function') wheelSetActive(newId); }catch(e){}
+    WR.switching = true; WR.pendingWheelId = newId;
+    if(wpick) wpick.disabled = true;
+    wsSend({ t:'wheelSwitch', wheel:{ name:String(target.name || '幸运转盘'), items:all } });
+    clearTimeout(WR.switchTimer);
+    WR.switchTimer = setTimeout(function(){
+      if(WR.switching){
+        WR.switching = false; WR.pendingWheelId = '';
+        try{ if(oldId && typeof wheelSetActive === 'function') wheelSetActive(oldId); }catch(e){}
+        if(isWheelPage()) window.renderWheel(); else updateAllUI();
+        toastMsg('网络有点慢，请再试一次');
+      }
+    }, 4500);
+  }
+  function refreshCodeClick(){
+    if(!WR.active || !WR.code) return;
+    if(WR.role !== 'a'){ toastMsg('请由展示页刷新验证码'); return; }
+    if(WR.refreshing || WR.switching) return;
+    if(WR.spin || WST.spinning || WR.pendingSpin){ toastMsg('转盘正在转动，停稳后再刷新验证码'); return; }
+    if(!NET.connected){ toastMsg('正在连接房间，请稍等'); return; }
+    WR.refreshing = true;
+    renderModal(); updateAllUI();
+    wsSend({ t:'wheelRefresh' });
+    clearTimeout(WR.refreshTimer);
+    WR.refreshTimer = setTimeout(function(){
+      if(WR.refreshing){ WR.refreshing = false; updateAllUI(); toastMsg('网络有点慢，请再试一次'); }
+    }, 4500);
+  }
+  function roomClearClick(){
+    if(!WR.active || !WR.code) return;
+    if(WR.spin || WST.spinning || WR.pendingSpin){ toastMsg('转盘正在转动，停稳后再清除记录'); return; }
+    if(!NET.connected){ toastMsg('正在连接房间，请稍等'); return; }
+    wsSend({ t:'wheelClear' });
+  }
+  function roomSpinClick(){
+    if(WR.restore && !WR.active){ toastMsg('正在恢复连接，请稍等'); return; }
+    if(WR.role !== 'b'){ toastMsg('展示页只负责同步显示，请由操控端点击开始抽奖'); return; }
+    if(WR.spin || WST.spinning || WR.pendingSpin){ toastMsg('转盘正在转，等它停下'); return; }
+    if(!NET.connected){ toastMsg('正在连接，请稍等'); return; }
+    if(!WR.peer){ toastMsg('等待展示页重新连接'); return; }
+    var items = (typeof window.activeOf === 'function') ? window.activeOf('wheel') : [];
+    if(!items || items.length < 2){ toastMsg('转盘至少要有 2 个选项'); return; }
+    WR.pendingSpin = true;
+    updateSpinBtn();
+    wsSend({ t:'wheelSpin' });
+    clearTimeout(WR.pendTimer);
+    WR.pendTimer = setTimeout(function(){
+      if(WR.pendingSpin){ WR.pendingSpin = false; updateSpinBtn(); toastMsg('网络有点慢，再点一次试试'); }
+    }, 4200);
+  }
+
+  /* ---------------- 界面：转盘上的房间条 ---------------- */
+  function updateSpinBtn(){
+    if(!WR.active) return;
+    var b = $('btnWheelSpin'); if(!b) return;
+    var star = window.WY_STAR_ICON || '';
+    var host = WR.role === 'a';
+    if(WR.spin || WST.spinning || WR.pendingSpin){
+      b.disabled = true;
+      b.innerHTML = star + '<span>' + (WR.pendingSpin ? '等待同步…' : (host ? '同步转动中…' : '转动中…')) + '</span>';
+    }else if(!NET.connected){
+      b.disabled = true;
+      b.innerHTML = star + '<span>正在连接…</span>';
+    }else if(!WR.peer){
+      b.disabled = true;
+      b.innerHTML = star + '<span>' + (host ? '等待对方进入' : '等待展示页') + '</span>';
+    }else if(host){
+      b.disabled = true;
+      b.innerHTML = star + '<span>由对方操控</span>';
+    }else{
+      b.disabled = false;
+      b.innerHTML = star + '<span>开始抽奖</span>';
+    }
+  }
+  function updateRoomBtn(){
+    var b = $('btnWheelRoom'); if(!b) return;
+    if(WR.active && WR.code){
+      b.classList.add('on');
+      var pre = WR.role === 'a' ? '展示 ' : '操控 ';
+      b.innerHTML = '<i class="wr-dot' + (NET.connected && WR.peer ? ' on' : '') + '"></i>' + pre + esc(WR.code);
+    }else if(WR.restore){
+      b.classList.remove('on');
+      b.innerHTML = '<i class="wr-dot"></i>恢复连接…';
+    }else{
+      b.classList.remove('on');
+      b.innerHTML = '<i class="wr-dot"></i>遥控转盘';
+    }
+  }
+  function updateRoomBar(){
+    var bar = $('wyRoomBar'); if(!bar) return;
+    if(!WR.active || !WR.code){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
+    bar.style.display = 'flex';
+    var host = WR.role === 'a';
+    var stateTxt = !NET.connected ? '重连中…'
+      : (host ? (WR.peer ? '由对方操控' : '等待对方进入') : (WR.peer ? '由你操控' : '展示页离线'));
+    bar.innerHTML =
+      '<span class="wr-live"><i class="wr-dot' + (NET.connected && WR.peer ? ' on' : '') + '"></i>遥控转盘</span>' +
+      '<span class="wr-bcode">' + (host ? '验证码' : '操控') + ' <b>' + esc(WR.code) + '</b></span>' +
+      '<span class="wr-bstat' + (NET.connected && WR.peer ? ' on' : '') + '">' + stateTxt + '</span>' +
+      '<button type="button" class="wr-mini" id="wrBarOpen">房间</button>';
+    var ob = $('wrBarOpen'); if(ob) ob.onclick = openRoomModal;
+  }
+
+  /* ---------------- 界面：房间弹层 ---------------- */
+  function initDom(){
+    if($('wrMask')) return;
+    var mask = document.createElement('div');
+    mask.className = 'wr-mask'; mask.id = 'wrMask';
+    mask.innerHTML = '<div class="wr-card" role="dialog" aria-modal="true" aria-label="遥控转盘"><button type="button" class="wr-close" id="wrClose" aria-label="关闭">×</button><div id="wrBody"></div></div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function(e){ if(e.target === mask) closeModal(); });
+    document.addEventListener('keydown', function(e){
+      if((e.key === 'Escape' || e.keyCode === 27) && mask.classList.contains('show')) closeModal();
+    });
+  }
+  function personHTML(role, tag, off){
+    return '<div class="wr-person' + (off ? ' off' : '') + '">' +
+      '<span class="wr-ava ' + role + '">' + roleGlyph(role) + '</span>' +
+      '<b>' + roleName(role) + '</b><small>' + esc(tag) + '</small>' +
+    '</div>';
+  }
+  function renderModal(){
+    initDom();
+    var body = $('wrBody'); if(!body) return;
+    var html = '';
+    if(WR.active && WR.code){
+      var me = WR.role || 'a', other = me === 'a' ? 'b' : 'a';
+      var host = me === 'a';
+      var linked = NET.connected && WR.peer;
+      var wNm = WR.wheel ? WR.wheel.name : '幸运转盘';
+      var wCnt = WR.wheel && WR.wheel.items ? WR.wheel.items.length : 0;
+      var status = !NET.connected ? '连接中断，正在重连…'
+        : (host
+            ? (WR.peer ? '已连线 · 本机仅同步显示，由对方在他的转盘上点击开始抽奖' : '等待对方输入验证码，进入后由对方点击开始抽奖')
+            : (WR.peer ? '已连线 · 本机就是操控转盘，由你点击开始抽奖，画面会同步显示在对方的展示页' : '展示页暂时不在，等待对方重新连接…'));
+      html =
+        '<div class="wr-head">' +
+          '<div class="wr-kick">REMOTE WHEEL</div>' +
+          '<h3 class="wr-title">遥控转盘</h3>' +
+          '<p class="wr-sub">' + (host
+            ? '本机作为展示页，只负责同步显示；把验证码发给对方，对方进入后拿到真正的转盘并点击开始抽奖。'
+            : '你拿到的是真正的转盘：转动过程和最终结果会同步显示在对方的展示页上。') + '</p>' +
+        '</div>' +
+        '<div class="wr-rolebar">' +
+          '<span class="wr-rolebadge ' + (host ? 'a' : 'b') + '">' + (host ? '展示页' : '操控端') + '</span>' +
+          '<em>' + (host ? '只同步显示 · 不操作转盘' : '真正的转盘 · 由你点击开始抽奖') + '</em>' +
+        '</div>' +
+        '<div class="wr-winfo wr-roomwheel">' +
+          '<span>当前转盘</span><b>' + esc(wNm) + '</b><em>' + wCnt + ' 个选项</em>' +
+        '</div>' +
+        '<p class="wr-note wr-wnote">' + (host
+          ? '在转盘上方的「转盘」下拉框可切换其它转盘；切换后会自动清空旧结果并更新验证码，对方需用新验证码重新进入。'
+          : '操控的是展示页选中的转盘；展示页切换转盘后验证码会更新，需用新验证码重新进入。') + '</p>' +
+        '<div class="wr-codebox">' +
+          '<span>' + (host ? '进入验证码' : '当前验证码') + '</span><b id="wrCodeVal">' + esc(WR.code) + '</b>' +
+        '</div>' +
+        '<div class="wr-codeops">' +
+          '<button type="button" class="wr-copy" id="wrCopy">复制验证码</button>' +
+          (host
+            ? '<button type="button" class="wr-copy wr-refresh' + (WR.refreshing ? ' busy' : '') + '" id="wrRefresh"' + ((WR.refreshing || WR.switching || WR.spin || WST.spinning || WR.pendingSpin) ? ' disabled' : '') + '>' + (WR.refreshing ? '正在刷新…' : '刷新验证码') + '</button>'
+            : '') +
+        '</div>' +
+        '<div class="wr-pair">' +
+          personHTML(me, (host ? '展示页' : '操控端') + ' · 你', false) +
+          '<div class="wr-link' + (linked ? ' on' : '') + '"><i></i><span>' + (!NET.connected ? '重连中…' : (WR.peer ? '已连线' : (host ? '等待进入' : '展示页离线'))) + '</span><i></i></div>' +
+          personHTML(other, host ? '操控端' : '展示页', !WR.peer) +
+        '</div>' +
+        '<div class="wr-status' + (linked ? ' on' : '') + '"><i></i><span>' + status + '</span></div>' +
+        '<button type="button" class="wr-btn" id="wrGo">回到转盘</button>' +
+        '<div class="wr-ghostrow">' +
+          '<button type="button" class="wr-ghost" id="wrClearRec">清除记录</button>' +
+          '<button type="button" class="wr-ghost' + (WR.leaveArm ? ' danger' : '') + '" id="wrLeave">' + (WR.leaveArm ? '再点一次确认退出' : (host ? '结束展示' : '退出转盘')) + '</button>' +
+        '</div>' +
+        '<div class="wr-err" id="wrErr">' + esc(WR.err || '') + '</div>' +
+        '<div class="wr-foot"><i></i>展示同步 · 远程操控 · 画面实时一致<i></i></div>';
+    }else{
+      var tab = (WR.modalTab === 'join') ? 'join' : 'create';
+      var aw = (typeof window.wheelActive === 'function') ? window.wheelActive() : null;
+      var items = (typeof window.activeOf === 'function') ? window.activeOf('wheel') : [];
+      var n = items ? items.length : 0;
+      var busy = !!WR.pending;
+      var panel = '';
+      if(tab === 'create'){
+        panel =
+          '<div class="wr-panel">' +
+            '<div class="wr-winfo">' +
+              '<span>本次转盘</span><b>' + esc(aw ? aw.name : '幸运转盘') + '</b><em>' + n + ' 个选项</em>' +
+            '</div>' +
+            '<p class="wr-note">生成 6 位验证码后，本机就是展示页，只同步显示画面。对方打开同一页面输入验证码，就能拿到真正的转盘并点击开始抽奖。不需要连线时，关闭本窗口直接点「开始抽奖」即可自己转。</p>' +
+            (n < 2 ? '<div class="wr-warn">当前转盘至少要有 2 个选项，先加一项再来。</div>' : '') +
+            '<button type="button" class="wr-btn" id="wrCreate"' + (busy || n < 2 ? ' disabled' : '') + '>' +
+              (busy && WR.pendingKind === 'create' ? '正在创建…' : '生成验证码并开启展示') + '</button>' +
+          '</div>';
+      }else{
+        panel =
+          '<div class="wr-panel">' +
+            '<label class="wr-lab" for="wrCode">对方发来的 6 位验证码</label>' +
+            '<input id="wrCode" class="wr-inp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="输入 6 位数字" value="' + escAttr(WR.joinCode || '') + '">' +
+            '<p class="wr-note">输入验证码后，本机就是真正的转盘（操控端）：由你点击开始抽奖，转动过程和最终结果会同步显示在对方的展示页上。</p>' +
+            '<button type="button" class="wr-btn" id="wrJoin"' + (busy ? ' disabled' : '') + '>' +
+              (busy && WR.pendingKind === 'join' ? '正在连接…' : '进入转盘') + '</button>' +
+          '</div>';
+      }
+      html =
+        '<div class="wr-head">' +
+          '<div class="wr-kick">REMOTE WHEEL</div>' +
+          '<h3 class="wr-title">遥控转盘</h3>' +
+          '<p class="wr-sub">一台设备打开展示页，另一台设备用验证码进入成为真正的转盘，转动与结果实时同步。</p>' +
+        '</div>' +
+        '<div class="wr-tabs" role="tablist">' +
+          '<button type="button" class="wr-tab' + (tab === 'create' ? ' on' : '') + '" data-wrtab="create"' + (busy ? ' disabled' : '') + '>打开展示页</button>' +
+          '<button type="button" class="wr-tab' + (tab === 'join' ? ' on' : '') + '" data-wrtab="join"' + (busy ? ' disabled' : '') + '>进入转盘</button>' +
+        '</div>' +
+        panel +
+        '<button type="button" class="wr-ghost wr-solo" id="wrSolo">自己转（不连线）</button>' +
+        '<div class="wr-err" id="wrErr">' + esc(WR.err || '') + '</div>' +
+        '<div class="wr-foot"><i></i>跨设备连线 · 展示与操控实时同步<i></i></div>';
+    }
+    body.innerHTML = html;
+
+    var closeBtn = $('wrClose');
+    if(closeBtn) closeBtn.onclick = closeModal;
+    var errBox = $('wrErr');
+    if(errBox && WR.err) errBox.style.display = 'block';
+
+    if(WR.active && WR.code){
+      var cp = $('wrCopy'); if(cp) cp.onclick = copyCode;
+      var rf = $('wrRefresh'); if(rf) rf.onclick = refreshCodeClick;
+      var cl = $('wrClearRec'); if(cl) cl.onclick = roomClearClick;
+      var go = $('wrGo'); if(go) go.onclick = closeModal;
+      var lv = $('wrLeave');
+      if(lv) lv.onclick = function(){
+        if(!WR.leaveArm){
+          WR.leaveArm = true; renderModal();
+          clearTimeout(WR.leaveTimer);
+          WR.leaveTimer = setTimeout(function(){ if(WR.leaveArm){ WR.leaveArm = false; if($('wrMask') && $('wrMask').classList.contains('show')) renderModal(); } }, 3200);
+        }else{
+          clearTimeout(WR.leaveTimer); leaveRoomAction();
+        }
+      };
+    }else{
+      Array.prototype.forEach.call(body.querySelectorAll('[data-wrtab]'), function(b){
+        b.onclick = function(){
+          if(WR.pending) return;
+          WR.modalTab = b.getAttribute('data-wrtab') === 'join' ? 'join' : 'create';
+          WR.err = ''; WR.joinCode = ''; renderModal();
+        };
+      });
+      var cbtn = $('wrCreate'); if(cbtn) cbtn.onclick = submitCreate;
+      var jbtn = $('wrJoin'); if(jbtn) jbtn.onclick = submitJoin;
+      var sbtn = $('wrSolo');
+      if(sbtn) sbtn.onclick = function(){ closeModal(); toastMsg('已关闭连线，直接点开始抽奖即可自己转'); };
+      var inp = $('wrCode');
+      if(inp){
+        inp.oninput = function(){
+          var v = String(inp.value || '').replace(/\D/g, '').slice(0, 6);
+          inp.value = v; WR.joinCode = v;
+          if(errBox) errBox.style.display = 'none';
+        };
+        inp.onkeydown = function(e){
+          if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); submitJoin(); }
+        };
+        if(tab === 'join' && !WR.pending){
+          setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
+        }
+      }
+    }
+  }
+  function updateModal(){
+    var mask = $('wrMask');
+    if(!mask || !mask.classList.contains('show')) return;
+    if(!WR.active && !WR.pending) return;
+    renderModal();
+  }
+  function updateAllUI(){
+    updateRoomBtn();
+    updateRoomBar();
+    updateSpinBtn();
+    updateModal();
+    if(!WR.active && isWheelPage()){
+      var b = $('btnWheelSpin');
+      if(b && WR.restore){
+        b.disabled = true;
+        b.innerHTML = (window.WY_STAR_ICON || '') + '<span>恢复房间中…</span>';
+      }
+    }
+  }
+
+  /* ---------------- 渲染后接管：房间条、按钮、盘面角度 ---------------- */
+  function afterRender(){
+    var onPage = isWheelPage();
+    if(!onPage){ document.body.classList.remove('wroom-on'); return; }
+    var toolbar = document.querySelector('.wy-toolbar');
+    if(toolbar && !$('btnWheelRoom')){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'btnWheelRoom'; btn.className = 'wy-roombtn';
+      btn.onclick = openRoomModal;
+      toolbar.appendChild(btn);
+    }
+    if(WR.active && WR.virtual){
+      document.body.classList.add('wroom-on');
+      document.body.classList.toggle('wroom-guest', WR.role !== 'a');
+      var stage = document.querySelector('.wy-stage');
+      if(stage && !$('wyRoomBar')){
+        var bar = document.createElement('div');
+        bar.id = 'wyRoomBar'; bar.className = 'wy-roombar';
+        stage.parentNode.insertBefore(bar, stage);
+      }
+      if(WR.spin){
+        var st = WR.spin;
+        WST.spinning = true; WST.hit = null; WST.order = st.order;
+        WST.wkey = 'wroom'; WST.angle = st.fromAngle;
+        prepareSpinVisual(st);
+        scheduleSpin(st);
+      }else{
+        WST.spinning = false;
+        WST.angle = WR.state ? WR.state.angle : 0;
+        WST.order = WR.state ? WR.state.order : null;
+        WST.wkey = 'wroom';
+        WST.hit = WR.state ? WR.state.hit : null;
+        var disc = $('wheelDisc');
+        if(disc){
+          disc.style.transition = 'none';
+          disc.style.transform = 'rotate(' + WST.angle + 'deg)';
+        }
+        try{ paintWheel(); }catch(e){}
+        var r = $('wheelResult');
+        if(r){
+          if(WST.hit){
+            r.className = 'wy-result hit';
+            r.innerHTML = (typeof window.wheelResultInner === 'function') ? window.wheelResultInner() : esc(WST.hit.text || '');
+          }else{
+            r.className = 'wy-result idle'; r.innerHTML = '';
+          }
+        }
+        updateSpinBtn();
+      }
+      if(WR.role === 'a'){
+        var wp = $('wheelPick');
+        if(wp){
+          var wantId = String(WR.wheelId || '');
+          if(wantId){
+            var hasOpt = false;
+            for(var oi=0; oi<wp.options.length; oi++){ if(String(wp.options[oi].value) === wantId){ hasOpt = true; break; } }
+            if(!hasOpt){
+              var extra = document.createElement('option');
+              extra.value = wantId;
+              extra.textContent = (WR.wheel ? WR.wheel.name : '当前转盘') + '（当前）';
+              wp.appendChild(extra);
+            }
+            wp.value = wantId;
+          }
+          wp.disabled = !!(WR.switching || WR.refreshing);
+          wp.onchange = function(){ switchWheelClick(wp.value); };
+        }
+      }
+      updateRoomBtn();
+      updateRoomBar();
+    }else{
+      document.body.classList.remove('wroom-on','wroom-guest');
+      var oldBar = $('wyRoomBar'); if(oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+      updateRoomBtn();
+      if(WR.restore){
+        var sb = $('btnWheelSpin');
+        if(sb){
+          sb.disabled = true;
+          sb.innerHTML = (window.WY_STAR_ICON || '') + '<span>恢复房间中…</span>';
+        }
+      }
+    }
+  }
+
+  /* ---------------- 包装原转盘逻辑 ---------------- */
+  window.wheelActive = function(){
+    if(WR.active && WR.virtual) return WR.virtual;
+    return origWheelActive.apply(window, arguments);
+  };
+  window.spinWheel = function(){
+    if(WR.active) return roomSpinClick();
+    if(WR.restore) { toastMsg('正在恢复房间，请稍等'); return; }
+    return origSpinWheel.apply(window, arguments);
+  };
+  window.renderWheel = function(){
+    var r = origRenderWheel.apply(window, arguments);
+    try{ afterRender(); }catch(e){}
+    return r;
+  };
+
+  /* ---------------- 启动恢复 ---------------- */
+  function boot(){
+    initDom();
+    try{
+      var saved = JSON.parse(sessionStorage.getItem(KEY_SESSION) || 'null');
+      if(saved && /^\d{6}$/.test(String(saved.code || ''))){
+        WR.restore = { code:String(saved.code), role:(saved.role === 'b' ? 'b' : (saved.role === 'a' ? 'a' : '')) };
+        WR.flow = 'reconnect';
+        connect(function(){ sendRejoin(); });
+      }
+    }catch(e){}
+    updateAllUI();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
 
 <style id="skin-celadon">
 /* ============================================================
