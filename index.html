@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-20 18:45"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -5539,7 +5539,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-20 17:42";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-20 18:45";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -20959,6 +20959,65 @@ window.__BGM_SONGS__=[
     next:function(){ var n=nextSkin(); return n?n.id:null; },
     apply:function(id){ apply(id); return currentId(); }
   };
+})();
+</script>
+
+<script id="app-ver-check">
+/* ===== 版本自检：线上有新版本时自动刷新，避免一直停留在旧缓存页面 ===== */
+(function(){
+  if(location.protocol==='file:') return;
+  var meta=document.querySelector('meta[name="app-ver"]');
+  var cur=meta?(meta.getAttribute('content')||''):'';
+  if(!cur) return;
+  var KEY='afei_ver_reload_v1', busy=false, last=0;
+  function stampOf(html){
+    var m=/<meta name="app-ver" content="([^"]+)"/.exec(html||'');
+    return m? m[1] : '';
+  }
+  function reloadTo(v){
+    var t=Date.now(), prev=0;
+    try{ prev=parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+    if(t-prev<120000) return false;
+    try{ sessionStorage.setItem(KEY,String(t)); }catch(e){}
+    try{ if(typeof window.toast==='function') window.toast('发现新版本，正在自动更新…'); }catch(e){}
+    setTimeout(function(){
+      try{ location.replace(location.pathname+'?v='+t+location.hash); }
+      catch(e){ try{ location.reload(); }catch(e2){} }
+    }, 1200);
+    return true;
+  }
+  function check(){
+    if(busy || !navigator.onLine || document.hidden) return;
+    var now=Date.now();
+    if(now-last<45000) return;
+    last=now; busy=true;
+    fetch(location.pathname+'?__ver='+now,{cache:'no-store'}).then(function(r){
+      if(!r.ok || !r.body) throw 0;
+      var rd=r.body.getReader(), dec=new TextDecoder('utf-8'), buf='', bytes=0;
+      function step(){
+        return rd.read().then(function(x){
+          if(x.done) return buf;
+          bytes += x.value.length;
+          buf += dec.decode(x.value,{stream:true});
+          if(/<meta name="app-ver" content="[^"]+"/.test(buf) || bytes>=65536){
+            try{ rd.cancel(); }catch(e){}
+            return buf;
+          }
+          return step();
+        });
+      }
+      return step();
+    }).then(function(txt){
+      busy=false;
+      var v=stampOf(txt);
+      if(v && v!==cur) reloadTo(v);
+    }).catch(function(){ busy=false; });
+  }
+  setTimeout(check, 6000);
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  window.__VER_CHECK__={check:check, stamp:function(){ return cur; }};
 })();
 </script>
 </body>
