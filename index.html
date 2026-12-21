@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 23:48"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-22 06:20"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -2951,6 +2951,8 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
 .admin-fab.af-on{border-color:rgba(248,232,196,.92);background:linear-gradient(145deg,#F1DCAE,#D8B270);box-shadow:0 0 0 4px rgba(216,178,112,.16),0 14px 26px -12px rgba(110,78,28,.58),0 3px 8px rgba(60,40,20,.18)}
 .admin-fab.af-on svg{color:#352C40}
 .admin-fab.back svg{width:20px;height:20px;color:#EADFC8}
+.admin-fab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.admin-fab.af-drag{cursor:grabbing;transform:scale(1.06);transition:none;box-shadow:0 18px 32px -12px rgba(30,22,40,.72),0 0 0 3px rgba(226,190,120,.35)}
 @media (min-width:820px){.admin-fab{right:max(22px,calc(50vw - 560px + 22px))}}
 /* 遥控转盘：展示方断开连线 */
 .wy-roomops{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
@@ -6711,7 +6713,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-21 23:48";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-22 06:20";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -15998,6 +16000,7 @@ function updateAdminFab(){
   el.setAttribute("title",aria);
 }
 function adminFabClick(){
+  if(window.__AF_FAB_DRAG && window.__AF_FAB_DRAG.moved){ window.__AF_FAB_DRAG.moved=false; return; }
   var adm=!!(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin());
   if(route==="admin"){
     var target=adminFabPrevRoute();
@@ -16017,7 +16020,67 @@ function adminFabClick(){
 }
 (function(){
   var el=document.getElementById("adminFab");
-  if(el) el.onclick=adminFabClick;
+  if(!el) return;
+  var KEY_FAB_POS="afei_adminfab_pos_v1";
+  var D={on:false,id:null,sy:0,sb:0,moved:false};
+  window.__AF_FAB_DRAG=D;
+  function clampB(b){
+    var h=el.offsetHeight||46;
+    var tb=document.querySelector('.tabbar');
+    var minB=Math.max(70, (tb?tb.offsetHeight:60)+10);
+    var maxB=Math.max(minB, window.innerHeight-h-8);
+    return Math.round(Math.min(maxB, Math.max(minB, b)));
+  }
+  function setFabB(b, save){
+    b=clampB(b);
+    el.style.top="auto";
+    el.style.bottom=b+"px";
+    if(save){ try{ localStorage.setItem(KEY_FAB_POS, String(b)); }catch(e){} }
+  }
+  try{
+    var sv=parseFloat(localStorage.getItem(KEY_FAB_POS));
+    if(isFinite(sv)) setFabB(sv, false);
+  }catch(e){}
+  window.addEventListener("resize", function(){
+    try{ if(el.style.bottom) setFabB(parseFloat(el.style.bottom), false); }catch(e){}
+  });
+  el.addEventListener("pointerdown", function(e){
+    if(e.button!=null && e.button!==0) return;
+    D.on=true; D.id=e.pointerId; D.sy=e.clientY; D.moved=false;
+    var r=el.getBoundingClientRect();
+    D.sb=window.innerHeight-r.bottom;
+    try{ el.setPointerCapture(e.pointerId); }catch(e0){}
+  });
+  el.addEventListener("pointermove", function(e){
+    if(!D.on || e.pointerId!==D.id) return;
+    var dy=e.clientY-D.sy;
+    if(!D.moved){
+      if(Math.abs(dy)<6) return;
+      D.moved=true;
+      el.classList.add("af-drag");
+    }
+    setFabB(D.sb-dy, false);
+    if(e.cancelable) e.preventDefault();
+  });
+  function endDrag(e){
+    if(!D.on || (e && e.pointerId!=null && e.pointerId!==D.id)) return;
+    D.on=false;
+    el.classList.remove("af-drag");
+    try{ el.releasePointerCapture(D.id); }catch(e0){}
+    var mv=D.moved;
+    D.id=null;
+    if(mv){
+      setFabB(parseFloat(el.style.bottom), true);
+      try{ if(typeof toast==="function") toast("管理按钮位置已记住"); }catch(e0){}
+      setTimeout(function(){ D.moved=false; }, 80);
+    }else{
+      D.moved=false;
+    }
+  }
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  el.onclick=adminFabClick;
   try{ updateAdminFab(); }catch(e){}
 })();
 
