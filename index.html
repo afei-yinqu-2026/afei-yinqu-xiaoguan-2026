@@ -5315,8 +5315,12 @@ function guardPayloadByCloud(p){
     return p;
   }).catch(function(){ return p; });
 }
+var KEY_AUTOPUB_PAUSE="afei_autopub_pause_v1";
+function autoPubPaused(){ try{ return localStorage.getItem(KEY_AUTOPUB_PAUSE)==="1"; }catch(e){ return false; } }
 function autoPublishNow(reason){
   if(typeof Admin==="undefined" || !Admin.isAdmin()) return Promise.resolve(false);
+  /* 快照合并后暂停自动发布，等管理员检查完手动点「发布」 */
+  if(autoPubPaused() && reason!=="manual") return Promise.resolve(false);
   if(_autoPubBusy){ _autoPubAgain=true; return Promise.resolve(false); }
   _autoPubBusy=true;
   autoPubUi("pending");
@@ -5331,6 +5335,7 @@ function autoPublishNow(reason){
       localStorage.setItem(KEY_PUBLISHED, JSON.stringify(p.t));
       localStorage.removeItem(KEY_DIRTY);
       localStorage.removeItem(KEY_ADMIN_DIRTY);
+      localStorage.removeItem(KEY_AUTOPUB_PAUSE);
       localStorage.removeItem("afei_dirty_notified_v1");
       if(typeof dirtyLogClear==="function") dirtyLogClear();
     }catch(e){}
@@ -5358,6 +5363,7 @@ function autoPublishNow(reason){
 }
 function autoPubSoon(){
   if(typeof Admin==="undefined" || !Admin.isAdmin()) return;
+  if(autoPubPaused()) return;
   if(!window.__booted) return;
   autoPubUi("pending");
   clearTimeout(_autoPubTimer);
@@ -5365,6 +5371,7 @@ function autoPubSoon(){
 }
 /* 切后台 / 关页面前把还没发出去的修改用 keepalive 抢先写一次，尽量不给旧数据留空档 */
 function autoPubFlush(){
+  if(autoPubPaused()) return;
   try{
     if(typeof Admin==="undefined" || !Admin.isAdmin()) return;
     var pend=String(loadJSON(KEY_ADMIN_DIRTY,"")||"");
@@ -6717,6 +6724,97 @@ function snapRestore(idx){
       try{ if(typeof autoPublishNow==="function" && Admin.isAdmin()) setTimeout(function(){ autoPublishNow("restore"); },500); }catch(e6){}
     }catch(e4){ toast("回滚失败，请再试一次"); }
   }, "确认回滚");
+}
+/* ============ 快照「合并补回」：保留当前全部内容，只补回旧快照里当前缺少的项 ============
+   与整份恢复不同：不覆盖、不删除当前已有内容；同 ID 冲突一律以当前为准。
+   只改本机并暂停自动发布，管理员检查后再手动点「发布」。 */
+function snapMergeKey(x){
+  if(x==null) return "";
+  if(typeof x!=="object") return "v:"+String(x);
+  if(x.id!=null&&String(x.id)!=="") return "id:"+String(x.id);
+  if(x.name) return "name:"+String(x.name);
+  if(x.text) return "text:"+String(x.text);
+  if(x.title) return "title:"+String(x.title);
+  try{ return "json:"+JSON.stringify(x); }catch(e){ return ""; }
+}
+function snapMergeArray(cur,old,stats){
+  cur=Array.isArray(cur)?cur:[]; old=Array.isArray(old)?old:[];
+  var out=cur.slice(), seen={};
+  cur.forEach(function(x){ var k=snapMergeKey(x); if(k) seen[k]=1; });
+  old.forEach(function(x){
+    var k=snapMergeKey(x);
+    if(k&&seen[k]) return;
+    if(k) seen[k]=1;
+    out.push(x); stats.items++;
+  });
+  return out;
+}
+function snapMergeWheels(cur,old,stats){
+  cur=Array.isArray(cur)?cur:[]; old=Array.isArray(old)?old:[];
+  var out=cur.slice(), seen={}, oldMap={};
+  cur.forEach(function(w){ var k=snapMergeKey(w); if(k) seen[k]=1; });
+  old.forEach(function(w){
+    var k=snapMergeKey(w);
+    if(k){
+      if(!seen[k]){ seen[k]=1; out.push(w); stats.wheels++; }
+      oldMap[k]=w;
+    }
+  });
+  return out.map(function(w){
+    var k=snapMergeKey(w), ow=oldMap[k];
+    if(ow && (Array.isArray(w.items)||Array.isArray(ow.items))){
+      w=Object.assign({},w);
+      w.items=snapMergeArray(w.items,ow.items,stats);
+    }
+    return w;
+  });
+}
+function snapMergedKeys(cur,old){
+  cur=cur||{}; old=old||{};
+  var stats={wheels:0,items:0}, out={};
+  Object.keys(cur).forEach(function(k){ out[k]=cur[k]; });
+  ["afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_solo_v1","afei_zhoubian_v1","afei_zb_items_v1","afei_msgs_pub_v1"].forEach(function(k){
+    if(old[k]!=null) out[k]=snapMergeArray(cur[k],old[k],stats);
+  });
+  if(old.afei_games_v1){
+    var cg=cur.afei_games_v1||{}, og=old.afei_games_v1||{}, ng={};
+    Object.keys(cg).forEach(function(k){ ng[k]=cg[k]; });
+    ng.wheel=snapMergeArray(cg.wheel,og.wheel,stats);
+    ng.wheels=snapMergeWheels(cg.wheels,og.wheels,stats);
+    ng.board=snapMergeArray(cg.board,og.board,stats);
+    ng.bomb=snapMergeArray(cg.bomb,og.bomb,stats);
+    if(cg.wheelActiveId==null && og.wheelActiveId!=null) ng.wheelActiveId=og.wheelActiveId;
+    out.afei_games_v1=ng;
+  }
+  out.afei_songtags_v1=Object.assign({},old.afei_songtags_v1||{},cur.afei_songtags_v1||{});
+  /* 私有留言用合并语义写回（applyCloudData 内 msgMergePriv），补回旧私信 */
+  if(old.afei_msgs_priv_v1) out.afei_msgs_priv_v1=old.afei_msgs_priv_v1;
+  return {keys:out,stats:stats};
+}
+function snapMerge(idx){
+  if(typeof Admin==="undefined" || !Admin.isAdmin()){ toast("请先解锁管理员"); return; }
+  var list=snapList(), s=list[idx];
+  if(!s||!s.keys){ toast("这份快照找不到了"); return; }
+  askConfirm("合并补回这份快照？", snapTimeText(s)+"\n\n当前内容全部保留，只把快照里当前缺少的转盘、奖项和条目补回来；同 ID 冲突以当前为准。只改本机，暂停自动发布，检查后再点「发布」。", function(){
+    try{
+      snapMaybe(true); /* 合并前再备份一份当前状态 */
+      var cur=cloudPayload().keys||{};
+      var merged=snapMergedKeys(cur,s.keys);
+      var st=_nowStamp();
+      merged.keys.afei_lastupd_v1=st;
+      applyCloudData({v:2,app:"音趣小馆",t:st,keys:merged.keys});
+      try{
+        localStorage.setItem(KEY_LASTUPD,JSON.stringify(st));
+        localStorage.setItem(KEY_DIRTY,JSON.stringify(st));
+        localStorage.setItem(KEY_ADMIN_DIRTY,JSON.stringify(st));
+        localStorage.setItem(KEY_AUTOPUB_PAUSE,"1");
+        clearTimeout(_autoPubTimer); _autoPubAgain=false;
+      }catch(e2){}
+      try{ dirtyLogPush("__snapshot","快照合并","从 "+snapTimeText(s)+" 补回 "+merged.stats.wheels+" 个转盘、"+merged.stats.items+" 条内容",st); }catch(e3){}
+      try{ renderAdmin(); }catch(e4){ paint(); }
+      toast("已合并：补回 "+merged.stats.wheels+" 个转盘、"+merged.stats.items+" 条内容；请检查后发布");
+    }catch(e){ toast("合并失败，请再试一次"); }
+  }, "确认合并");
 }
 function trashPurge(){
   var list=loadJSON(KEY_TRASH,[]); if(!Array.isArray(list)) list=[];
@@ -14258,9 +14356,10 @@ function renderAdmin(){
     ? '<div class="pub-banner" id="pubBanner"><button type="button" class="pb-main" id="pubInfo"><span class="pb-t">⚠️ 有修改还没发布到云端</span><span class="pb-s">查看改动</span></button><button class="pb-go" id="pubGo">发布</button></div>'
     : '';
   var pubCard='<div class="card" id="publish-card">'+
-    '<h3><span>云端同步</span><small>自动同步 · 无需手动上传</small></h3>'+
+    '<h3><span>云端同步</span><small>'+(autoPubPaused()?'自动发布已暂停 · 检查后手动发布':'自动同步 · 无需手动上传')+'</small></h3>'+
     '<div class="field-hint" id="pubAutoStatus" style="font-weight:600;color:#4E7A55">'+
       (function(){
+        if(autoPubPaused()) return '快照已合并到本机，自动发布已暂停；检查内容无误后点下方「检查后发布」。';
         var a=autoPubState();
         if(a&&a.ok&&a.t) return '已同步至云端（'+esc(a.t)+'），所有设备刷新后可见';
         if(a&&a.ok===false) return '上次同步失败：内容已保存在本机，联网后自动重试';
@@ -14268,10 +14367,10 @@ function renderAdmin(){
       })()+
     '</div>'+
     '<div class="field-hint'+( _ps.unpublished?' pub-click':'')+'" id="pubStatus" style="font-weight:600;margin-top:6px;color:'+(_ps.unpublished?'#C2603F':'#4E7A55')+'">'+
-      (_ps.unpublished?('有修改待同步（最近改动：'+esc(_ps.dirty)+'）')
+      (_ps.unpublished?('有修改待同步（最近改动：'+esc(_ps.dirty)+')')
         :(_ps.pub?('已是最新版本（上次同步：'+esc(_ps.pub)+'）'):'尚未同步，修改内容后将自动上传'))+
     '</div>'+
-    '<button class="btn ghost block" id="btnPubRetry" style="margin-top:10px">立即同步</button>'+
+    '<button class="btn ghost block" id="btnPubRetry" style="margin-top:10px">'+(autoPubPaused()?'检查后发布':'立即同步')+'</button>'+
     '<button class="btn primary block" id="btnPubJson" style="margin-top:8px">下载备份文件（飞.json）</button>'+
     (function(){ var h=feijsonDlHint(); return '<div class="field-hint" id="pubFeijsonHint" style="font-weight:600;margin-top:6px;color:'+h.color+'">'+h.text+'</div>'; })()+
   '</div>';
@@ -14313,10 +14412,10 @@ function renderAdmin(){
       '<h3><span>本机快照</span><small>最近 5 份 · 可恢复</small></h3>'+
       (_snaps.length? _snaps.map(function(sn,i){
         return '<div class="snap-row"><div class="snap-info"><b>'+esc(snapTimeText(sn))+'</b><small>'+esc(snapBrief(sn.keys))+'</small></div>'+
-          '<button class="btn ghost" data-snaprestore="'+i+'">恢复</button></div>';
+          '<span style="display:flex;gap:6px;flex:0 0 auto"><button class="btn primary" data-snapmerge="'+i+'">合并补回</button><button class="btn ghost" data-snaprestore="'+i+'">整份恢复</button></span></div>';
       }).join("") : '<div class="field-hint">暂无快照，修改内容后自动生成。</div>')+
       '<button class="btn ghost block" id="btnSnapNow" style="margin-top:10px">立即创建快照</button>'+
-      '<div class="field-hint">内容变更时自动保存快照（最多保留 5 份）。恢复前会自动备份当前数据。</div>'+
+      '<div class="field-hint">「合并补回」保留当前全部内容，只补回这份快照里当前缺少的转盘/条目，同 ID 以当前为准，检查后再发布；「整份恢复」会回到快照时间点（当前内容会先备份）。内容变更时自动保存快照（最多 5 份）。</div>'+
     '</div>'+
     '<div class="card" id="trash-card">'+
       '<h3><span>最近删除</span><small>保留 7 天 · 可恢复</small></h3>'+
@@ -15044,6 +15143,9 @@ function renderAdmin(){
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-snaprestore]"),function(b){
     b.onclick=function(){ snapRestore(Number(b.dataset.snaprestore)); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-snapmerge]"),function(b){
+    b.onclick=function(){ snapMerge(Number(b.dataset.snapmerge)); };
   });
   if($("btnHistRefresh")) $("btnHistRefresh").onclick=function(){
     toast("正在读取云端历史…");
