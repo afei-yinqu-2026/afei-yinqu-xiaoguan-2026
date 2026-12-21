@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 10:30"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 16:02"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -4804,6 +4804,175 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
   .msg-panel{animation:none}
 }
 </style>
+<style id="stats-css">
+/* ===== 统计系统（独立模块，前缀 st-，复用全站主题变量） ===== */
+.st-hero{padding:6px 2px 14px;text-align:center}
+.st-hero h2{margin:2px 0 4px;font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--ink)}
+.st-hero p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.st-tabs{display:flex;gap:6px;margin:2px 2px 14px;background:var(--chip);border-radius:13px;padding:4px}
+.st-tabs button{flex:1;border:0;background:transparent;color:var(--ink2);border-radius:10px;padding:9px 4px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s}
+.st-tabs button.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+.st-card h3{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st-card h3 small{font-size:10.5px;color:var(--muted);font-weight:400}
+.st-sub{font-size:10.5px;color:var(--muted);line-height:1.65;margin:6px 0 0}
+.st-lead{font-size:12px;color:var(--ink2);line-height:1.7;margin:0 0 12px}
+.st-field{margin-bottom:13px}
+.st-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.4px}
+.st-field input,.st-field select,.st-field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:13px;font-family:inherit;outline:none}
+.st-field input:focus,.st-field select:focus,.st-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.st-field textarea{resize:vertical;min-height:64px}
+.st-row2{display:flex;gap:10px}
+.st-row2>*{flex:1;min-width:0}
+.st-btn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.st-btn:active{transform:scale(.97)}
+.st-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.st-btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.st-btn.block{width:100%}
+.st-btn.sm{padding:7px 10px;font-size:11px;border-radius:9px}
+.st-btn.ghost{background:transparent}
+.st-btn.danger{background:transparent;border-color:#E4A9A4;color:#C0453B}
+.st-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.st-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+.st-badge.wait{background:rgba(240,180,80,.18);color:#B07A20}
+.st-badge.pass{background:rgba(80,170,110,.18);color:#3E8A57}
+.st-badge.reject{background:rgba(210,90,90,.16);color:#C0453B}
+.st-badge.makeup{background:rgba(150,120,210,.18);color:#8060B8}
+.st-badge.dup{background:rgba(140,140,150,.18);color:#777780}
+.st-badge.gray{background:var(--chip);color:var(--muted)}
+.st-badge.arch{background:rgba(120,140,170,.18);color:#5A7090}
+.st-statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.st-statbox{background:var(--chip);border-radius:13px;padding:12px 6px;text-align:center}
+.st-statbox b{display:block;font-size:19px;font-weight:800;color:var(--accent);line-height:1.2}
+.st-statbox span{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.st-act{position:relative}
+.st-act .st-act-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.st-act .st-act-name{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 4px}
+.st-act .st-meta{font-size:10.5px;color:var(--muted);line-height:1.7}
+.st-act .st-meta b{color:var(--ink2);font-weight:600}
+.st-samples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.st-samples img{width:66px;height:66px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.st-lock{text-align:center;padding:22px 16px}
+.st-lock .st-lock-ic{font-size:40px;line-height:1;margin-bottom:10px}
+.st-lock h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.st-lock p{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0}
+.st-subrow{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:9px;background:var(--bg)}
+.st-subrow .st-sr-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st-subrow .st-sr-time{font-size:11px;color:var(--muted)}
+.st-subrow .st-sr-body{font-size:11.5px;color:var(--ink2);line-height:1.7;margin-top:7px}
+.st-subrow .st-sr-body b{color:var(--ink)}
+.st-thumb{width:52px;height:52px;object-fit:cover;border-radius:9px;border:1px solid var(--line);cursor:pointer;flex:0 0 auto}
+.st-sr-flex{display:flex;gap:10px;align-items:flex-start}
+.st-empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:12px;line-height:1.8}
+.st-empty .st-e-ic{font-size:34px;opacity:.5;margin-bottom:6px}
+.st-checkline{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--bg);cursor:pointer}
+.st-checkline input{width:16px;height:16px;accent-color:var(--accent);margin-top:1px;flex:0 0 auto}
+.st-checkline span{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.st-checkline b{color:var(--ink)}
+.st-shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.st-shotpick{border:2px dashed var(--line);border-radius:12px;width:74px;height:74px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:var(--muted);font-size:10px;cursor:pointer;background:var(--bg);position:relative}
+.st-shotpick b{font-size:22px;font-weight:400;line-height:1}
+.st-shotprev{position:relative;width:74px;height:74px}
+.st-shotprev img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.st-shotprev i{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#C0453B;color:#fff;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.st-rankname{display:flex;align-items:center;gap:8px}
+.st-rankno{width:22px;height:22px;border-radius:7px;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink2);flex:0 0 auto}
+.st-rankno.g{background:var(--gold);color:#fff}
+.st-rankrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:12px}
+.st-rankrow:last-child{border-bottom:0}
+.st-logrow{padding:9px 0;border-bottom:1px dashed var(--line);font-size:11px;color:var(--ink2);line-height:1.7}
+.st-logrow b{color:var(--ink)}
+.st-logrow:last-child{border-bottom:0}
+.st-filter{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.st-filter select,.st-filter input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 9px;font-size:11.5px;font-family:inherit;outline:none;max-width:100%}
+.st-note{font-size:10.5px;color:var(--muted);line-height:1.7;background:var(--chip);border-radius:11px;padding:10px 12px;margin-top:10px}
+.st-note b{color:var(--ink2)}
+.st-imgmodal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px}
+.st-imgmodal.show{display:flex}
+.st-imgmodal img{max-width:100%;max-height:86vh;border-radius:10px}
+.st-imgmodal .st-imclose{position:absolute;top:16px;right:20px;color:#fff;font-size:30px;cursor:pointer;line-height:1}
+.st-mask{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:22px}
+.st-mask.show{display:flex}
+.st-dialog{width:100%;max-width:360px;background:var(--card);border-radius:20px;padding:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.st-dialog h4{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.st-dialog p{font-size:12px;color:var(--ink2);line-height:1.7;margin:0 0 14px}
+.st-dialog .st-dacts{display:flex;gap:9px}
+.st-dialog .st-dacts .st-btn{flex:1}
+.st-unlock{text-align:center;padding:26px 16px}
+.st-unlock .st-u-ic{font-size:38px;margin-bottom:10px}
+.st-unlock h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.st-unlock p{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0 0 16px}
+.st-phoneline{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.st-phoneline .st-pl-ava{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:0 0 auto}
+.st-phoneline .st-pl-info{flex:1;min-width:0}
+.st-phoneline .st-pl-info b{display:block;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-phoneline .st-pl-info small{font-size:10.5px;color:var(--muted)}
+.st-sechead{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 9px}
+.st-sechead h3{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
+.st-sechead button{border:0;background:transparent;color:var(--accent);font-size:11.5px;cursor:pointer;font-family:inherit}
+.st-loading{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.st-syncdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:5px}
+.st-syncdot.ok{background:#4E9A6A}
+.st-syncdot.fail{background:#C0453B}
+
+.st-shotprev .st-mv{position:absolute;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer;color:var(--ink2);box-shadow:var(--shadow);font-style:normal;font-weight:700}
+.st-shotprev .st-mv.l{left:-4px}
+.st-shotprev .st-mv.r{right:-4px}
+
+/* ===== 便捷与核查升级 ===== */
+.st-tabs.many button{font-size:11px;padding:9px 2px}
+.st-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.st-chips::-webkit-scrollbar{display:none}
+.st-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.st-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.st-chip b{font-weight:800;margin-left:2px}
+.st-chip.warn{color:#B07A20;border-color:#EBD3A6}
+.st-chip.danger{color:#C0453B;border-color:#EBC0BC}
+.st-risk{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin:4px 4px 0 0;line-height:1.5}
+.st-risk.high{background:rgba(210,90,90,.14);color:#C0453B}
+.st-risk.mid{background:rgba(240,180,80,.18);color:#B07A20}
+.st-risk.low{background:var(--chip);color:var(--muted)}
+.st-subrow.st-sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.st-subrow.st-flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.st-chkline{display:flex;align-items:flex-start;gap:9px}
+.st-chkline input{width:17px;height:17px;accent-color:var(--accent);margin-top:2px;flex:0 0 auto}
+.st-sr-main{flex:1;min-width:0}
+.st-sr-no{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.st-inline{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.st-inline label{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.st-inline input{width:76px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 8px;font-size:12px;font-family:inherit;outline:none}
+.st-inline input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.st-bulkbar{position:sticky;bottom:8px;z-index:5;display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 11px;margin:0 0 10px;box-shadow:var(--shadow)}
+.st-bulkbar b{font-size:11.5px;color:var(--ink)}
+.st-bulkbar .st-btn{padding:6px 9px;font-size:10.5px}
+.st-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:10.5px}
+.st-divider:before,.st-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.st-mini{font-size:10.5px;color:var(--muted);line-height:1.65}
+.st-mini b{color:var(--ink2)}
+.st-infobar{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;background:var(--chip);border-radius:11px;padding:8px 11px;margin-bottom:10px;font-size:11px;color:var(--ink2);line-height:1.6}
+.st-infobar b{color:var(--ink)}
+.st-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.st-sumtable{border-collapse:collapse;width:100%;min-width:620px;font-size:11px}
+.st-sumtable th,.st-sumtable td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;color:var(--ink2)}
+.st-sumtable th{background:var(--chip);color:var(--muted);font-weight:600;font-size:10px}
+.st-sumtable td b{color:var(--ink)}
+.st-sumtable tr:last-child td{border-bottom:0}
+.st-sumtable td.num,.st-sumtable th.num{text-align:right}
+.st-sumtable tfoot td{font-weight:700;color:var(--ink);background:var(--chip)}
+.st-abn{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:11px;line-height:1.65;color:var(--ink2)}
+.st-abn:last-child{border-bottom:0}
+.st-abn b{color:var(--ink)}
+.st-abn .st-btn{flex:0 0 auto;padding:5px 8px;font-size:10px}
+.st-proxyhint{font-size:10.5px;color:#3E8A57;margin-top:5px;display:none}
+.st-proxyhint.on{display:block}
+.st-copybox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:10.5px;line-height:1.7;color:var(--ink2);white-space:pre-wrap;word-break:break-all;margin-top:8px}
+.st-sizebox{font-size:10px;color:var(--muted);line-height:1.7;margin-top:8px}
+.st-sizebox.warn{color:#B07A20}
+.st-thumb.lg{width:64px;height:64px}
+.st-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.st-quick button{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:6px 11px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+
+</style>
 </head>
 <body class="is-home" data-inspector-id="html:d3b72785:11">
 <div id="bootSplash" aria-hidden="true"><div class="bs-logo">T.</div><div class="bs-sub">音趣小馆</div><div class="bs-bar"><i></i></div></div>
@@ -4836,6 +5005,8 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
   <button class="tab" data-go="setlist" data-tab="records"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tbk_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="tbk_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="tbk_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.7" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="9.2" y="6.6" width="20.2" height="22.6" rx="3.4" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="7.6" y="5.2" width="20" height="23.4" rx="3.4" fill="url(#tbk_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M11.9 6.3v21.2" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round"/><path d="M22.2 5.6h3.3v8.4l-1.65-1.5-1.65 1.5Z" fill="url(#tbk_R)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M17.5 19.4c-.42-.43-3.1-2.05-3.1-4a1.87 1.87 0 0 1 3.1-1.3 1.87 1.87 0 0 1 3.1 1.3c0 1.95-2.68 3.57-3.1 4Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.2" stroke-linejoin="round"/><path d="M13.9 23.2h9.4M13.9 25.8h6.2" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round"/><path d="M10 8.3c.4-.8 1-1.4 1.9-1.7" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>记录</button>
   <button class="tab" data-go="zhoubian"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tb_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="tb_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="tb_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.6" ry="1.9" fill="var(--accent)" opacity=".18"/><path d="M9.4 15.6h17.2a2.4 2.4 0 0 1 2.4 2.4v8a3.2 3.2 0 0 1-3.2 3.2H10.2a3.2 3.2 0 0 1-3.2-3.2v-8a2.4 2.4 0 0 1 2.4-2.4Z" fill="url(#tb_gA)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="url(#tb_gR)"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="none" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1"/><rect x="4.9" y="9.7" width="26.2" height="6.5" rx="2.8" fill="url(#tb_gB)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="9.85" width="5" height="6.2" rx=".9" fill="url(#tb_gR)"/><path d="M15.9 10.6v5" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/><path d="M18 11.1C18 11.1 15.9 4.3 11.2 4.1 8 4 6.3 7.3 8.4 9.8 10.3 12.1 14.2 12.1 18 11.1Z" fill="url(#tb_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M18 11.1c0 0 2.1-6.8 6.8-7 3.2-.1 4.9 3.2 2.8 5.7-1.9 2.3-5.8 2.3-9.6 1.3Z" fill="url(#tb_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M11.2 6.8c1.3-.6 2.9-.2 4 1.1" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".85" stroke-linecap="round"/><path d="M24.8 6.8c-1.3-.6-2.9-.2-4 1.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".85" stroke-linecap="round"/><circle cx="18" cy="11" r="2.35" fill="var(--gold)" stroke="var(--ic-line)" stroke-width="1.35"/><circle cx="17.3" cy="10.3" r=".62" fill="#fff" opacity=".85"/><path d="M11.2 17.9c.1-1.2 1-2.1 2.2-2.3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.05" stroke-linecap="round"/><path d="M24.9 19.3c.9.1 1.6.8 1.8 1.8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/><path d="M30.6 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.6" r="1" fill="var(--accent)" opacity=".6"/></svg></span>周边</button>
   <button class="tab" data-go="messages"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tb_mA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-sand-2)"/></linearGradient><linearGradient id="tb_mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-sand-1)"/><stop offset="1" stop-color="var(--ic-sand-3)"/></linearGradient><linearGradient id="tb_mH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.3" rx="10.8" ry="1.9" fill="var(--accent)" opacity=".18"/><rect x="5.1" y="11" width="25.8" height="17.8" rx="4" fill="url(#tb_mA)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M6.8 12h22.4a1.1 1.1 0 0 1 .66 1.98L18.64 21.8a1.15 1.15 0 0 1-1.28 0L6.14 13.98A1.1 1.1 0 0 1 6.8 12Z" fill="url(#tb_mB)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M7.8 27.7l7.3-6.4M28.2 27.7l-7.3-6.4" stroke="var(--ic-line)" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M18 25c-.6-.6-4.7-3.2-4.7-5.9a2.8 2.8 0 0 1 4.7-1.9 2.8 2.8 0 0 1 4.7 1.9c0 2.7-4.1 5.3-4.7 5.9Z" fill="url(#tb_mH)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><ellipse cx="15.9" cy="18.8" rx=".72" ry="1.15" fill="#fff" opacity=".78" transform="rotate(-28 15.9 18.8)"/><path d="M30.6 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.4" cy="7" r="1" fill="var(--accent)" opacity=".6"/></svg></span>留言</button>
+
+  <button class="tab" data-go="stats"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="18" width="5" height="12" rx="2" fill="var(--accent)"/><rect x="15.5" y="12" width="5" height="18" rx="2" fill="var(--gold)"/><rect x="24" y="7" width="5" height="23" rx="2" fill="var(--accent)"/><path d="M6 31h24" stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg></span>统计</button>
 </nav>
 
 <input type="file" id="importFile" accept="application/json,.json" style="display:none" data-inspector-id="html:d3b72785:47">
@@ -6679,9 +6850,28 @@ function snapMaybe(force){
 }
 var KEY_INTENT_DEL="afei_intent_del_v1";
 function markIntentDelete(){ try{ localStorage.setItem(KEY_INTENT_DEL, JSON.stringify(_nowStamp())); }catch(e){} }
+/* ==== 快照找回提示：只在“主人设备”出现 ====
+   绑定方式：在该设备上解锁一次管理员（密码正确）即自动记住；清除浏览器数据后重新解锁一次即可。
+   其他访客手机、电脑（含登录过管理员的电脑）一律不弹，互不影响。 */
+var KEY_OWNER_DEV="afei_owner_device_v1";
+function ownerDeviceMark(){ try{ localStorage.setItem(KEY_OWNER_DEV,"1"); }catch(e){} }
+function ownerDeviceOK(){
+  try{
+    if(localStorage.getItem(KEY_OWNER_DEV)==="1") return true;
+    if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()){ ownerDeviceMark(); return true; }
+  }catch(e){}
+  return false;
+}
+function isPhoneUA(){
+  var ua=""; try{ ua=String(navigator.userAgent||""); }catch(e){}
+  if(/Windows NT|Macintosh|X11;|CrOS/i.test(ua)) return false;
+  return /Android|iPhone|iPod|HarmonyOS|Mobile|Windows Phone/i.test(ua);
+}
 function snapRescueCheck(){
   try{
-    if(typeof Admin!=="undefined" && Admin.isAdmin()) return false;
+    if(typeof Admin!=="undefined" && Admin.isAdmin()){ ownerDeviceMark(); return false; }
+    /* 只给主人自己的手机提示：其他访客、电脑都不弹 */
+    if(!ownerDeviceOK() || !isPhoneUA()) return false;
     var cur=loadJSON(KEY_GAMES,null)||{};
     var delAt=String(loadJSON(KEY_INTENT_DEL,"")||"");
     var cws=Array.isArray(cur.wheels)?cur.wheels:(Array.isArray(cur.wheel)?[{items:cur.wheel}]:[]);
@@ -7028,10 +7218,10 @@ var Admin={
       if(p!==DEFAULT_PW) return false;
       Admin.setPassword(p); return true;
     }
-    if(localStorage.getItem(KEY_PW)===hashPw(p)){ Admin._ok=true; Admin.touch(); return true; }
+    if(localStorage.getItem(KEY_PW)===hashPw(p)){ Admin._ok=true; Admin.touch(); ownerDeviceMark(); return true; }
     return false;
   },
-  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); Admin._ok=true; Admin.touch(); }catch(e){} },
+  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); Admin._ok=true; Admin.touch(); ownerDeviceMark(); }catch(e){} },
   changePassword:function(oldp,newp){
     if(Admin.hasPassword() && localStorage.getItem(KEY_PW)!==hashPw(oldp)) return false;
     Admin.setPassword(newp); return true;
@@ -7186,19 +7376,19 @@ var route="home";
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else paint(); }
 /* 同一会话内记住最后浏览的页面：只要没关闭本网页，刷新/切到别处再回来仍是原页面 */
 var KEY_LAST_VIEW="afei_last_view_v1";
-var VIEW_ROUTES=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","messages","diary"];
+var VIEW_ROUTES=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","messages","diary","stats"];
 function lastViewLoad(){ try{ var o=JSON.parse(sessionStorage.getItem(KEY_LAST_VIEW)||"null"); return (o&&typeof o==="object")?o:{}; }catch(e){ return {}; } }
 function lastViewSave(patch){ try{ var o=lastViewLoad(); if(patch){ for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch,k)) o[k]=patch[k]; } } sessionStorage.setItem(KEY_LAST_VIEW, JSON.stringify(o)); }catch(e){} }
 function paint(){
   var h=(location.hash||"#home").replace("#","");
-  route=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","messages","admin","diary"].indexOf(h)>=0?h:"home";
+  route=["home","picker","wheel","library","setlist","solo","chronicle","zhoubian","messages","admin","diary","stats"].indexOf(h)>=0?h:"home";
   try{ if(route!=="messages" && typeof dmStop==="function") dmStop(); }catch(e){}
   try{ if(VIEW_ROUTES.indexOf(route)>=0) lastViewSave({route:route}); }catch(e){}
   try{window.scrollTo(0,0);}catch(e){}
   try{ document.body.classList.toggle("is-home", route==="home"); }catch(e){}
   try{ if(route!=="wheel") document.body.classList.remove("bd-rand-on"); }catch(e){}
   if(route!=="zhoubian"){ try{ zbDetailKey=""; }catch(e){} try{ if($("view")) $("view").className=""; }catch(e){} }
-  ({home:renderHome,picker:renderPicker,wheel:renderWheel,library:renderLibrary,setlist:renderSetlist,solo:renderSolo,chronicle:renderChronicle,zhoubian:renderZhoubian,messages:renderMessages,admin:renderAdmin,diary:renderDiary})[route]();
+  ({home:renderHome,picker:renderPicker,wheel:renderWheel,library:renderLibrary,setlist:renderSetlist,solo:renderSolo,chronicle:renderChronicle,zhoubian:renderZhoubian,messages:renderMessages,admin:renderAdmin,diary:renderDiary,stats:(window.renderStats||function(){})})[route]();
   var _tg=TAB_GROUP[route]||route;
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){ t.classList.toggle("on",(t.dataset.tab||t.dataset.go)===_tg); });
   try{ mountSubTabs(); }catch(e){}
@@ -23787,6 +23977,1694 @@ window.__BGM_SONGS__=[
   window.addEventListener('online', function(){ check(false); });
   window.addEventListener('pageshow', function(e){ if(e && e.persisted) check(false); });
   window.__VER_CHECK__={check:function(){ return check(false); }, manual:function(){ return check(true); }, latest:function(){ return found; }, stamp:function(){ return cur; }};
+})();
+</script>
+<script id="stats-module">
+/* =====================================================================
+   统计系统 · 活动礼物核验（完全独立模块，不触碰现有 6 个页面与核心数据键）
+   - 独立云空间：活动/用户/提交/日志元数据；截图每张一个 bin（天然分片，突破 100KB 限制）
+   - 独立本机键：afei_stats_v1（数据）/ afei_stats_me_v1（本机登记身份）
+   - 隐私：访客仅凭手机号看到自己；管理员凭 Admin 密码看全部；匿名榜单脱敏
+   - 数据保护：本地缓存兜底 + 云空间历史留底 + 写入前拉取合并（乐观锁 + 重试）
+   ===================================================================== */
+(function(){
+"use strict";
+var $=function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function now(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function uid(p){ return (p||"s")+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36); }
+function normPhone(p){ p=String(p==null?"":p).replace(/[\s\-()（）]/g,""); p=p.replace(/^(\+?86)(?=1\d{10}$)/,""); return p; }
+function phoneOK(p){ return /^1[3-9]\d{9}$/.test(normPhone(p)); }
+function subNo(id){ return "T-"+String(id||"").slice(-4).toUpperCase(); }
+function userNo(id){ return "U-"+String(id||"").slice(-4).toUpperCase(); }
+function pad2(n){ return ("0"+n).slice(-2); }
+function fmtDT(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+function toTs(s){ if(!s) return 0; var t=Date.parse(String(s).replace(" ","T")); return isNaN(t)?0:t; }
+function toMin(s){ var t=toTs(s); return t?Math.floor(t/60000):0; }
+function addMin(s,m){ var t=toTs(s); if(!t) return ""; return fmtDT(new Date(t+(m||0)*60000)); }
+function normDigits(v){ v=Number(String(v==null?"":v).replace(/[^\d.-]/g,"")); if(!isFinite(v)||v<0) return 0; return Math.floor(v); }
+function jload(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function jsave(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+function toast(m){ try{ if(typeof window.toast==="function" && window.toast!==toast) { window.toast(m); return; } }catch(e){} try{ var t=$("toast"); if(t){ t.textContent=m; t.className="show"; clearTimeout(t._t); t._t=setTimeout(function(){t.className="";},2000);} }catch(e){} }
+
+/* ---------- 云空间配置（写死 + 本机可覆盖，随数据一起携带） ---------- */
+var CLOUD_DEFAULT={id:"d-PzxmLvbmEIwX",key:"PAzN-7vbd1rFiTdT1oAFIjt8BuS0TM3l",url:"https://jsonstorage.com/d-PzxmLvbmEIwX"};
+var KEY_CLOUD="afei_stats_cloud_v1";
+var KEY_DATA="afei_stats_v1";
+var KEY_ME="afei_stats_me_v1";       // 本机登记：{uid,nick,dy,phone,mystery}
+var KEY_HIST="afei_stats_hist_v1";   // 本机历史留底（最近 8 份）
+var MAX_HIST=8;
+var CFG=(function(){ var c=jload(KEY_CLOUD,null); return (c&&c.id&&c.key&&c.url)?c:{id:CLOUD_DEFAULT.id,key:CLOUD_DEFAULT.key,url:CLOUD_DEFAULT.url}; })();
+
+/* ---------- 数据结构 ----------
+   D = {v:1, t:stamp, acts:[], users:[], subs:[], logs:[]}
+   act  = {id,name,statStart,statEnd,submitStart,submitEnd,receiver,samples:[url],visible,allowSubmit,allowMakeup,showRank,status,archived,created,updated}
+   user = {id,nick,dy,phone,mystery,firstAt,lastAt}
+   sub  = {id,actId,userId,nick,dy,phone,mystery,shot:{id,key,url},hash,giftTime,checkRecv,checkTime,checkPage,status,rejectReason,diamonds,tickets,note,deleted,deleteReason,reviewer,submitAt,reviewAt}
+   log  = {id,actor,actId,userId,subId,action,before,after,reason,at}
+*/
+var D=blank();
+function blank(){ return {v:1,t:"",acts:[],users:[],subs:[],logs:[]}; }
+function arr(a){ return Array.isArray(a)?a:[]; }
+function docKB(d){ try{ return Math.round(new Blob([JSON.stringify(d||D)]).size/1024); }catch(e){ try{ return Math.round(JSON.stringify(d||D).length*1.6/1024); }catch(_){ return 0; } } }
+
+/* ---------- 本地读写 ---------- */
+function loadLocal(){ var d=jload(KEY_DATA,null); D=(d&&typeof d==="object")?d:blank(); arr(D.acts);arr(D.users);arr(D.subs);arr(D.logs); return D; }
+function saveLocal(){ D.t=now(); jsave(KEY_DATA,D); }
+/* 写入前把旧版本压入本机历史（内容有变化才压），用于回滚 */
+function pushHist(){ try{ var h=jload(KEY_HIST,[]); var snap=JSON.stringify(D); if(h.length && h[h.length-1].snap===snap) return; h.push({at:now(),snap:snap}); if(h.length>MAX_HIST) h=h.slice(-MAX_HIST); jsave(KEY_HIST,h); }catch(e){} }
+
+/* ---------- 云读写 ---------- */
+function cloudGet(){
+  var u=CFG.url+(CFG.url.indexOf("?")>=0?"&":"?")+"__s="+Date.now();
+  return fetch(u,{cache:"no-store",headers:{"Accept":"application/json,text/plain,*/*"}})
+    .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return r.text(); })
+    .then(function(t){ var o=JSON.parse(t); return (o&&typeof o==="object")?o:blank(); });
+}
+function cloudPut(doc){
+  return fetch(CFG.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":CFG.key},
+    body:JSON.stringify(doc)}).then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
+}
+/* 合并：以云端为底，本机"待提交"改动优先。采用整包版本戳 + 脏标记队列，低并发场景足够。 */
+var KEY_QUEUE="afei_stats_queue_v1"; // 待上cloud的变更操作（重放）
+function qAdd(op){ var q=jload(KEY_QUEUE,[]); q.push(op); if(q.length>60) q=q.slice(-60); jsave(KEY_QUEUE,q); }
+function qTake(){ var q=jload(KEY_QUEUE,[]); jsave(KEY_QUEUE,[]); return q; }
+function qRestore(q){ var cur=jload(KEY_QUEUE,[]); jsave(KEY_QUEUE,q.concat(cur).slice(-60)); }
+
+/* 写操作统一入口：pushHist → 本机落盘 → 云端（拉取合并 + 重放队列 + 重试） */
+function commit(mutator, note){
+  try{ pushHist(); mutator(D); }catch(e){ toast("操作失败"); return Promise.resolve(false); }
+  D.t=now(); jsave(KEY_DATA,D);
+  qAdd({at:Date.now(),note:note||""});     // 仅记标记，真实全量以 D 为准
+  return syncUp();
+}
+/* 上传：先拉云端最新，作最小化合并（保护他人新增），再写回。失败把标记留队列。 */
+var _syncBusy=false,_syncAgain=false;
+function syncUp(){
+  if(_syncBusy){ _syncAgain=true; return Promise.resolve(false); }
+  _syncBusy=true;
+  return cloudGet().then(function(remote){
+    // 合并：以 remote 为底，把本机相对"上次基线"的增量并回去。简单稳健策略：
+    // 用 id 级别去重合并 acts/users/subs/logs；同 id 取 updated/submitAt 更新者。
+    var merged=mergeDoc(remote,D);
+    merged.t=now();
+    return cloudPut(merged).then(function(){
+      D=merged; jsave(KEY_DATA,D); jsave(KEY_QUEUE,[]);
+      try{ var kb=docKB(merged); if(kb>85 && !window.__stSizeWarned){ window.__stSizeWarned=true; toast("云端主数据约 "+kb+"KB，接近上限，请导出备份"); } }catch(e){}
+      _syncBusy=false;
+      if(_syncAgain){ _syncAgain=false; return syncUp(); }
+      return true;
+    });
+  }).catch(function(){
+    _syncBusy=false;
+    // 云端不可达：把队列留存，回到本机数据（不丢）
+    try{
+      var _t=Date.now();
+      if(!window.__stFailAt || _t-window.__stFailAt>60000){ window.__stFailAt=_t; toast("云端没传上去：内容已保存在本机，联网后会自动补传"); }
+    }catch(e){}
+    return false;
+  });
+}
+/* 记录级修订时间戳：谁最后改的用谁的。
+   sub 用 upd(ms)，act 用 rev(ms)，user 用 rev(ms)；老数据没有则回退到字符串时间。 */
+function stampOf(x,type){
+  if(!x) return 0;
+  var n=Number(type==="sub"?x.upd:x.rev);
+  if(n>0) return n;
+  var s=type==="sub"?x.submitAt:(type==="act"?x.updated:x.lastAt);
+  if(!s) return 0;
+  var t=Date.parse(String(s).replace(" ","T"));
+  return isNaN(t)?0:t;
+}
+function mergeDoc(base,mine){
+  var out=blank();
+  out.acts=mergeArr(arr(base.acts),arr(mine.acts),"id","act");
+  out.users=mergeArr(arr(base.users),arr(mine.users),"id","user");
+  out.subs=mergeArr(arr(base.subs),arr(mine.subs),"id","sub");
+  // 日志只增不减：按 id 去重后合并
+  var seen={},logs=[];
+  arr(base.logs).concat(arr(mine.logs)).forEach(function(x){ if(x&&x.id&&!seen[x.id]){seen[x.id]=1;logs.push(x);} });
+  out.logs=logs;
+  return out;
+}
+function mergeArr(base,mine,key,type){
+  var map={}; base.forEach(function(x){ if(x&&x[key]!=null) map[String(x[key])]=x; });
+  mine.forEach(function(x){
+    if(!x||x[key]==null) return;
+    var k=String(x[key]), old=map[k];
+    if(!old || stampOf(x,type)>=stampOf(old,type)) map[k]=x;
+  });
+  var out=[]; for(var k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
+  return out;
+}
+/* 进入/停留统计页时自动拉取云端最新；有新数据且当前不在编辑表单时重绘 */
+var _spBusy=false,_spLast=0,_stView="visitor";
+function statsAutoPull(){
+  try{
+    if((location.hash||"")!=="#stats") return;
+    if(_spBusy) return;
+    if(Date.now()-_spLast<15000) return;
+    _spBusy=true; _spLast=Date.now();
+    cloudGet().then(function(remote){
+      var q=jload(KEY_QUEUE,[]);
+      var merged=q.length?mergeDoc(remote,D):remote;
+      var changed=JSON.stringify(merged)!==JSON.stringify(D);
+      if(changed){ D=merged; jsave(KEY_DATA,D); }
+      _spBusy=false;
+      /* 本机还有没传上去的改动 → 自动补传（上次失败也不用再手动点同步） */
+      if(q.length){ try{ syncUp(); }catch(e){} }
+      if(!changed) return;
+      try{
+        if(document.querySelector(".st-mask.show")) return;
+        if(typeof V!=="undefined" && V && V.actId) return;
+        if(typeof A!=="undefined" && A){
+          if(A.editAct||A.proxy) return;
+          if(A.sel && Object.keys(A.sel).length) return;
+        }
+        if(_stView==="admin"){ if(typeof renderAdminPanel==="function") renderAdminPanel(); }
+        else { if(typeof renderStats==="function") renderStats(); }
+      }catch(e){}
+    }).catch(function(){ _spBusy=false; });
+  }catch(e){ _spBusy=false; }
+}
+/* 下拉最新云端覆盖本机（保留本机未完成脏标记时谨慎：仅在没有待同步队列时拉） */
+function pull(){
+  return cloudGet().then(function(remote){
+    var q=jload(KEY_QUEUE,[]);
+    if(q.length) { D=mergeDoc(remote,D); } else { D=remote; }
+    jsave(KEY_DATA,D);
+    return D;
+  }).catch(function(){ return D; });
+}
+/* ---------- 截图：canvas 压缩 → 单独 bin（每张一个，天然分片，单 bin < 100KB） ---------- */
+function compressImage(file, maxSide, quality){
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onerror=function(){ reject(new Error("read")); };
+    rd.onload=function(){
+      var img=new Image();
+      img.onerror=function(){ reject(new Error("decode")); };
+      img.onload=function(){
+        try{
+          var w=img.width,h=img.height,m=maxSide||720;
+          var scale=Math.min(1,m/Math.max(w,h));
+          var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+          var cv=document.createElement("canvas"); cv.width=cw; cv.height=ch;
+          var ctx=cv.getContext("2d");
+          ctx.fillStyle="#fff"; ctx.fillRect(0,0,cw,ch);
+          ctx.drawImage(img,0,0,cw,ch);
+          var data=cv.toDataURL("image/jpeg",quality||0.72);
+          resolve(data);
+        }catch(e){ reject(e); }
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function hashStr(s){ var h=5381,i=0; s=String(s||""); for(;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return "h"+Math.abs(h).toString(36)+"-"+s.length; }
+/* 上传单张截图：先 POST 建 bin，再 PUT 图片内容（JSON 包 jpeg dataURL） */
+function uploadShot(dataUrl){
+  return fetch("https://jsonstorage.com",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({app:"音趣小馆-统计截图",img:dataUrl,t:now()})})
+    .then(function(r){ if(!r.ok) throw new Error("create-"+r.status); return r.json(); })
+    .then(function(o){
+      if(!o||!o.id||!o.key) throw new Error("create-bad");
+      var ref={id:o.id,key:o.key,url:o.url||("https://jsonstorage.com/"+o.id)};
+      return fetch(ref.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":o.key},
+        body:JSON.stringify({app:"音趣小馆-统计截图",img:dataUrl,t:now()})})
+        .then(function(r){ if(!r.ok) throw new Error("put-"+r.status); return ref; });
+    });
+}
+function fetchShot(ref){
+  if(!ref||!ref.url) return Promise.resolve(null);
+  var u=ref.url+(ref.url.indexOf("?")>=0?"&":"?")+"__i="+Date.now();
+  return fetch(u,{cache:"no-store",headers:{"Accept":"application/json,text/plain,*/*"}})
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(o){ return (o&&o.img)?o.img:null; }).catch(function(){ return null; });
+}
+/* 截图缓存与懒加载：云 bin 里存的是 {img:dataURL}，不能直接当 <img src>；
+   统一用 data-sref 引用，异步取回后写入缓存并替换 src */
+var shotCache={};
+var SHOT_PLACEHOLDER="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' rx='8' fill='%23e8e3ee'/%3E%3C/svg%3E";
+function shotImgHTML(url,cls,alt){
+  if(!url) return '<div class="'+(cls||"st-thumb")+'" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)">无图</div>';
+  var src=shotCache[url]||SHOT_PLACEHOLDER;
+  return '<img class="'+(cls||"st-thumb")+'" data-sref="'+esc(url)+'" src="'+esc(src)+'" alt="'+esc(alt||"截图")+'">';
+}
+function hydrateShots(){
+  var els=document.querySelectorAll("[data-sref]");
+  Array.prototype.forEach.call(els,function(el){
+    var u=el.getAttribute("data-sref");
+    if(shotCache[u]){ if(el.src!==shotCache[u]) el.src=shotCache[u]; return; }
+    if(el.getAttribute("data-loading")==="1") return;
+    el.setAttribute("data-loading","1");
+    fetchShot({url:u}).then(function(d){
+      if(d){ shotCache[u]=d; el.src=d; }
+      el.removeAttribute("data-loading");
+    });
+  });
+}
+/* 点击任意 data-sref 图片 → 打开大图（已缓存直接用，否则先取回） */
+document.addEventListener("click",function(e){
+  var im=e.target&&e.target.closest?e.target.closest("[data-sref]"):null;
+  if(!im) return;
+  var u=im.getAttribute("data-sref");
+  if(shotCache[u]){ imgModal(shotCache[u]); return; }
+  fetchShot({url:u}).then(function(d){ if(d){ shotCache[u]=d; imgModal(d); } else toast("图片加载失败"); });
+});
+/* 归档/删除留底：截图 bin 不物理删除（保留原始证据），仅逻辑标记 deleted */
+
+/* ---------- 本机登记身份 ---------- */
+function me(){ return jload(KEY_ME,null); }
+function setMe(o){ jsave(KEY_ME,o); }
+function clearMe(){ try{ localStorage.removeItem(KEY_ME); }catch(e){} }
+function findUserByPhone(phone){
+  phone=normPhone(phone);
+  if(!phone) return null;
+  var u=null; arr(D.users).forEach(function(x){ if(x&&normPhone(x.phone)===phone) u=x; });
+  return u;
+}
+function ensureUser(info){
+  // 用手机号作为身份主键；同名抖音/昵称不合并，避免误认
+  var phone=normPhone(info.phone);
+  var u=findUserByPhone(phone);
+  if(u){
+    // 已有账号：资料以原登记为准，不因本机缓存或再次输入被悄悄覆盖（修改需管理员审核）
+    u.lastAt=now(); return u;
+  }
+  u={id:uid("u"),nick:info.nick||"",dy:info.dy||"",phone:phone,mystery:!!info.mystery,firstAt:now(),lastAt:now(),rev:Date.now()};
+  D.users.push(u);
+  return u;
+}
+
+/* ---------- 汇总（只统计审核通过且未删除） ---------- */
+function sumFor(userId,actId){
+  var s={diamonds:0,tickets:0,valid:0,wait:0,reject:0,makeup:0,dup:0};
+  arr(D.subs).forEach(function(x){
+    if(!x||x.deleted) return;
+    if(actId && x.actId!==actId) return;
+    if(userId && x.userId!==userId) return;
+    if(x.status==="通过"){ s.valid++; s.diamonds+=Number(x.diamonds)||0; s.tickets+=Number(x.tickets)||0; }
+    else if(x.status==="待审核") s.wait++;
+    else if(x.status==="驳回") s.reject++;
+    else if(x.status==="待补图") s.makeup++;
+    else if(x.status==="疑似重复") s.dup++;
+  });
+  return s;
+}
+function actStatus(act){
+  if(act.archived) return "已归档";
+  if(act.status && act.status!=="自动") return act.status;
+  var t=now();
+  if(t<act.submitStart) return "未开启";
+  if(t>act.submitEnd) return "已关闭";
+  if(t>act.statEnd) return "补传中";
+  return "进行中";
+}
+function canSubmit(act){
+  var st=actStatus(act);
+  if(act.archived || !act.visible) return false;
+  if(act.allowSubmit===false) return false;
+  var t=now();
+  if(st==="补传中") return act.allowMakeup!==false;
+  if(st==="进行中") return true;
+  return false;
+}
+function logIt(o){
+  var b=String(o.before||""), a=String(o.after||"");
+  if(b.length>220) b=b.slice(0,220)+"…";
+  if(a.length>220) a=a.slice(0,220)+"…";
+  D.logs.push({id:uid("l"),actor:o.actor||"系统",actId:o.actId||"",userId:o.userId||"",subId:o.subId||"",action:o.action||"",before:b,after:a,reason:o.reason||"",at:now()});
+}
+
+/* ---------- 通用弹窗（确认/输入原因） ---------- */
+function dialog(opts){
+  var mask=document.createElement("div");
+  mask.className="st-mask show";
+  mask.innerHTML='<div class="st-dialog"><h4>'+esc(opts.title||"提示")+'</h4>'+
+    '<p>'+ (opts.html||esc(opts.text||"")) +'</p>'+
+    (opts.input?'<div class="st-field"><label>'+esc(opts.inputLabel||"原因")+'</label><input id="stDlgInput" placeholder="'+esc(opts.inputPlaceholder||"请填写")+'"></div>':'')+
+    '<div class="st-dacts"><button class="st-btn" data-x="cancel">'+esc(opts.cancel||"取消")+'</button>'+
+    '<button class="st-btn '+(opts.danger?"danger":"primary")+'" data-x="ok">'+esc(opts.ok||"确定")+'</button></div></div>';
+  document.body.appendChild(mask);
+  function close(){ if(mask.parentNode) mask.parentNode.removeChild(mask); }
+  mask.querySelector('[data-x="cancel"]').onclick=close;
+  mask.addEventListener("click",function(e){ if(e.target===mask) close(); });
+  mask.querySelector('[data-x="ok"]').onclick=function(){
+    var val=mask.querySelector("#stDlgInput")?mask.querySelector("#stDlgInput").value.trim():"";
+    if(opts.input && !val){ toast("请填写"+esc(opts.inputLabel||"原因")); return; }
+    close();
+    if(opts.onOk) opts.onOk(val);
+  };
+  setTimeout(function(){ var i=mask.querySelector("#stDlgInput"); if(i) i.focus(); },50);
+}
+function imgModal(src){
+  var m=document.createElement("div"); m.className="st-imgmodal show";
+  m.innerHTML='<span class="st-imclose">×</span><img src="'+esc(src)+'" alt="截图">';
+  document.body.appendChild(m);
+  function close(){ if(m.parentNode) m.parentNode.removeChild(m); }
+  m.querySelector(".st-imclose").onclick=close;
+  m.onclick=function(e){ if(e.target===m||e.target.tagName==="IMG") close(); };
+}
+function isAdmin(){ try{ return typeof Admin!=="undefined" && Admin.isAdmin(); }catch(e){ return false; } }
+function needAdmin(msg){
+  if(isAdmin()) return true;
+  var tip=msg||"此操作需要管理员密码";
+  try{ if(typeof openPw==="function"){ openPw(tip); return false; } }catch(e){}
+  toast("请先解锁管理员"); return false;
+}
+function copyText(txt){
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.left="-9999px"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      toast(ok?"已复制核对明细":"复制失败，请长按手动选择");
+    }catch(e){ toast("复制失败，请长按手动选择"); }
+  }
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("已复制核对明细"); }).catch(fallback); return; } }catch(e){}
+  fallback();
+}
+/* =====================================================================
+   访客端
+   ===================================================================== */
+var V={tab:"acts",actId:"",picked:[],filterAct:"",resubId:"",gateTab:"reg",flash:""}; // 访客视图状态
+
+function renderStats(){
+  var v=$("view"); if(!v) return;
+  /* 正在管理后台（包括填活动表单）时，不被后台同步/重绘踢回访客页，避免填到一半内容丢掉 */
+  try{ if(_stView==="admin" && isAdmin() && document.getElementById("stBackVisitor")) return; }catch(e){}
+  _stView="visitor";
+  var m=me();
+  v.innerHTML=
+    '<div class="st-hero"><h2>统计</h2><p>活动礼物核验 · 仅你可见自己的记录</p></div>'+
+    (m? visitorHome(m) : enrollGate());
+  bindVisitor();
+  hydrateShots();
+  statsAutoPull();
+}
+
+/* ---------- 未登记：登录 / 登记 ---------- */
+function enrollGate(){
+  var tab=V.gateTab==="login"?"login":"reg";
+  return '<div class="st-card">'+
+    '<div class="st-tabs" style="margin-bottom:14px">'+
+      '<button data-gt="reg" class="'+(tab==="reg"?"on":"")+'">首次登记</button>'+
+      '<button data-gt="login" class="'+(tab==="login"?"on":"")+'">已登记 · 直接进入</button>'+
+    '</div>'+
+    (tab==="reg"? regForm() : loginForm())+
+  '</div>'+ adminCorner();
+}
+function regForm(){
+  return '<div class="st-lock" style="padding:6px 6px 14px"><div class="st-lock-ic">🎀</div>'+
+    '<h3>首次参与请先登记</h3>'+
+    '<p>填写抖音昵称、抖音号与手机号，用于查看你自己的审核结果。<br>信息仅用于本次活动核验，不会展示给其他访客。</p></div>'+
+    '<div class="st-field"><label>抖音昵称</label><input id="enNick" placeholder="如：小蝴蝶"></div>'+
+    '<div class="st-row2">'+
+      '<div class="st-field"><label>抖音号</label><input id="enDy" placeholder="抖音号"></div>'+
+      '<div class="st-field"><label>手机号</label><input id="enPhone" type="tel" inputmode="numeric" maxlength="16" placeholder="11位手机号"></div>'+
+    '</div>'+
+    '<label class="st-checkline"><input type="checkbox" id="enMystery"><span>我是<b>神秘人</b>，使用神秘人账号参与</span></label>'+
+    '<div class="st-field" id="enMysteryWrap" style="display:none"><label>神秘人账号昵称 / 抖音号（必填，便于管理员核对）</label><input id="enMysteryId" placeholder="神秘人账号昵称或抖音号"></div>'+
+    '<button class="st-btn primary block" id="enSubmit">登记并进入</button>'+
+    '<p class="st-sub" style="text-align:center;margin-top:10px">已经登记过？点上方「已登记 · 直接进入」，输入手机号即可，无需重复登记。</p>';
+}
+function loginForm(){
+  return '<div class="st-lock" style="padding:6px 6px 14px"><div class="st-lock-ic">🔑</div>'+
+    '<h3>已登记 · 直接进入</h3>'+
+    '<p>输入首次登记时填写的手机号即可进入自己的记录。<br>换手机、清缓存后也能用，不需要重新登记。</p></div>'+
+    '<div class="st-field"><label>登记手机号</label><input id="lgPhone" type="tel" inputmode="numeric" maxlength="16" placeholder="11位手机号"></div>'+
+    '<button class="st-btn primary block" id="lgGo">进入我的记录</button>'+
+    '<p class="st-sub" style="text-align:center;margin-top:10px">提示：手机号是查看记录的凭证，请勿泄露给他人。</p>';
+}
+
+/* ---------- 已登记：主页 ---------- */
+function visitorHome(m){
+  var acts=arr(D.acts).filter(function(a){ return a && a.visible && !a.archived; });
+  var head='<div class="st-phoneline"><div class="st-pl-ava">'+esc((m.nick||"蝶").charAt(0))+'</div>'+
+    '<div class="st-pl-info"><b>'+esc(m.nick||"未填昵称")+' '+(m.mystery?'<span class="st-badge gray">神秘人</span>':'')+'</b>'+
+    '<small>'+(m.dy?('@'+esc(m.dy)):'未填抖音号')+' · 编号 '+esc(userNo(m.uid))+'</small></div>'+
+    '<button class="st-btn sm ghost" id="stSwitch">切换</button>'+
+    '<button class="st-btn sm ghost" id="stLogout">退出</button></div>';
+  /* 正在填写某活动的上传表单 */
+  if(V.actId){
+    var act=acts.filter(function(a){ return a.id===V.actId; })[0] || arr(D.acts).filter(function(a){ return a.id===V.actId; })[0];
+    if(act) return head + uploadForm(act) + adminCorner();
+    V.actId="";
+  }
+  var tabs='<div class="st-tabs">'+
+    '<button data-vt="acts" class="'+(V.tab==="acts"?"on":"")+'">活动</button>'+
+    '<button data-vt="mine" class="'+(V.tab==="mine"?"on":"")+'">我的</button>'+
+    '<button data-vt="rank" class="'+(V.tab==="rank"?"on":"")+'">榜单</button>'+
+  '</div>';
+  var body = V.tab==="acts" ? actsPanel(acts) : (V.tab==="mine" ? minePanel(m) : rankPanel());
+  return head + tabs + body + adminCorner();
+}
+function maskPhone(p){ p=String(p||""); if(p.length>=7) return p.slice(0,3)+"****"+p.slice(-4); return p; }
+
+function actsPanel(acts){
+  if(!acts.length) return '<div class="st-card"><div class="st-empty"><div class="st-e-ic">🗂️</div>当前没有开放的活动<br>请稍后再来看看</div></div>';
+  var m=me();
+  var h="";
+  acts.forEach(function(a){
+    var st=actStatus(a);
+    var stBadge=st==="进行中"?passBadge(st):(st==="补传中"?makeupBadge(st):grayBadge(st));
+    var mineSubs=m?arr(D.subs).filter(function(s){return s&&!s.deleted&&s.actId===a.id&&s.userId===m.uid;}):[];
+    var minePass=mineSubs.filter(function(s){return s.status==="通过";}).length;
+    var mineWait=mineSubs.filter(function(s){return s.status==="待审核"||s.status==="待补图"||s.status==="疑似重复";}).length;
+    h+='<div class="st-card st-act"><div class="st-act-top"><div>'+
+      '<div class="st-act-name">'+esc(a.name)+'</div>'+
+      '<div class="st-meta">礼物统计：<b>'+esc(a.statStart)+'</b> 至 <b>'+esc(a.statEnd)+'</b><br>'+
+      '提交时间：<b>'+esc(a.submitStart)+'</b> 至 <b>'+esc(a.submitEnd)+'</b></div></div>'+
+      '<span class="st-badge '+stBadge.c+'">'+esc(st)+'</span></div>';
+    if(arr(a.samples).length) h+='<div class="st-samples">'+a.samples.map(function(u){ return shotImgHTML(u,'','示例'); }).join("")+'</div>';
+    if(m) h+='<div class="st-infobar" style="margin:10px 0 0">我已提交 <b>'+mineSubs.length+'</b> 条 · 已通过 <b>'+minePass+'</b> · 待处理 <b>'+mineWait+'</b></div>';
+    if(canSubmit(a)){
+      h+='<div class="st-btnrow" style="margin-top:12px"><button class="st-btn primary" data-act="'+esc(a.id)+'">'+(mineSubs.length?'继续上传截图':'上传礼物截图')+'</button></div>';
+    } else {
+      h+='<div class="st-note">🔒 '+esc(lockReason(a))+'</div>';
+    }
+    h+='</div>';
+  });
+  return h;
+}
+function lockReason(a){
+  var st=actStatus(a);
+  if(a.archived) return "该活动已归档，仅可查看历史结果。";
+  if(st==="未开启") return "活动尚未开启，请在 "+esc(a.submitStart)+" 后再来。";
+  if(st==="已关闭") return "提交通道已关闭，当前无法上传。";
+  if(st==="补传中" && a.allowMakeup===false) return "补传通道未开放。";
+  if(a.allowSubmit===false) return "提交通道已关闭，当前无法上传。";
+  return "当前无法上传。";
+}
+function passBadge(t){ return {c:"pass",t:t}; }
+function makeupBadge(t){ return {c:"makeup",t:t}; }
+function grayBadge(t){ return {c:"gray",t:t}; }
+
+/* ---------- 上传表单 ---------- */
+function uploadForm(a){
+  var m=me()||{};
+  var mineSubs=arr(D.subs).filter(function(s){ return s && !s.deleted && s.actId===a.id && s.userId===m.uid; });
+  var passed=mineSubs.filter(function(s){return s.status==="通过";}).length;
+  var wait=mineSubs.filter(function(s){return s.status==="待审核";}).length;
+  var reSub=(V.resubId?arr(D.subs).filter(function(x){return x&&x.id===V.resubId;})[0]:null);
+  var h='<div class="st-card">'+
+    '<div class="st-act-name">'+esc(a.name)+'</div>'+
+    '<div class="st-sub">接收人：<b style="color:var(--ink2)">'+esc(a.receiver||"T 点阿飞")+'</b></div>'+
+    '<div class="st-infobar" style="margin-top:9px">本活动我已提交 <b>'+mineSubs.length+'</b> 条 · 已通过 <b>'+passed+'</b> · 待审核 <b>'+wait+'</b></div>'+
+    (reSub?'<div class="st-note" style="margin-bottom:10px">↻ 正在重新提交（原记录 '+esc(reSub.no||subNo(reSub.id))+' 将在新记录提交后自动作废，不会重复计数）。</div>':'')+
+    (arr(a.samples).length?'<div class="st-samples">'+a.samples.map(function(u){return shotImgHTML(u,'','示例');}).join("")+'</div>':'')+
+    '<p class="st-sub" style="margin:12px 0 6px">请对照上方示例图上传礼物截图。系统不自动识别图片文字，请如实勾选；虚假提交会被驳回。</p>'+
+    '<div class="st-shots" id="stShots"><div class="st-shotpick" id="stAddShot"><b>＋</b>相册</div><div class="st-shotpick" id="stAddCam"><b>📷</b>拍照</div></div>'+
+    '<input type="file" id="stFile" accept="image/*" multiple style="display:none">'+
+    '<input type="file" id="stCam" accept="image/*" capture="environment" style="display:none">'+
+    '<div class="st-field" style="margin-top:12px"><label>礼物发生时间（尽量精确到分钟）</label><input id="stGiftTime" type="datetime-local"></div>'+
+    '<div class="st-quick"><button type="button" id="stNowTime">填入当前时间</button></div>'+
+    '<p class="st-sub" style="margin:6px 0 0">统计区间：'+esc(a.statStart)+' 至 '+esc(a.statEnd)+'</p>'+
+    '<div style="height:10px"></div>'+
+    '<label class="st-checkline"><input type="checkbox" id="ckRecv"><span>我确认截图中的礼物<b>接收人为 '+esc(a.receiver||"T 点阿飞")+'</b></span></label>'+
+    '<label class="st-checkline"><input type="checkbox" id="ckTime"><span>我确认礼物时间在活动统计区间内</span></label>'+
+    '<label class="st-checkline"><input type="checkbox" id="ckPage"><span>我确认截图页面结构与示例图一致、信息完整</span></label>'+
+    '<button class="st-btn primary block" id="stSubmit" style="margin-top:6px">提交审核</button>'+
+    '<button class="st-btn ghost block" id="stBack" style="margin-top:8px">返回活动列表</button>'+
+  '</div>';
+  if(arr(a.samples).length) h+='<div class="st-note">📌 示例图可点击查看大图。截图不完整或信息缺失可能被要求补图。一次多张会合并为一个批次，逐张记录、逐张审核。</div>';
+  return h;
+}
+
+/* ---------- 我的（汇总 + 明细） ---------- */
+function minePanel(m){
+  var s=sumFor(m.uid,null);
+  var mine=arr(D.subs).filter(function(x){ return x&&!x.deleted&&x.userId===m.uid; })
+    .sort(function(a,b){ return String(b.submitAt||"").localeCompare(String(a.submitAt||"")); });
+  var h='<div class="st-card"><h3>个人汇总 <small>全部活动累计</small></h3>'+
+    '<div class="st-statgrid">'+
+      statBox(s.diamonds,"累计钻石")+statBox(s.tickets,"有效票数")+statBox(s.valid,"有效截图")+
+      statBox(s.wait,"待审核")+statBox(s.reject,"驳回")+statBox(s.makeup,"待补图")+
+    '</div>'+
+    '<p class="st-sub" style="margin-top:11px">仅<b style="color:var(--ink2)">审核通过</b>的截图计入钻石/票数/有效数；待审核、驳回、待补图、疑似重复均不计入。</p>'+
+  '</div>';
+  h+='<div class="st-sechead"><h3>我的提交（'+mine.length+'）</h3><span class="st-mini">编号 '+esc(userNo(m.uid))+'</span></div>';
+  if(!mine.length){ h+='<div class="st-card"><div class="st-empty"><div class="st-e-ic">📷</div>还没有提交记录<br>去「活动」上传第一张截图吧</div></div>'; }
+  else mine.forEach(function(x){ h+=mineSubRow(x); });
+  h+='<div class="st-note">更换手机号 / 抖音号 / 昵称需联系管理员修改，不会覆盖历史记录。审核通过的截图不能自行删除，如需修改请点「申请修改」。<br>提交编号可在与管理员核对时直接提供。</div>'+
+    '<div class="st-btnrow" style="margin-top:12px"><button class="st-btn sm ghost block" id="stLogout2">退出本机登录（不删除提交记录）</button></div>';
+  return h;
+}
+function statBox(v,l){ return '<div class="st-statbox"><b>'+(Number(v)||0)+'</b><span>'+esc(l)+'</span></div>'; }
+function mineSubRow(x){
+  var a=arr(D.acts).filter(function(z){return z&&z.id===x.actId;})[0];
+  var badge=statusBadge(x.status);
+  var batchN=x.batch?arr(D.subs).filter(function(z){return z&&!z.deleted&&z.batch===x.batch;}).length:1;
+  var h='<div class="st-subrow'+(V.flash===x.id?" st-flash":"")+'"><div class="st-sr-flex">'+
+    shotImgHTML((x.shot&&x.shot.url)||"","st-thumb","截图")+
+    '<div class="st-sr-main"><div class="st-sr-head"><span class="st-badge '+badge.c+'">'+esc(badge.t)+'</span>'+
+    '<span class="st-sr-no">'+esc(x.no||subNo(x.id))+' · '+esc(x.submitAt||"")+'</span></div>'+
+    '<div class="st-sr-body"><b>'+esc(a?a.name:"活动")+'</b>'+(x.src==="管理员代录"?' <span class="st-badge gray">管理员代录</span>':'')+'<br>'+
+    '礼物时间 '+esc(x.giftTime||"未填")+(batchN>1?' · 同批 '+batchN+' 张':'')+'<br>'+
+    '钻石 '+(Number(x.diamonds)||0)+' · 票数 '+(Number(x.tickets)||0)+
+    (x.status==="通过"?' <span style="color:#3E8A57;font-weight:600">已计入</span>':'')+'</div>';
+  if(x.rejectReason) h+='<div class="st-sr-body" style="color:#C0453B">'+(x.status==="待补图"?"补图说明：":"驳回原因：")+esc(x.rejectReason)+'</div>';
+  if(x.applyModify) h+='<div class="st-sr-body" style="color:#B07A20">修改申请处理中：'+esc(x.applyModify)+'</div>';
+  if(x.reviewAt) h+='<div class="st-sr-body" style="color:var(--muted);font-size:10.5px">审核时间 '+esc(x.reviewAt)+'</div>';
+  h+='</div></div><div class="st-btnrow" style="margin-top:9px">';
+  if(x.status==="待审核"||x.status==="驳回"||x.status==="待补图"||x.status==="疑似重复"){
+    h+='<button class="st-btn sm" data-resub="'+esc(x.id)+'">重新提交</button>'+
+       '<button class="st-btn sm danger" data-del="'+esc(x.id)+'">删除</button>';
+  } else if(x.status==="通过"){
+    if(!x.applyModify) h+='<button class="st-btn sm" data-apply="'+esc(x.id)+'">申请修改</button>';
+  }
+  h+='</div></div>';
+  return h;
+}
+function statusBadge(st){
+  if(st==="通过") return {c:"pass",t:"已通过"};
+  if(st==="驳回") return {c:"reject",t:"已驳回"};
+  if(st==="待补图") return {c:"makeup",t:"待补图"};
+  if(st==="疑似重复") return {c:"dup",t:"疑似重复"};
+  return {c:"wait",t:"待审核"};
+}
+
+/* ---------- 匿名榜单（脱敏，不含手机号/抖音号/截图） ---------- */
+function rankPanel(){
+  var acts=arr(D.acts).filter(function(a){ return a&&a.showRank&&!a.archived; });
+  var h='';
+  acts.forEach(function(a){
+    var rows=[];
+    arr(D.users).forEach(function(u){
+      var s=sumFor(u.id,a.id);
+      if(s.valid>0 || s.diamonds>0 || s.tickets>0) rows.push({u:u,s:s});
+    });
+    rows.sort(function(x,y){ return (y.s.diamonds-x.s.diamonds)||(y.s.tickets-x.s.tickets); });
+    h+='<div class="st-card"><h3>'+esc(a.name)+' <small>匿名榜单</small></h3>';
+    if(!rows.length) h+='<div class="st-empty">暂无通过审核的数据</div>';
+    else rows.forEach(function(r,i){
+      var name=maskName(r.u.nick||("神秘人"+(r.u.mystery?"":"")));
+      h+='<div class="st-rankrow"><div class="st-rankname"><span class="st-rankno'+(i<3?" g":"")+'">'+(i+1)+'</span>'+
+        '<span>'+esc(name)+'</span></div><span><b style="color:var(--accent)">'+(r.s.diamonds)+'</b> 钻 · '+r.s.tickets+' 票</span></div>';
+    });
+    h+='<p class="st-sub" style="margin-top:9px">榜单已脱敏，不展示手机号、抖音号与原始截图。</p></div>';
+  });
+  if(!acts.length) h='<div class="st-card"><div class="st-empty"><div class="st-e-ic">🏆</div>当前活动未开启匿名榜单</div></div>';
+  return h;
+}
+function maskName(n){ n=String(n||""); if(n.length<=1) return n||"匿名"; return n.charAt(0)+"**"+(n.length>2?n.charAt(n.length-1):""); }
+
+/* ---------- 管理入口角标（仅管理员可见） ---------- */
+function adminCorner(){
+  if(!isAdmin()) return "";
+  return '<div class="st-sechead"><h3>管理员工具</h3></div>'+
+    '<div class="st-card"><div class="st-btnrow">'+
+    '<button class="st-btn primary" id="stAdmPanel">进入管理后台</button>'+
+    '<button class="st-btn" id="stSyncNow">同步云端</button>'+
+    '</div><p class="st-sub" style="margin-top:9px"><span class="st-syncdot" id="stSyncDot"></span>数据自动保存本机并同步云端。</p></div>';
+}
+
+/* ---------- 绑定访客事件 ---------- */
+function bindVisitor(){
+  var v=$("view"); if(!v) return;
+  Array.prototype.forEach.call(v.querySelectorAll("[data-gt]"),function(b){ b.onclick=function(){ V.gateTab=this.getAttribute("data-gt"); renderStats(); }; });
+  var enMystery=$("enMystery");
+  if(enMystery) enMystery.onchange=function(){ var w=$("enMysteryWrap"); if(w) w.style.display=this.checked?"":"none"; };
+  if($("enSubmit")) $("enSubmit").onclick=function(){
+    var nick=($("enNick").value||"").trim(), dy=($("enDy").value||"").trim(), phone=normPhone($("enPhone").value);
+    var mystery=!!(enMystery&&enMystery.checked);
+    if(!nick){ toast("请填写抖音昵称"); return; }
+    if(!phoneOK(phone)){ toast("请填写正确的 11 位手机号"); return; }
+    if(mystery){
+      var mid=($("enMysteryId").value||"").trim();
+      if(!mid){ toast("请填写神秘人账号昵称或抖音号"); return; }
+      dy=mid;
+    } else if(!dy){ toast("请填写抖音号"); return; }
+    var btn=this; btn.disabled=true; btn.textContent="请稍候…";
+    pull().then(function(){
+      var exist=findUserByPhone(phone);
+      if(exist){
+        // 手机号已登记：直接进入原账号，不重复建档、不覆盖原资料
+        setMe({uid:exist.id,nick:exist.nick,dy:exist.dy,phone:exist.phone,mystery:!!exist.mystery});
+        toast("该手机号已登记，已进入原账号");
+        V.tab="acts"; V.gateTab="reg"; renderStats(); return;
+      }
+      return commit(function(){
+        var u=ensureUser({nick:nick,dy:dy,phone:phone,mystery:mystery});
+        setMe({uid:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:!!u.mystery});
+      },"登记").then(function(){ toast("登记成功，编号 "+userNo((me()||{}).uid||"")); V.tab="acts"; renderStats(); });
+    });
+  };
+  if($("lgGo")) $("lgGo").onclick=function(){
+    var phone=normPhone($("lgPhone").value);
+    if(!phoneOK(phone)){ toast("请填写正确的 11 位手机号"); return; }
+    var btn=this; btn.disabled=true; btn.textContent="正在核对…";
+    pull().then(function(){
+      var u=findUserByPhone(phone);
+      if(!u){ btn.disabled=false; btn.textContent="进入我的记录"; toast("未找到该手机号，请先点「首次登记」"); return; }
+      setMe({uid:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:!!u.mystery});
+      toast("欢迎回来，"+(u.nick||"蝶友")); V.tab="acts"; V.actId=""; renderStats();
+    });
+  };
+  if($("stSwitch")) $("stSwitch").onclick=function(){
+    dialog({title:"切换登记账号",text:"输入已登记的手机号即可切换到该账号，原记录不会丢失。",input:true,inputLabel:"手机号",inputPlaceholder:"11位手机号",ok:"切换",onOk:function(phone){
+      phone=normPhone(phone);
+      if(!phoneOK(phone)){ toast("手机号不正确"); return; }
+      pull().then(function(){
+        var u=findUserByPhone(phone);
+        if(!u){ toast("该手机号尚未登记，请先登记"); return; }
+        setMe({uid:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:!!u.mystery});
+        toast("已切换"); V.tab="acts"; V.actId=""; V.resubId=""; renderStats();
+      });
+    }});
+  };
+  function doLogout(){
+    dialog({title:"退出本机登录",text:"仅清除本机保存的身份，不会删除任何提交记录；下次可用手机号直接登录。",ok:"退出",danger:true,onOk:function(){
+      clearMe(); V.actId=""; V.resubId=""; V.picked=[]; V.tab="acts"; V.gateTab="login"; renderStats(); toast("已退出本机登录");
+    }});
+  }
+  if($("stLogout")) $("stLogout").onclick=doLogout;
+  if($("stLogout2")) $("stLogout2").onclick=doLogout;
+  Array.prototype.forEach.call(v.querySelectorAll("[data-vt]"),function(b){ b.onclick=function(){ V.tab=this.getAttribute("data-vt"); V.actId=""; renderStats(); }; });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-act]"),function(b){ b.onclick=function(){ V.actId=this.getAttribute("data-act"); V.resubId=""; V.picked=[]; renderStats(); var u=$("view"); if(u) u.scrollTop=0; }; });
+  if($("stBack")) $("stBack").onclick=function(){ V.actId=""; V.resubId=""; V.picked=[]; V.tab="acts"; renderStats(); };
+  bindUpload();
+  Array.prototype.forEach.call(v.querySelectorAll("[data-resub]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-resub");
+    var s=arr(D.subs).filter(function(x){return x&&x.id===sid;})[0];
+    var a=arr(D.acts).filter(function(z){return z&&z.id===(s&&s.actId);})[0];
+    if(!a||!canSubmit(a)){ toast("该活动暂不可重新提交"); return; }
+    V.actId=a.id; V.resubId=s.id; V.picked=[]; renderStats();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-del]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-del");
+    dialog({title:"删除记录",text:"删除后将保留操作记录，不会无痕抹除。确定删除这条提交吗？",ok:"确认删除",danger:true,onOk:function(){
+      commit(function(){ var s=arr(D.subs).filter(function(x){return x&&x.id===sid;})[0]; if(!s) return;
+        logIt({actor:(me()||{}).phone||"访客",actId:s.actId,userId:s.userId,subId:s.id,action:"访客删除提交",before:JSON.stringify({status:s.status,no:s.no||subNo(s.id)}),reason:"访客自行删除"});
+        s.deleted=true; s.deleteReason="访客自行删除"; s.status="已删除"; s.upd=Date.now();
+      },"删除提交").then(function(){ toast("已删除"); renderStats(); });
+    }});
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-apply]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-apply");
+    dialog({title:"申请修改",input:true,inputLabel:"修改原因",inputPlaceholder:"说明需要修改的内容",text:"审核通过的截图不能自行删除。提交申请后由管理员处理。",ok:"提交申请",onOk:function(reason){
+      commit(function(){ var s=arr(D.subs).filter(function(x){return x&&x.id===sid;})[0]; if(!s) return;
+        s.applyModify=reason; s.applyAt=now(); s.upd=Date.now();
+        logIt({actor:(me()||{}).phone||"访客",actId:s.actId,userId:s.userId,subId:s.id,action:"申请修改",reason:reason});
+      },"申请修改").then(function(){ toast("申请已提交，等待管理员处理"); renderStats(); });
+    }});
+  };});
+  if($("stAdmPanel")) $("stAdmPanel").onclick=function(){ if(typeof A!=="undefined"){ A.tab="subs"; A.editAct=null; A.proxy=null; A.sel={}; A.filterAct=""; A.filterStatus=""; A.filterKw=""; } renderAdminPanel(); };
+  if($("stSyncNow")) $("stSyncNow").onclick=function(){
+    var dot=$("stSyncDot"); if(dot) dot.className="st-syncdot";
+    pull().then(function(){ return syncUp(); }).then(function(ok){ toast(ok?"已同步到云端":"云端暂不可达，已保存本机"); if(dot) dot.className="st-syncdot "+(ok?"ok":"fail"); });
+  };
+}
+
+function bindUpload(){
+  if(!V.actId) return;
+  function addFiles(fl){
+    var fs=Array.prototype.slice.call(fl||[]); if(!fs.length) return;
+    Promise.all(fs.map(function(f){ return compressImage(f,760,0.72); })).then(function(list){
+      var seen={}, added=0, skipped=0;
+      V.picked.forEach(function(p){ seen[p.hash]=1; });
+      list.forEach(function(d){
+        var h=hashStr(d);
+        if(seen[h]){ skipped++; return; }
+        seen[h]=1; V.picked.push({data:d,hash:h}); added++;
+      });
+      paintPicked();
+      if(skipped) toast(skipped+" 张重复图片已自动跳过");
+      else if(added>1) toast("已添加 "+added+" 张");
+    }).catch(function(){ toast("图片读取失败，请重试"); });
+  }
+  var file=$("stFile"), cam=$("stCam");
+  if(file) file.onchange=function(){ addFiles(file.files); file.value=""; };
+  if(cam) cam.onchange=function(){ addFiles(cam.files); cam.value=""; };
+  paintPicked();
+  if($("stNowTime")) $("stNowTime").onclick=function(){ var i=$("stGiftTime"); if(i){ i.value=now().replace(" ","T"); } };
+  if($("stSubmit")) $("stSubmit").onclick=doSubmit;
+}
+function paintPicked(){
+  var box=$("stShots"); if(!box) return;
+  box.innerHTML=V.picked.map(function(p,i){ return '<div class="st-shotprev"><img src="'+esc(p.data)+'"><i data-rm="'+i+'">×</i></div>'; }).join("")+
+    '<div class="st-shotpick" id="stAddShot"><b>＋</b>相册</div><div class="st-shotpick" id="stAddCam"><b>📷</b>拍照</div>';
+  var add=$("stAddShot"), cam=$("stAddCam");
+  if(add&&$("stFile")) add.onclick=function(){ $("stFile").click(); };
+  if(cam&&$("stCam")) cam.onclick=function(){ $("stCam").click(); };
+  Array.prototype.forEach.call(box.querySelectorAll("[data-rm]"),function(i){ i.onclick=function(){ V.picked.splice(parseInt(this.getAttribute("data-rm"),10),1); paintPicked(); }; });
+}
+function resetSubmitBtn(){
+  var btn=$("stSubmit"); if(btn){ btn.disabled=false; btn.textContent="提交审核"; }
+}
+function doSubmit(){
+  var m=me(); if(!m){ toast("请先登记"); return; }
+  var act=arr(D.acts).filter(function(a){return a&&a.id===V.actId;})[0];
+  if(!act||!canSubmit(act)){ toast("提交通道已关闭"); return; }
+  if(!V.picked.length){ toast("请至少添加一张截图"); return; }
+  var gt=($("stGiftTime").value||"").replace("T"," ");
+  if(!gt){ toast("请填写礼物发生时间"); return; }
+  if(gt<act.statStart || gt>act.statEnd){ toast("礼物时间不在本次活动统计区间内"); return; }
+  if(gt>addMin(now(),10)){ toast("礼物时间不能晚于当前时间"); return; }
+  if(!$("ckRecv").checked){ toast("请确认接收人为 "+(act.receiver||"T 点阿飞")); return; }
+  if(!$("ckTime").checked){ toast("请确认礼物时间在统计区间内"); return; }
+  if(!$("ckPage").checked){ toast("请确认截图与示例一致"); return; }
+  var btn=$("stSubmit"); if(btn){ btn.disabled=true; btn.textContent="校验中…"; }
+  var shots=V.picked.map(function(p){ return p.data; }), hashes=V.picked.map(function(p){ return p.hash; });
+  var isRe=!!V.resubId;
+  // 提交前先拉取云端最新，再按最新数据校验（防止并发/换设备时的重复与过期规则）
+  pull().then(function(){
+    var actNow=arr(D.acts).filter(function(a){return a&&a.id===V.actId;})[0];
+    if(!actNow||!canSubmit(actNow)){ resetSubmitBtn(); toast("提交通道已关闭"); return; }
+    if(gt<actNow.statStart || gt>actNow.statEnd){ resetSubmitBtn(); toast("礼物时间不在本次活动统计区间内"); return; }
+    // 全局查重：同一活动内，任何有效记录（含他人）使用过相同图片都不再受理，避免一图多计
+    var dupHash={};
+    arr(D.subs).forEach(function(s){ if(s&&!s.deleted&&s.actId===actNow.id&&s.hash&&s.id!==V.resubId) dupHash[s.hash]=1; });
+    for(var i=0;i<hashes.length;i++){
+      if(dupHash[hashes[i]]){ resetSubmitBtn(); toast("第 "+(i+1)+" 张截图已被提交过，请勿重复上传；如非本人提交请联系管理员"); return; }
+    }
+    return uploadAll(shots).then(function(refs){
+      var batch="B"+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+      var firstNo="";
+      return commit(function(){
+        var u=ensureUser({nick:m.nick,dy:m.dy,phone:m.phone,mystery:m.mystery});
+        var mm=me()||{};
+        if(mm.uid!==u.id || mm.nick!==u.nick || mm.dy!==u.dy || mm.phone!==u.phone){
+          setMe({uid:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:!!u.mystery});
+        }
+        if(isRe){ // 重新提交：把原记录作废，新建记录，原图保留
+          var old=arr(D.subs).filter(function(x){return x&&x.id===V.resubId;})[0];
+          if(old && !old.deleted){ old.deleted=true; old.deleteReason="重新提交作废"; old.status="已作废"; old.upd=Date.now(); }
+        }
+        refs.forEach(function(ref,i){
+          var sid=uid("s"), no="T-"+sid.slice(-4).toUpperCase();
+          if(!firstNo) firstNo=no;
+          D.subs.push({id:sid,no:no,batch:batch,actId:actNow.id,userId:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:u.mystery,
+            shot:{url:ref.url},hash:hashes[i],giftTime:gt,checkRecv:true,checkTime:true,checkPage:true,
+            status:"待审核",rejectReason:"",diamonds:0,tickets:0,note:"",deleted:false,src:"访客",
+            resubOf:isRe?V.resubId:"",reviewer:"",submitAt:now(),reviewAt:"",upd:Date.now()});
+        });
+        logIt({actor:m.phone||"访客",actId:actNow.id,userId:u.id,action:isRe?"重新提交":"提交截图",after:"批号 "+batch+"，共 "+refs.length+" 张",reason:(isRe?"重新提交 ":"上传 ")+refs.length+" 张"});
+      },"提交截图").then(function(){
+        toast("已提交 "+refs.length+" 条，编号 "+firstNo+(refs.length>1?" 等":""));
+        V.resubId=""; V.actId=""; V.picked=[]; V.tab="mine"; V.flash=""; renderStats();
+      });
+    });
+  }).catch(function(){
+    resetSubmitBtn(); toast("上传失败，请检查网络后重试");
+  });
+}
+function uploadAll(shots){
+  var done=0, total=shots.length;
+  return Promise.all(shots.map(function(d){
+    return uploadShot(d).then(function(ref){
+      done++;
+      var b=$("stSubmit"); if(b) b.textContent="上传中 "+done+"/"+total;
+      return ref;
+    });
+  }));
+}
+/* =====================================================================
+   管理端
+   ===================================================================== */
+var A={tab:"subs",filterAct:"",filterStatus:"",filterKw:"",editAct:null,actSamples:[],sel:{},logLimit:100,logKw:"",proxy:null,proxyImg:"",userKw:"",checkAct:""};
+var _dupIdx=null;
+function getDupIdx(){
+  if(_dupIdx) return _dupIdx;
+  var m={}; arr(D.subs).forEach(function(s){ if(s&&!s.deleted&&s.hash){ var k=s.actId+"|"+s.hash; (m[k]=m[k]||[]).push(s); } });
+  _dupIdx=m; return m;
+}
+function findAct(id){ return arr(D.acts).filter(function(a){return a&&a.id===id;})[0]; }
+function findSub(id){ return arr(D.subs).filter(function(x){return x&&x.id===id;})[0]; }
+function batchCount(x){ if(!x||!x.batch) return 1; return arr(D.subs).filter(function(z){return z&&!z.deleted&&z.batch===x.batch;}).length; }
+
+function renderAdminPanel(){
+  if(!isAdmin()){ renderStats(); return; }
+  var v=$("view"); if(!v) return;
+  _stView="admin";
+  _dupIdx=null;
+  try{ if(typeof V!=="undefined"){ V.actId=""; V.resubId=""; V.picked=[]; } }catch(e){}
+  var tabs='<div class="st-tabs many">'+
+    '<button data-at="subs" class="'+(A.tab==="subs"?"on":"")+'">审核台</button>'+
+    '<button data-at="check" class="'+(A.tab==="check"?"on":"")+'">核对</button>'+
+    '<button data-at="acts" class="'+(A.tab==="acts"?"on":"")+'">活动</button>'+
+    '<button data-at="users" class="'+(A.tab==="users"?"on":"")+'">用户</button>'+
+    '<button data-at="logs" class="'+(A.tab==="logs"?"on":"")+'">日志</button>'+
+  '</div>';
+  var body;
+  if(A.editAct) body=actEditor(A.editAct);
+  else if(A.proxy) body=proxyPanel();
+  else if(A.tab==="subs") body=auditPanel();
+  else if(A.tab==="check") body=checkPanel();
+  else if(A.tab==="acts") body=actsAdminPanel();
+  else if(A.tab==="users") body=usersPanel();
+  else body=logsPanel();
+  var kb=docKB();
+  v.innerHTML='<div class="st-hero"><h2>统计 · 管理</h2><p>活动礼物核验后台</p></div>'+
+    '<div class="st-btnrow" style="margin-bottom:10px"><button class="st-btn ghost sm" id="stBackVisitor">‹ 返回访客视图</button>'+
+    '<button class="st-btn sm" id="stAdmSync">同步云端</button></div>'+
+    tabs + body +
+    '<div class="st-sizebox'+(kb>85?" warn":"")+'">云端主数据约 '+kb+' KB（单文件上限约 100KB）'+(kb>85?' · 接近上限，请先导出备份并归档旧活动':'')+'</div>'+
+    '<div class="st-note">⚠️ 删除/作废/修改审核结果会记录操作日志并保留原始截图；归档不删除任何数据。<br>💾 免费云空间长期不写入会过期，请定期点「同步云端」并「导出备份 JSON」到本机留底。</div>';
+  bindAdmin();
+  hydrateShots();
+  statsAutoPull();
+}
+
+/* ---------- 审核台 ---------- */
+function matchKw(x,kw){
+  if(!kw) return true;
+  var u=arr(D.users).filter(function(z){ return z&&z.id===x.userId; })[0];
+  var s=((x.nick||"")+" "+(x.dy||"")+" "+(x.phone||"")+" "+(x.no||subNo(x.id))+" "+(x.batch||"")+" "+userNo(x.userId)+
+    (u?(" "+(u.nick||"")+" "+(u.dy||"")+" "+(u.phone||"")):"")).toLowerCase();
+  return s.indexOf(kw)>=0;
+}
+function auditFiltered(ignoreStatus){
+  var subs=arr(D.subs).filter(function(x){ return x && !x.deleted; });
+  if(A.filterAct) subs=subs.filter(function(x){ return x.actId===A.filterAct; });
+  if(A.filterKw){ var kw=A.filterKw.toLowerCase(); subs=subs.filter(function(x){ return matchKw(x,kw); }); }
+  if(!ignoreStatus && A.filterStatus){
+    var fs=A.filterStatus;
+    if(fs==="risk") subs=subs.filter(function(x){ return riskOf(x).length>0; });
+    else if(fs==="apply") subs=subs.filter(function(x){ return !!x.applyModify; });
+    else subs=subs.filter(function(x){ return x.status===fs; });
+  }
+  return subs;
+}
+function auditPanel(){
+  var base=auditFiltered(true);
+  var cnt={all:base.length,wait:0,makeup:0,dup:0,reject:0,pass:0,risk:0,apply:0};
+  base.forEach(function(x){
+    if(x.status==="待审核") cnt.wait++;
+    else if(x.status==="待补图") cnt.makeup++;
+    else if(x.status==="疑似重复") cnt.dup++;
+    else if(x.status==="驳回") cnt.reject++;
+    else if(x.status==="通过") cnt.pass++;
+    if(x.applyModify) cnt.apply++;
+    if(riskOf(x).length>0) cnt.risk++;
+  });
+  var acts=arr(D.acts);
+  var h='<div class="st-card"><h3>审核台 <small>共 '+base.length+' 条 · 通过 '+cnt.pass+'</small></h3>'+
+    '<div class="st-btnrow" style="margin-bottom:10px">'+
+      '<button class="st-btn sm primary" id="stProxyOpen">＋ 代录提交</button>'+
+      '<button class="st-btn sm" id="fExport">导出当前 CSV</button>'+
+      '<button class="st-btn sm" id="fSum">导出汇总 CSV</button>'+
+      '<button class="st-btn sm" id="fBackup">导出备份 JSON</button>'+
+    '</div>'+
+    '<div class="st-chips">'+
+      chipBtn("", "全部", cnt.all)+
+      chipBtn("待审核", "待审核", cnt.wait)+
+      chipBtn("待补图", "待补图", cnt.makeup)+
+      chipBtn("疑似重复", "疑似重复", cnt.dup)+
+      chipBtn("驳回", "驳回", cnt.reject)+
+      chipBtn("risk", "有风险", cnt.risk)+
+      chipBtn("apply", "申请修改", cnt.apply)+
+    '</div>'+
+    '<div class="st-filter">'+
+      '<select id="fAct"><option value="">全部活动</option>'+acts.map(function(a){return '<option value="'+esc(a.id)+'"'+(A.filterAct===a.id?" selected":"")+'>'+esc(a.name)+'</option>';}).join("")+'</select>'+
+      '<input id="fKw" placeholder="搜编号/昵称/抖音号/手机号" value="'+esc(A.filterKw||"")+'" style="flex:1;min-width:140px">'+
+    '</div>';
+  var subs=auditFiltered(false);
+  // 待审核优先，其次按提交时间倒序
+  var pri={"待审核":0,"疑似重复":1,"待补图":2,"驳回":3,"通过":4};
+  subs.sort(function(a,b){
+    var pa=(pri[a.status]==null?5:pri[a.status]), pb=(pri[b.status]==null?5:pri[b.status]);
+    return pa-pb || String(b.submitAt||"").localeCompare(String(a.submitAt||""));
+  });
+  // 清理已不在列表中的勾选
+  var vis={}; subs.forEach(function(x){ vis[x.id]=1; });
+  for(var k in A.sel){ if(!vis[k]) delete A.sel[k]; }
+  var selN=Object.keys(A.sel).length;
+  if(!subs.length) h+='<div class="st-empty">暂无符合条件的记录</div>';
+  else{
+    h+='<label class="st-chkline" style="margin:2px 0 10px"><input type="checkbox" id="chkAll" '+(selN&&selN===subs.length?"checked":"")+'><span class="st-mini">全选当前列表（可批量要求补图 / 驳回 / 标记重复）</span></label>';
+    h+='<div class="st-bulkbar" id="stBulk" style="'+(selN?"":"display:none")+'"><b id="stBulkN">已选 '+selN+' 条</b>'+
+      '<button class="st-btn sm" data-bulk="mk">批量要求补图</button>'+
+      '<button class="st-btn sm" data-bulk="rj">批量驳回</button>'+
+      '<button class="st-btn sm" data-bulk="dp">批量标记重复</button>'+
+      '<button class="st-btn sm ghost" id="stBulkClear">取消选择</button></div>';
+    subs.forEach(function(x){ h+=auditRow(x); });
+  }
+  h+='<p class="st-sub">审核建议：先看风险提示与示例图，再填本次核定钻石/票数后点「通过并计入」。只有「通过」且未作废的记录才进入汇总。</p></div>';
+  return h;
+}
+function chipBtn(val,label,n){
+  var on=A.filterStatus===val;
+  var cls="st-chip"+(on?" on":"")+((val==="risk"&&n)?" warn":"");
+  return '<button class="'+cls+'" data-fs="'+esc(val)+'">'+esc(label)+' <b>'+n+'</b></button>';
+}
+
+/* 风险识别：同时给审核台与「核对」页使用 */
+function riskOf(x){
+  var list=[];
+  if(!x) return list;
+  var act=findAct(x.actId);
+  if(!x.dy) list.push({c:"low",t:"缺少抖音号"});
+  if(x.mystery && !x.dy) list.push({c:"low",t:"神秘人未填账号"});
+  if(act && x.giftTime && ((act.statStart && x.giftTime<act.statStart)||(act.statEnd && x.giftTime>act.statEnd))){
+    list.push({c:"high",t:"礼物时间超出统计区间"});
+  }
+  if(x.giftTime && x.submitAt && toTs(x.giftTime)>toTs(x.submitAt)+10*60000){
+    list.push({c:"mid",t:"礼物时间晚于提交时间"});
+  }
+  if(x.hash){
+    var arrs=getDupIdx()[x.actId+"|"+x.hash]||[];
+    var same=arrs.filter(function(s){ return s.id!==x.id; });
+    if(same.length){
+      var names=same.slice(0,2).map(function(s){ return (s.no||subNo(s.id))+" "+maskName(s.nick||"匿名"); }).join("、");
+      list.push({c:"high",t:"同图重复：与 "+names+" 重复"});
+    }
+  }
+  if(x.giftTime && x.userId){
+    var gm=toMin(x.giftTime), near=0;
+    arr(D.subs).forEach(function(s){
+      if(!s||s.deleted||s.id===x.id||s.userId!==x.userId||s.actId!==x.actId||!s.giftTime) return;
+      if(x.batch && s.batch===x.batch) return;
+      if(Math.abs(toMin(s.giftTime)-gm)<=1) near++;
+    });
+    if(near>0) list.push({c:"low",t:"同用户同时间已有 "+near+" 条"});
+  }
+  if(x.applyModify) list.push({c:"mid",t:"有修改申请"});
+  return list;
+}
+function risksHTML(x){
+  var r=riskOf(x);
+  if(!r.length) return "";
+  return '<div>'+r.map(function(z){ return '<span class="st-risk '+z.c+'">'+esc(z.t)+'</span>'; }).join("")+'</div>';
+}
+
+function auditRow(x){
+  var a=findAct(x.actId);
+  var badge=statusBadge(x.status);
+  var sel=!!A.sel[x.id];
+  var passed=x.status==="通过";
+  var bn=batchCount(x);
+  var h='<div class="st-subrow'+(sel?" st-sel":"")+'"><div class="st-sr-flex">'+
+    '<label class="st-chkline" style="flex:0 0 auto"><input type="checkbox" data-chk="'+esc(x.id)+'"'+(sel?" checked":"")+'></label>'+
+    shotImgHTML((x.shot&&x.shot.url)||"","st-thumb lg","截图")+
+    '<div class="st-sr-main"><div class="st-sr-head"><span class="st-badge '+badge.c+'">'+esc(badge.t)+'</span>'+
+    '<span class="st-sr-no">'+esc(x.no||subNo(x.id))+' · '+esc(x.submitAt||"")+'</span></div>'+
+    '<div class="st-sr-body"><b>'+esc(x.nick||"未填")+'</b> '+(x.mystery?'<span class="st-badge gray">神秘人</span>':'')+' '+
+    '<span class="st-sr-no">'+esc(userNo(x.userId))+'</span><br>'+
+    esc(x.dy||"无抖音号")+' · '+esc(x.phone||"")+'<br>'+
+    esc(a?a.name:"活动")+' · 礼物 '+esc(x.giftTime||"未填")+(bn>1?' · 同批 '+bn+' 张':'')+
+    (x.src==="管理员代录"?' · <span class="st-badge gray">代录</span>':'')+'</div>'+
+    risksHTML(x);
+  if(x.applyModify) h+='<div class="st-sr-body" style="color:#B07A20">申请修改：'+esc(x.applyModify)+'（'+esc(x.applyAt||"")+'）</div>';
+  if(x.rejectReason) h+='<div class="st-sr-body" style="color:#C0453B">'+(x.status==="待补图"?"补图说明：":"原因：")+esc(x.rejectReason)+'</div>';
+  if(x.reviewAt) h+='<div class="st-sr-body" style="color:var(--muted);font-size:10.5px">上次审核 '+esc(x.reviewAt)+(x.reviewer?' · '+esc(x.reviewer):'')+'</div>';
+  h+='</div></div>';
+  if(!passed){
+    h+='<div class="st-inline">'+
+      '<label>钻石 <input type="number" min="0" step="1" inputmode="numeric" id="dia_'+esc(x.id)+'" value="'+(Number(x.diamonds)||0)+'"></label>'+
+      '<label>票数 <input type="number" min="0" step="1" inputmode="numeric" id="tic_'+esc(x.id)+'" value="'+(Number(x.tickets)||0)+'"></label>'+
+      '<button class="st-btn sm primary" data-apv="'+esc(x.id)+'">通过并计入</button>'+
+    '</div>';
+  }else{
+    h+='<div class="st-sr-body">钻石 <b>'+(Number(x.diamonds)||0)+'</b> · 票数 <b>'+(Number(x.tickets)||0)+'</b> · <span style="color:#3E8A57;font-weight:600">已计入汇总</span></div>';
+  }
+  h+='<div class="st-btnrow" style="margin-top:9px">'+
+    '<button class="st-btn sm" data-rj="'+esc(x.id)+'">驳回</button>'+
+    '<button class="st-btn sm" data-mk="'+esc(x.id)+'">要求补图</button>'+
+    '<button class="st-btn sm" data-dp="'+esc(x.id)+'">标记重复</button>'+
+    (passed?'<button class="st-btn sm" data-ed="'+esc(x.id)+'">调整数据</button>':'')+
+    (x.applyModify?'<button class="st-btn sm" data-hm="'+esc(x.id)+'">处理申请</button>':'')+
+    '<button class="st-btn sm ghost" data-sameuser="'+esc(x.userId)+'" data-kw="'+esc(x.phone||x.nick||"")+'">该用户全部</button>'+
+    '<button class="st-btn sm danger" data-void="'+esc(x.id)+'">作废</button>'+
+  '</div></div>';
+  return h;
+}
+
+/* ---------- 活动配置 ---------- */
+function actsAdminPanel(){
+  var pri={"进行中":0,"补传中":1,"未开启":2,"已关闭":3,"已归档":4};
+  var acts=arr(D.acts).slice().sort(function(a,b){
+    var pa=pri[actStatus(a)]==null?9:pri[actStatus(a)], pb=pri[actStatus(b)]==null?9:pri[actStatus(b)];
+    return pa-pb || String(b.created||"").localeCompare(String(a.created||""));
+  });
+  var h='<div class="st-card"><div class="st-btnrow"><button class="st-btn primary block" id="stNewAct">＋ 创建新活动</button></div>'+
+    '<p class="st-sub">复制旧活动可沿用时间设置与示例图，只需改名称和日期，适合每月重复开活动。</p></div>';
+  if(!acts.length) return h+'<div class="st-card"><div class="st-empty">还没有活动，点上方创建</div></div>';
+  acts.forEach(function(a){
+    var st=actStatus(a);
+    var rows=arr(D.subs).filter(function(s){return s&&s.actId===a.id&&!s.deleted;});
+    var wait=rows.filter(function(s){return s.status==="待审核";}).length;
+    var s=sumFor(null,a.id);
+    h+='<div class="st-card st-act"><div class="st-act-top"><div>'+
+      '<div class="st-act-name">'+esc(a.name)+' '+(a.archived?'<span class="st-badge arch">已归档</span>':'')+'</div>'+
+      '<div class="st-meta">礼物统计：<b>'+esc(a.statStart)+'</b> 至 <b>'+esc(a.statEnd)+'</b><br>'+
+      '提交：<b>'+esc(a.submitStart)+'</b> 至 <b>'+esc(a.submitEnd)+'</b><br>'+
+      '接收人：<b>'+esc(a.receiver||"T 点阿飞")+'</b> · 状态 <b>'+esc(st)+'</b></div></div>'+
+      '<span class="st-badge '+s.c+'">'+esc(st)+'</span></div>'+
+      '<div class="st-infobar" style="margin-top:9px">提交 <b>'+rows.length+'</b> · 待审 <b>'+wait+'</b> · 通过 <b>'+s.valid+'</b> · 钻石 <b>'+s.diamonds+'</b> · 票数 <b>'+s.tickets+'</b></div>'+
+      '<div class="st-meta" style="margin-top:4px">可见 '+(a.visible?"开":"关")+' · 提交 '+(a.allowSubmit===false?"关":"开")+' · 补传 '+(a.allowMakeup===false?"关":"开")+' · 榜单 '+(a.showRank?"开":"关")+'</div>'+
+      (arr(a.samples).length?'<div class="st-samples">'+a.samples.map(function(u){return shotImgHTML(u,'','示例');}).join("")+'</div>':'')+
+      '<div class="st-btnrow" style="margin-top:11px">'+
+        '<button class="st-btn sm" data-ae="'+esc(a.id)+'">编辑</button>'+
+        '<button class="st-btn sm" data-acopy="'+esc(a.id)+'">复制</button>'+
+        '<button class="st-btn sm" data-avis="'+esc(a.id)+'">'+(a.visible?"设隐藏":"设可见")+'</button>'+
+        '<button class="st-btn sm" data-arch="'+esc(a.id)+'">'+(a.archived?"取消归档":"归档")+'</button>'+
+      '</div></div>';
+  });
+  return h;
+}
+function actEditor(act){
+  var isNew=!act.id;
+  var a=act;
+  return '<div class="st-card"><h3>'+(isNew?"创建新活动":"编辑活动")+'</h3>'+
+    '<div class="st-field"><label>活动名称</label><input id="aeName" value="'+esc(a.name||"")+'" placeholder="如：12月礼物冲榜"></div>'+
+    '<div class="st-field"><label>接收人（判断礼物是否计入的核心标准）</label><input id="aeReceiver" value="'+esc(a.receiver||"T 点阿飞")+'"></div>'+
+    '<div class="st-row2">'+
+      '<div class="st-field"><label>礼物统计开始</label><input id="aeStatS" type="datetime-local" value="'+esc(dtLocal(a.statStart))+'"></div>'+
+      '<div class="st-field"><label>礼物统计结束</label><input id="aeStatE" type="datetime-local" value="'+esc(dtLocal(a.statEnd))+'"></div>'+
+    '</div>'+
+    '<div class="st-row2">'+
+      '<div class="st-field"><label>提交开始</label><input id="aeSubS" type="datetime-local" value="'+esc(dtLocal(a.submitStart))+'"></div>'+
+      '<div class="st-field"><label>提交结束</label><input id="aeSubE" type="datetime-local" value="'+esc(dtLocal(a.submitEnd))+'"></div>'+
+    '</div>'+
+    '<div class="st-sub">礼物统计时间决定礼物是否计入；提交时间决定粉丝何时可上传。两者独立，可延长/缩短。</div>'+
+    '<div class="st-sechead"><h3>示例图</h3></div>'+
+    '<div class="st-shots" id="aeSamples">'+A.actSamples.map(function(u,i){return '<div class="st-shotprev"><img src="'+esc(u)+'"><i data-srm="'+i+'">×</i></div>';}).join("")+
+      '<div class="st-shotpick" id="aeAdd"><b>＋</b>示例图</div></div>'+
+    '<input type="file" id="aeFile" accept="image/*" multiple style="display:none">'+
+    '<div class="st-sechead"><h3>权限</h3></div>'+
+    '<label class="st-checkline"><input type="checkbox" id="aeVisible" '+(a.visible!==false?"checked":"")+'><span>访客<b>可见</b>该活动</span></label>'+
+    '<label class="st-checkline"><input type="checkbox" id="aeSubmit" '+(a.allowSubmit!==false?"checked":"")+'><span>允许访客<b>提交</b>截图</span></label>'+
+    '<label class="st-checkline"><input type="checkbox" id="aeMakeup" '+(a.allowMakeup!==false?"checked":"")+'><span>补传期允许<b>补图</b></span></label>'+
+    '<label class="st-checkline"><input type="checkbox" id="aeRank" '+(a.showRank?"checked":"")+'><span>显示<b>匿名榜单</b>（脱敏）</span></label>'+
+    '<div class="st-field" style="margin-top:10px"><label>状态（自动 / 手动指定）</label><select id="aeStatus">'+
+      ["自动","未开启","进行中","补传中","已关闭"].map(function(s){return '<option value="'+s+'"'+((a.status||"自动")===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select></div>'+
+    '<div class="st-btnrow" style="margin-top:10px">'+
+      '<button class="st-btn primary" id="aeSave">保存活动</button>'+
+      '<button class="st-btn ghost" id="aeCancel">取消</button>'+
+    '</div></div>';
+}
+function dtLocal(s){ if(!s) return ""; return String(s).replace(" ","T").slice(0,16); }
+
+/* ---------- 核对（按用户汇总 + 异常清单） ---------- */
+function checkPanel(){
+  var scope=A.checkAct||"";
+  var acts=arr(D.acts);
+  var rows=[], tot={sub:0,valid:0,wait:0,other:0,diamonds:0,tickets:0};
+  arr(D.users).forEach(function(u){
+    var all=arr(D.subs).filter(function(s){ return s&&!s.deleted&&s.userId===u.id&&(!scope||s.actId===scope); });
+    if(!all.length) return;
+    var s=sumFor(u.id, scope||null);
+    var subN=all.length, valid=s.valid, wait=s.wait, other=subN-valid-wait;
+    rows.push({u:u,sub:subN,valid:valid,wait:wait,other:other,diamonds:s.diamonds,tickets:s.tickets});
+    tot.sub+=subN; tot.valid+=valid; tot.wait+=wait; tot.other+=other; tot.diamonds+=s.diamonds; tot.tickets+=s.tickets;
+  });
+  rows.sort(function(a,b){ return (b.diamonds-a.diamonds)||(b.tickets-a.tickets)||String(a.u.nick||"").localeCompare(String(b.u.nick||"")); });
+  var h='<div class="st-card"><h3>核对 <small>通过口径：仅「通过」且未作废</small></h3>'+
+    '<div class="st-filter">'+
+      '<select id="ckAct"><option value="">全部活动</option>'+acts.map(function(a){return '<option value="'+esc(a.id)+'"'+(scope===a.id?" selected":"")+'>'+esc(a.name)+'</option>';}).join("")+'</select>'+
+      '<button class="st-btn sm" id="ckSum">导出汇总 CSV</button>'+
+      '<button class="st-btn sm" id="ckBackup">备份 JSON</button>'+
+    '</div>';
+  if(!rows.length) h+='<div class="st-empty">当前范围暂无提交数据</div>';
+  else{
+    h+='<div class="st-infobar">共 <b>'+rows.length+'</b> 位 · 提交 <b>'+tot.sub+'</b> · 通过 <b>'+tot.valid+'</b> · 待审 <b>'+tot.wait+'</b> · 钻石 <b>'+tot.diamonds+'</b> · 票数 <b>'+tot.tickets+'</b></div>';
+    rows.forEach(function(r){
+      h+='<div class="st-subrow"><div class="st-sr-head">'+
+        '<div><b style="font-size:13px;color:var(--ink)">'+esc(r.u.nick||"未填")+'</b>'+(r.u.mystery?' <span class="st-badge gray">神秘人</span>':'')+' <span class="st-sr-no">'+esc(userNo(r.u.id))+'</span></div>'+
+        '<span class="st-btnrow" style="margin:0"><button class="st-btn sm" data-copyu="'+esc(r.u.id)+'">复制</button><button class="st-btn sm" data-cku="'+esc(r.u.id)+'">明细</button></span></div>'+
+        '<div class="st-sr-body">'+esc(r.u.dy||"无抖音号")+' · '+esc(r.u.phone||"未填手机")+'</div>'+
+        '<div class="st-sr-body">提交 <b>'+r.sub+'</b> · 通过 <b>'+r.valid+'</b> · 待审 <b>'+r.wait+'</b> · 其他 <b>'+r.other+'</b></div>'+
+        '<div class="st-sr-body">钻石 <b style="color:var(--accent)">'+r.diamonds+'</b> · 票数 <b style="color:var(--accent)">'+r.tickets+'</b></div>'+
+      '</div>';
+    });
+    h+='<p class="st-sub">「其他」= 驳回 / 待补图 / 疑似重复 / 待处理；均不计入钻石与票数。</p>';
+  }
+  h+='</div>';
+  // 异常清单
+  var abn=[];
+  arr(D.subs).forEach(function(x){
+    if(!x||x.deleted) return;
+    if(scope && x.actId!==scope) return;
+    var r=riskOf(x).filter(function(z){ return z.c==="high" || z.t==="礼物时间晚于提交时间" || z.t==="缺少抖音号" || z.t==="神秘人未填账号" || z.t.indexOf("同用户同时间已有")===0; });
+    if(r.length) abn.push({x:x,r:r});
+  });
+  h+='<div class="st-card"><h3>异常清单 <small>共 '+abn.length+' 条 · 建议优先核对</small></h3>';
+  if(!abn.length) h+='<div class="st-empty">没有发现时间越界、重复图等异常</div>';
+  else abn.slice(0,60).forEach(function(o){
+    var a=findAct(o.x.actId);
+    h+='<div class="st-abn"><div><b>'+esc(o.x.no||subNo(o.x.id))+' · '+esc(o.x.nick||"未填")+'</b>（'+esc(a?a.name:"活动")+' · '+esc(statusBadge(o.x.status).t)+'）<br>'+
+      '礼物 '+esc(o.x.giftTime||"未填")+' · 钻 '+(Number(o.x.diamonds)||0)+' 票 '+(Number(o.x.tickets)||0)+
+      o.r.map(function(z){ return '<span class="st-risk '+z.c+'">'+esc(z.t)+'</span>'; }).join("")+'</div>'+
+      '<button class="st-btn sm" data-goaudit="'+esc(o.x.id)+'">去审核</button></div>';
+  });
+  if(abn.length>60) h+='<p class="st-sub">仅显示前 60 条，更多请在审核台用「有风险」筛选查看。</p>';
+  h+='</div>';
+  return h;
+}
+function userCheckText(u,scope){
+  var subs=arr(D.subs).filter(function(s){ return s&&!s.deleted&&s.userId===u.id&&(!scope||s.actId===scope); })
+    .sort(function(a,b){ return String(a.giftTime||"").localeCompare(String(b.giftTime||"")); });
+  var s=sumFor(u.id, scope||null);
+  var lines=["【统计核对】"+(u.nick||"未填")+(u.mystery?"（神秘人）":"")+" 编号 "+userNo(u.id)];
+  lines.push("抖音号：@"+(u.dy||"未填")+"  手机："+(u.phone||"未填"));
+  lines.push("合计：有效截图 "+s.valid+" 张 · 钻石 "+s.diamonds+" · 票数 "+s.tickets+"（待审 "+s.wait+" / 驳回 "+s.reject+" / 待补图 "+s.makeup+"）");
+  lines.push("—— 明细 ——");
+  subs.forEach(function(x){
+    var a=findAct(x.actId);
+    lines.push((x.no||subNo(x.id))+" | "+(a?a.name:"活动")+" | 礼物 "+x.giftTime+" | "+x.status+" | 钻 "+(Number(x.diamonds)||0)+" 票 "+(Number(x.tickets)||0)+" | 提交 "+x.submitAt+(x.rejectReason?(" | "+x.rejectReason):""));
+  });
+  return lines.join("\n");
+}
+
+/* ---------- 用户表 ---------- */
+function usersPanel(){
+  var kw=(A.userKw||"").toLowerCase();
+  var users=arr(D.users).filter(function(u){
+    if(!kw) return true;
+    return ((u.nick||"")+" "+(u.dy||"")+" "+(u.phone||"")+" "+userNo(u.id)).toLowerCase().indexOf(kw)>=0;
+  });
+  var h='<div class="st-card"><div class="st-filter" style="margin-bottom:0">'+
+    '<input id="uKw" placeholder="搜昵称/抖音号/手机号/编号" value="'+esc(A.userKw||"")+'" style="flex:1;min-width:150px">'+
+  '</div><p class="st-sub" style="margin-top:8px">共 '+users.length+' 位登记用户。修改手机号/抖音号/昵称后，历史记录仍归属同一用户编号。</p></div>';
+  if(!users.length) return h+'<div class="st-card"><div class="st-empty">暂无匹配的登记用户</div></div>';
+  users.forEach(function(u){
+    var s=sumFor(u.id,null);
+    h+='<div class="st-card"><h3>'+esc(u.nick||"未填")+' '+(u.mystery?'<span class="st-badge gray">神秘人</span>':'')+' <small>'+esc(userNo(u.id))+' · '+esc(u.dy||"无抖音号")+'</small></h3>'+
+      '<div class="st-sub">手机 '+esc(u.phone||"")+' · 首次 '+esc(u.firstAt||"")+' · 最近 '+esc(u.lastAt||"")+'</div>'+
+      '<div class="st-statgrid" style="margin-top:10px">'+statBox(s.diamonds,"钻石")+statBox(s.tickets,"票数")+statBox(s.valid,"有效图")+'</div>'+
+      '<div class="st-sub" style="margin-top:8px">待审 '+s.wait+' · 驳回 '+s.reject+' · 待补图 '+s.makeup+' · 疑似重复 '+s.dup+'</div>'+
+      '<div class="st-btnrow" style="margin-top:10px"><button class="st-btn sm" data-uedit="'+esc(u.id)+'">修改资料</button>'+
+      '<button class="st-btn sm" data-ukw="'+esc(u.phone||u.nick||"")+'">查看提交</button>'+
+      '<button class="st-btn sm" data-uproxy="'+esc(u.id)+'">代录提交</button></div></div>';
+  });
+  return h;
+}
+
+/* ---------- 日志表 ---------- */
+function logsPanel(){
+  var kw=(A.logKw||"").toLowerCase();
+  var logs=arr(D.logs).filter(function(l){
+    if(!kw) return true;
+    return ((l.actor||"")+" "+(l.action||"")+" "+(l.reason||"")+" "+(l.before||"")+" "+(l.after||"")).toLowerCase().indexOf(kw)>=0;
+  }).sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+  var h='<div class="st-card"><h3>操作日志 <small>共 '+logs.length+' 条</small></h3>'+
+    '<div class="st-filter"><input id="lKw" placeholder="搜操作类型 / 操作人 / 原因" value="'+esc(A.logKw||"")+'" style="flex:1;min-width:150px"></div>';
+  if(!logs.length) h+='<div class="st-empty">暂无操作记录</div>';
+  else logs.slice(0,A.logLimit).forEach(function(l){
+    h+='<div class="st-logrow"><b>['+esc(l.at)+'] '+esc(l.actor)+'</b> · '+esc(l.action)+'<br>'+
+      (l.reason?('原因：'+esc(l.reason)+'<br>'):'')+
+      (l.before?('前：'+esc(String(l.before).slice(0,160))+'<br>'):'')+
+      (l.after?('后：'+esc(String(l.after).slice(0,160))):'')+'</div>';
+  });
+  if(logs.length>A.logLimit) h+='<div class="st-btnrow" style="margin-top:10px"><button class="st-btn sm block" id="lMore">加载更多（还有 '+(logs.length-A.logLimit)+' 条）</button></div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---------- 管理员代录 ---------- */
+function proxyPanel(){
+  var acts=arr(D.acts).filter(function(a){ return a && !a.archived; });
+  if(!acts.length) return '<div class="st-card"><div class="st-empty">还没有可代录的活动，请先在「活动」中创建</div><div class="st-btnrow"><button class="st-btn ghost" id="pxCancel">返回</button></div></div>';
+  var p=A.proxy||{};
+  var pre=p.prefill||{};
+  var actSel=p.actId||A.checkAct||acts[0].id;
+  return '<div class="st-card"><h3>管理员代录 <small>用于粉丝线下/私信提交</small></h3>'+
+    '<div class="st-field"><label>活动</label><select id="pxAct">'+acts.map(function(a){return '<option value="'+esc(a.id)+'"'+(actSel===a.id?" selected":"")+'>'+esc(a.name)+'</option>';}).join("")+'</select></div>'+
+    '<div class="st-field"><label>手机号（已登记则自动匹配，未登记则新建）</label><input id="pxPhone" type="tel" inputmode="numeric" maxlength="16" value="'+esc(pre.phone||"")+'"></div>'+
+    '<div class="st-proxyhint" id="pxMatch"></div>'+
+    '<div class="st-row2"><div class="st-field"><label>抖音昵称</label><input id="pxNick" value="'+esc(pre.nick||"")+'"></div>'+
+    '<div class="st-field"><label>抖音号</label><input id="pxDy" value="'+esc(pre.dy||"")+'"></div></div>'+
+    '<label class="st-checkline"><input type="checkbox" id="pxMystery" '+(pre.mystery?"checked":"")+'><span>神秘人账号</span></label>'+
+    '<div class="st-field"><label>截图（1 张）</label><input type="file" id="pxFile" accept="image/*"></div>'+
+    '<div class="st-shots" id="pxPrev"></div>'+
+    '<div class="st-field" style="margin-top:12px"><label>礼物时间</label><input id="pxTime" type="datetime-local" value="'+esc(p.time||"")+'"></div>'+
+    '<div class="st-row2"><div class="st-field"><label>本次核定钻石</label><input id="pxDia" type="number" min="0" step="1" inputmode="numeric" value="0"></div>'+
+    '<div class="st-field"><label>本次核定票数</label><input id="pxTic" type="number" min="0" step="1" inputmode="numeric" value="0"></div></div>'+
+    '<div class="st-field"><label>备注（选填）</label><input id="pxNote" placeholder="如：粉丝私信补录"></div>'+
+    '<div class="st-btnrow"><button class="st-btn primary" id="pxSave">保存并计入</button><button class="st-btn ghost" id="pxCancel">取消</button></div>'+
+    '<p class="st-sub">代录记录直接标记为「通过」并计入汇总，来源记为管理员代录，同时写入操作日志并保留截图。</p>'+
+  '</div>';
+}
+
+/* ---------- 导出 ---------- */
+function exportCSV(){
+  var subs=auditFiltered(false).slice().sort(function(a,b){ return String(b.submitAt||"").localeCompare(String(a.submitAt||"")); });
+  var rows=[["提交编号","批次","活动","用户编号","用户昵称","抖音号","手机号","是否神秘人","来源","礼物时间","状态","钻石","票数","提交时间","审核人","审核时间","是否计入","驳回/备注"]];
+  subs.forEach(function(x){
+    var a=findAct(x.actId);
+    rows.push([x.no||subNo(x.id),x.batch||"",a?a.name:"",userNo(x.userId),x.nick||"",x.dy||"",x.phone||"",x.mystery?"是":"否",x.src||"访客",x.giftTime||"",x.status||"",
+      Number(x.diamonds)||0,Number(x.tickets)||0,x.submitAt||"",x.reviewer||"",x.reviewAt||"",x.status==="通过"?"是":"否",x.rejectReason||x.note||""]);
+  });
+  var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob); var a=document.createElement("a");
+  a.href=url; a.download="统计明细-"+now().replace(/[: ]/g,"")+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode)a.parentNode.removeChild(a); },500);
+  try{ commit(function(){ logIt({actor:"管理员",action:"导出筛选明细 CSV",after:"共 "+subs.length+" 条"}); },"导出"); }catch(e){}
+  toast("已导出当前筛选（"+subs.length+" 条）");
+}
+function exportSummaryCSV(){
+  var scope=(A.tab==="check")?(A.checkAct||""):(A.filterAct||"");
+  var rows=[["用户编号","昵称","抖音号","手机号","是否神秘人","活动","提交数","通过数","待审核","其他","钻石","票数"]];
+  arr(D.users).forEach(function(u){
+    arr(D.acts).forEach(function(a){
+      if(scope && a.id!==scope) return;
+      var all=arr(D.subs).filter(function(s){ return s&&!s.deleted&&s.userId===u.id&&s.actId===a.id; });
+      if(!all.length) return;
+      var s=sumFor(u.id,a.id);
+      var other=all.length-s.valid-s.wait;
+      rows.push([userNo(u.id),u.nick||"",u.dy||"",u.phone||"",u.mystery?"是":"否",a.name||"",all.length,s.valid,s.wait,other,s.diamonds,s.tickets]);
+    });
+  });
+  var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob); var a=document.createElement("a");
+  a.href=url; a.download="统计汇总-"+now().replace(/[: ]/g,"")+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode)a.parentNode.removeChild(a); },500);
+  try{ commit(function(){ logIt({actor:"管理员",action:"导出汇总 CSV",after:scope?("活动 "+scope):"全部活动"}); },"导出汇总"); }catch(e){}
+  toast("已导出汇总 CSV");
+}
+function exportBackup(){
+  try{
+    var doc={app:"音趣小馆-统计备份",v:2,exportedAt:now(),meta:{acts:arr(D.acts).length,users:arr(D.users).length,subs:arr(D.subs).length,logs:arr(D.logs).length,kb:docKB()},acts:arr(D.acts),users:arr(D.users),subs:arr(D.subs),logs:arr(D.logs)};
+    var blob=new Blob([JSON.stringify(doc,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob); var a=document.createElement("a");
+    a.href=url; a.download="统计备份-"+now().replace(/[: ]/g,"")+".json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode)a.parentNode.removeChild(a); },500);
+    try{ commit(function(){ logIt({actor:"管理员",action:"导出备份 JSON",after:"记录 "+arr(D.subs).length+" 条"}); },"导出备份"); }catch(e){}
+    toast("已导出备份 JSON（截图文件另存于云空间）");
+  }catch(e){ toast("导出失败"); }
+}
+/* ---------- 管理端事件绑定 ---------- */
+function bindAdmin(){
+  var v=$("view"); if(!v) return;
+  if($("stBackVisitor")) $("stBackVisitor").onclick=function(){ renderStats(); };
+  if($("stAdmSync")) $("stAdmSync").onclick=function(){
+    var self=this; self.disabled=true; self.textContent="同步中…";
+    pull().then(function(){ return syncUp(); }).then(function(ok){
+      self.disabled=false; self.textContent="同步云端";
+      toast(ok?"已同步到云端":"云端暂不可达，已保存本机");
+      renderAdminPanel();
+    });
+  };
+  Array.prototype.forEach.call(v.querySelectorAll("[data-at]"),function(b){ b.onclick=function(){ A.tab=this.getAttribute("data-at"); A.editAct=null; A.proxy=null; A.sel={}; renderAdminPanel(); }; });
+
+  // 审核台：快捷筛选 / 搜索 / 选择 / 批量
+  Array.prototype.forEach.call(v.querySelectorAll("[data-fs]"),function(b){ b.onclick=function(){ A.filterStatus=this.getAttribute("data-fs")||""; A.sel={}; renderAdminPanel(); }; });
+  if($("fAct")) $("fAct").onchange=function(){ A.filterAct=this.value; A.sel={}; renderAdminPanel(); };
+  if($("fKw")){ $("fKw").onchange=function(){ A.filterKw=this.value.trim(); A.sel={}; renderAdminPanel(); };
+    $("fKw").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); A.filterKw=this.value.trim(); A.sel={}; renderAdminPanel(); } }; }
+  if($("chkAll")) $("chkAll").onchange=function(){
+    var on=this.checked;
+    Array.prototype.forEach.call(v.querySelectorAll("[data-chk]"),function(cb){ cb.checked=on; var id=cb.getAttribute("data-chk"); if(on) A.sel[id]=1; else delete A.sel[id]; });
+    syncBulkUI();
+  };
+  Array.prototype.forEach.call(v.querySelectorAll("[data-chk]"),function(cb){ cb.onchange=function(){
+    var id=this.getAttribute("data-chk");
+    if(this.checked) A.sel[id]=1; else delete A.sel[id];
+    syncBulkUI();
+  }; });
+  if($("stBulkClear")) $("stBulkClear").onclick=function(){ A.sel={}; renderAdminPanel(); };
+  Array.prototype.forEach.call(v.querySelectorAll("[data-bulk]"),function(b){ b.onclick=function(){
+    var k=this.getAttribute("data-bulk");
+    if(k==="mk") doBulk("mk","批量要求补图");
+    else if(k==="rj") doBulk("rj","批量驳回");
+    else doBulk("dp","批量标记重复");
+  }; });
+  if($("fExport")) $("fExport").onclick=exportCSV;
+  if($("fSum")) $("fSum").onclick=exportSummaryCSV;
+  if($("fBackup")) $("fBackup").onclick=exportBackup;
+
+  // 通过并计入（卡片内直接填钻石/票数）
+  Array.prototype.forEach.call(v.querySelectorAll("[data-apv]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-apv"); var s=findSub(sid); if(!s||s.deleted) return;
+    var dEl=$("dia_"+sid), tEl=$("tic_"+sid);
+    var d=normDigits(dEl?dEl.value:0), t=normDigits(tEl?tEl.value:0);
+    var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets});
+    function apply(){
+      commit(function(){
+        s.status="通过"; s.diamonds=d; s.tickets=t; s.rejectReason="";
+        s.reviewAt=now(); s.reviewer="管理员"; s.applyModify=""; s.applyAt=""; s.upd=Date.now();
+        logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"通过并计入",before:before,after:JSON.stringify({status:"通过",diamonds:d,tickets:t,no:s.no||subNo(s.id)})});
+      },"通过审核").then(function(){ toast("已通过并计入汇总"); renderAdminPanel(); });
+    }
+    if(d===0&&t===0){
+      dialog({title:"确认通过",text:"钻石与票数均为 0，确认通过这条记录吗？",ok:"确认通过",onOk:apply});
+      return;
+    }
+    apply();
+  };});
+
+  // 审核动作（需填写原因）
+  bindAct("rj","驳回",function(s,reason){ s.status="驳回"; s.rejectReason=reason; s.reviewAt=now(); s.reviewer="管理员"; },"驳回原因",true);
+  bindAct("mk","要求补图",function(s,reason){ s.status="待补图"; s.rejectReason=reason; s.reviewAt=now(); s.reviewer="管理员"; },"补图说明",true);
+  bindAct("dp","标记疑似重复",function(s,reason){ s.status="疑似重复"; s.rejectReason=reason; s.reviewAt=now(); s.reviewer="管理员"; },"重复说明",true);
+
+  // 调整数据（已通过记录，必须填原因）
+  Array.prototype.forEach.call(v.querySelectorAll("[data-sameuser]"),function(b){ b.onclick=function(){
+    A.filterKw=this.getAttribute("data-kw")||""; A.filterStatus=""; A.sel={}; renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-ed]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-ed"); var s=findSub(sid); if(!s) return;
+    var mask=makeDataDialog(s);
+    mask.querySelector('[data-x="ok"]').onclick=function(){
+      var d=mask.querySelector("#edDia").value.trim(), t=mask.querySelector("#edTic").value.trim(), n=mask.querySelector("#edNote").value.trim();
+      var reason=mask.querySelector("#edReason").value.trim();
+      if(!reason){ toast("请填写修改原因"); return; }
+      var dv=normDigits(d), tv=normDigits(t);
+      var before=JSON.stringify({diamonds:s.diamonds,tickets:s.tickets,note:s.note});
+      if(mask.parentNode) mask.parentNode.removeChild(mask);
+      commit(function(){
+        s.diamonds=dv; s.tickets=tv; s.note=n; s.reviewAt=now(); s.reviewer="管理员"; s.upd=Date.now();
+        logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"调整数据",before:before,after:JSON.stringify({diamonds:dv,tickets:tv,note:n}),reason:reason});
+      },"调整数据").then(function(){ toast(s.status==="通过"?"已调整，汇总已更新":"已调整（该记录未通过，暂不计入）"); renderAdminPanel(); });
+    };
+  };});
+
+  // 处理申请修改
+  Array.prototype.forEach.call(v.querySelectorAll("[data-hm]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-hm");
+    dialog({title:"处理修改申请",text:"处理后将清除申请标记，原截图与审核记录保留。如需改数据请用「调整数据」。",ok:"标记已处理",onOk:function(){
+      commit(function(){ var s=findSub(sid); if(!s) return;
+        logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"处理修改申请",reason:s.applyModify||""});
+        s.applyModify=""; s.applyAt=""; s.upd=Date.now();
+      },"处理申请").then(function(){ toast("已处理"); renderAdminPanel(); });
+    }});
+  };});
+
+  // 作废（必须原因 + 二次确认 + 保留原图）
+  Array.prototype.forEach.call(v.querySelectorAll("[data-void]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-void"); var s=findSub(sid); if(!s) return;
+    dialog({title:"作废记录",input:true,inputLabel:"作废原因（必填）",inputPlaceholder:"如：截图重复/无效/涉及隐私",
+      html:'即将作废 <b>'+esc(s.nick||"用户")+'</b> 的提交（'+esc(s.no||subNo(s.id))+'）。<br>原始截图会保留留底，记录仅逻辑作废，可在日志追溯。',
+      ok:"确认作废",danger:true,onOk:function(reason){
+        commit(function(){ var before=JSON.stringify({status:s.status,deleted:s.deleted});
+          s.deleted=true; s.deleteReason=reason; s.status="已作废"; s.upd=Date.now();
+          logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"作废记录",before:before,after:JSON.stringify({status:s.status,deleted:true}),reason:reason});
+        },"作废记录").then(function(){ toast("已作废并记录日志"); renderAdminPanel(); });
+      }});
+  };});
+
+  // 代录提交
+  if($("stProxyOpen")) $("stProxyOpen").onclick=function(){
+    A.proxy={prefill:{},time:now().replace(" ","T"),actId:A.filterAct||""}; A.proxyImg=""; A.editAct=null; renderAdminPanel();
+  };
+  bindProxy();
+
+  // 活动配置
+  if($("stNewAct")) $("stNewAct").onclick=function(){
+    A.editAct={name:"",receiver:"T 点阿飞",statStart:"",statEnd:"",submitStart:"",submitEnd:"",samples:[],visible:true,allowSubmit:true,allowMakeup:true,showRank:false,status:"自动"};
+    A.actSamples=[]; renderAdminPanel();
+  };
+  Array.prototype.forEach.call(v.querySelectorAll("[data-ae]"),function(b){ b.onclick=function(){
+    var id=this.getAttribute("data-ae"); var a=findAct(id); if(!a) return;
+    A.editAct=JSON.parse(JSON.stringify(a)); A.actSamples=arr(a.samples).slice(); renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-acopy]"),function(b){ b.onclick=function(){
+    var id=this.getAttribute("data-acopy"); var orig=findAct(id); if(!orig) return;
+    var cp=JSON.parse(JSON.stringify(orig));
+    delete cp.id; cp.name=(orig.name||"活动")+"（副本）"; cp.archived=false; cp.status="自动"; cp.created=""; cp.updated=""; cp.rev=0;
+    A.editAct=cp; A.actSamples=arr(orig.samples).slice(); A.tab="acts"; A.proxy=null; renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-avis]"),function(b){ b.onclick=function(){
+    var id=this.getAttribute("data-avis");
+    commit(function(){ var a=findAct(id); if(!a) return; a.visible=!a.visible; a.rev=Date.now(); logIt({actor:"管理员",actId:id,action:"切换可见",after:a.visible?"可见":"隐藏"}); },"切换可见").then(function(){ renderAdminPanel(); });
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-arch]"),function(b){ b.onclick=function(){
+    var id=this.getAttribute("data-arch"); var a=findAct(id); if(!a) return;
+    var willArch=!a.archived;
+    dialog({title:willArch?"归档活动":"取消归档",text:willArch?"归档后活动进入历史，数据全部保留，仍可导出与复核。":"恢复活动为进行状态。",ok:willArch?"确认归档":"恢复",onOk:function(){
+      commit(function(){ a.archived=willArch; a.rev=Date.now(); logIt({actor:"管理员",actId:id,action:willArch?"归档活动":"取消归档"}); },"归档").then(function(){ toast(willArch?"已归档，数据完整保留":"已恢复"); renderAdminPanel(); });
+    }});
+  };});
+  // 示例图上传
+  if($("aeAdd")&&$("aeFile")){ $("aeAdd").onclick=function(){ $("aeFile").click(); };
+    $("aeFile").onchange=function(){ var fs=Array.prototype.slice.call(this.files||[]); if(!fs.length) return; var self=this;
+      toast("正在上传示例图…");
+      Promise.all(fs.map(function(f){ return compressImage(f,900,0.75).then(function(d){ return uploadShot(d); }).then(function(ref){ return ref.url; }); }))
+        .then(function(urls){ A.actSamples=A.actSamples.concat(urls); self.value=""; paintAeSamples(); bindAeDel(); hydrateShots(); toast("示例图已添加"); })
+        .catch(function(){ self.value=""; toast("图片上传失败，请重试"); });
+    };
+  }
+  paintAeSamples(); bindAeDel();
+  if($("aeSave")) $("aeSave").onclick=saveAct;
+  if($("aeCancel")) $("aeCancel").onclick=function(){ A.editAct=null; A.actSamples=[]; renderAdminPanel(); };
+
+  // 用户卡片
+  if($("uKw")){ $("uKw").onchange=function(){ A.userKw=this.value.trim(); renderAdminPanel(); };
+    $("uKw").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); A.userKw=this.value.trim(); renderAdminPanel(); } }; }
+  Array.prototype.forEach.call(v.querySelectorAll("[data-ukw]"),function(b){ b.onclick=function(){
+    A.filterKw=this.getAttribute("data-ukw")||""; A.filterAct=""; A.filterStatus=""; A.tab="subs"; A.editAct=null; A.proxy=null; A.sel={}; renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-uproxy]"),function(b){ b.onclick=function(){
+    var uidv=this.getAttribute("data-uproxy"); var u=arr(D.users).filter(function(x){return x&&x.id===uidv;})[0]; if(!u) return;
+    A.proxy={prefill:{phone:u.phone||"",nick:u.nick||"",dy:u.dy||"",mystery:!!u.mystery},time:now().replace(" ","T"),actId:A.checkAct||""};
+    A.proxyImg=""; renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-uedit]"),function(b){ b.onclick=function(){
+    var uidv=this.getAttribute("data-uedit"); var u=arr(D.users).filter(function(x){return x&&x.id===uidv;})[0]; if(!u) return;
+    var mask=makeUserDialog(u);
+    mask.querySelector('[data-x="ok"]').onclick=function(){
+      var nick=mask.querySelector("#udNick").value.trim(), dy=mask.querySelector("#udDy").value.trim(), phone=normPhone(mask.querySelector("#udPhone").value);
+      var reason=mask.querySelector("#udReason").value.trim();
+      if(!phoneOK(phone)){ toast("请填写正确的 11 位手机号"); return; }
+      var other=findUserByPhone(phone);
+      if(other && other.id!==u.id){ toast("该手机号已被其他用户使用"); return; }
+      if(!reason){ toast("请填写修改原因"); return; }
+      var before=JSON.stringify({nick:u.nick,dy:u.dy,phone:u.phone});
+      if(mask.parentNode) mask.parentNode.removeChild(mask);
+      commit(function(){
+        u.nick=nick; u.dy=dy; u.phone=phone; u.lastAt=now(); u.rev=Date.now();
+        logIt({actor:"管理员",userId:u.id,action:"修改用户资料",before:before,after:JSON.stringify({nick:nick,dy:dy,phone:phone}),reason:reason});
+      },"修改用户").then(function(){ toast("已修改"); renderAdminPanel(); });
+    };
+  };});
+
+  // 核对页
+  if($("ckAct")) $("ckAct").onchange=function(){ A.checkAct=this.value; renderAdminPanel(); };
+  if($("ckSum")) $("ckSum").onclick=exportSummaryCSV;
+  if($("ckBackup")) $("ckBackup").onclick=exportBackup;
+  Array.prototype.forEach.call(v.querySelectorAll("[data-copyu]"),function(b){ b.onclick=function(){
+    var uidv=this.getAttribute("data-copyu"); var u=arr(D.users).filter(function(x){return x&&x.id===uidv;})[0]; if(!u) return;
+    copyText(userCheckText(u,A.checkAct));
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-cku]"),function(b){ b.onclick=function(){
+    var uidv=this.getAttribute("data-cku"); var u=arr(D.users).filter(function(x){return x&&x.id===uidv;})[0]; if(!u) return;
+    A.tab="subs"; A.filterAct=A.checkAct; A.filterStatus=""; A.filterKw=u.phone||u.nick||""; A.sel={}; renderAdminPanel();
+  };});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-goaudit]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-goaudit"); var s=findSub(sid); if(!s) return;
+    A.tab="subs"; A.filterAct=s.actId; A.filterStatus=""; A.filterKw=s.phone||""; A.sel={}; renderAdminPanel();
+    toast("已定位到该用户，编号 "+(s.no||subNo(s.id)));
+  };});
+
+  // 日志页
+  if($("lKw")){ $("lKw").onchange=function(){ A.logKw=this.value.trim(); renderAdminPanel(); };
+    $("lKw").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); A.logKw=this.value.trim(); renderAdminPanel(); } }; }
+  if($("lMore")) $("lMore").onclick=function(){ A.logLimit+=100; renderAdminPanel(); };
+}
+
+function syncBulkUI(){
+  var n=Object.keys(A.sel).length;
+  var bar=$("stBulk"); if(bar) bar.style.display=n?"":"none";
+  var lab=$("stBulkN"); if(lab) lab.textContent="已选 "+n+" 条";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chk]"),function(cb){
+    var row=cb.closest?cb.closest(".st-subrow"):null;
+    if(row){ if(cb.checked) row.classList.add("st-sel"); else row.classList.remove("st-sel"); }
+  });
+  var all=document.querySelectorAll("[data-chk]"), chk=$("chkAll");
+  if(chk){ var c=0; Array.prototype.forEach.call(all,function(x){ if(x.checked) c++; }); chk.checked=all.length>0&&c===all.length; }
+}
+function doBulk(kind,title){
+  var ids=Object.keys(A.sel); if(!ids.length){ toast("请先勾选记录"); return; }
+  dialog({title:title,text:"将对选中的 <b>"+ids.length+"</b> 条记录执行「"+title+"」，原因会写入每条操作日志。",input:true,inputLabel:title+"原因（必填）",inputPlaceholder:"请填写原因",ok:"确认"+title,danger:true,onOk:function(rs){
+    commit(function(){
+      ids.forEach(function(id){
+        var s=findSub(id); if(!s||s.deleted) return;
+        var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,no:s.no||subNo(s.id)});
+        if(kind==="rj"){ s.status="驳回"; s.rejectReason=rs; }
+        else if(kind==="mk"){ s.status="待补图"; s.rejectReason=rs; }
+        else { s.status="疑似重复"; s.rejectReason=rs; }
+        s.reviewAt=now(); s.reviewer="管理员"; s.upd=Date.now();
+        logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:title,before:before,after:JSON.stringify({status:s.status}),reason:rs});
+      });
+    },title).then(function(){ A.sel={}; toast(title+"完成（"+ids.length+" 条）"); renderAdminPanel(); });
+  }});
+}
+
+function bindProxy(){
+  if(!A.proxy) return;
+  if($("pxCancel")) $("pxCancel").onclick=function(){ A.proxy=null; A.proxyImg=""; renderAdminPanel(); };
+  function matchUser(){
+    var ph=normPhone($("pxPhone").value);
+    var u=findUserByPhone(ph);
+    var tip=$("pxMatch");
+    if(u){
+      if($("pxNick")) $("pxNick").value=u.nick||"";
+      if($("pxDy")) $("pxDy").value=u.dy||"";
+      if($("pxMystery")) $("pxMystery").checked=!!u.mystery;
+      if(tip){ tip.textContent="✓ 已匹配登记用户："+(u.nick||"未填")+"（"+userNo(u.id)+"），资料以现有为准"; tip.className="st-proxyhint on"; }
+    } else if(tip){ tip.textContent="未匹配到登记用户，保存时将按填写资料自动新建"; tip.className="st-proxyhint on"; }
+  }
+  if($("pxPhone")) $("pxPhone").onchange=matchUser;
+  if($("pxPhone") && $("pxPhone").value) matchUser();
+  if($("pxFile")) $("pxFile").onchange=function(){
+    var f=(this.files||[])[0]; if(!f) return;
+    compressImage(f,760,0.72).then(function(d){
+      A.proxyImg=d; A.proxyHash=hashStr(d);
+      var box=$("pxPrev"); if(box) box.innerHTML='<div class="st-shotprev"><img src="'+esc(d)+'"></div>';
+    }).catch(function(){ toast("图片读取失败，请重试"); });
+  };
+  if($("pxPrev") && A.proxyImg){ $("pxPrev").innerHTML='<div class="st-shotprev"><img src="'+esc(A.proxyImg)+'"></div>'; }
+  if($("pxSave")) $("pxSave").onclick=function(){
+    var btn=this;
+    var actId=$("pxAct").value; var act=findAct(actId);
+    if(!act){ toast("请选择活动"); return; }
+    var phone=normPhone($("pxPhone").value);
+    if(!phoneOK(phone)){ toast("请填写正确的 11 位手机号"); return; }
+    var exist=findUserByPhone(phone);
+    var nick,dy,mystery;
+    if(exist){ nick=exist.nick; dy=exist.dy; mystery=!!exist.mystery; }
+    else{
+      nick=($("pxNick").value||"").trim(); dy=($("pxDy").value||"").trim(); mystery=!!($("pxMystery")&&$("pxMystery").checked);
+      if(!nick){ toast("请填写抖音昵称"); return; }
+      if(!dy){ toast("请填写抖音号"); return; }
+    }
+    if(!A.proxyImg){ toast("请选择一张截图"); return; }
+    var gt=($("pxTime").value||"").replace("T"," ");
+    if(!gt){ toast("请填写礼物时间"); return; }
+    if(gt<act.statStart || gt>act.statEnd){ toast("礼物时间不在该活动统计区间内"); return; }
+    if(gt>addMin(now(),10)){ toast("礼物时间不能晚于当前时间"); return; }
+    var d=normDigits($("pxDia").value), t=normDigits($("pxTic").value), note=($("pxNote").value||"").trim();
+    var h=A.proxyHash||hashStr(A.proxyImg);
+    btn.disabled=true; btn.textContent="正在上传…";
+    uploadShot(A.proxyImg).then(function(ref){
+      return pull().then(function(){
+        var dup=arr(D.subs).filter(function(s){return s&&!s.deleted&&s.actId===act.id&&s.hash===h;})[0];
+        if(dup){ btn.disabled=false; btn.textContent="保存并计入"; toast("该截图已存在（"+(dup.no||subNo(dup.id))+"），请勿重复代录"); return; }
+        var sid=uid("s"), no="T-"+sid.slice(-4).toUpperCase();
+        var batch="B"+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+        return commit(function(){
+          var u=ensureUser({nick:nick,dy:dy,phone:phone,mystery:mystery});
+          D.subs.push({id:sid,no:no,batch:batch,actId:act.id,userId:u.id,nick:u.nick,dy:u.dy,phone:u.phone,mystery:u.mystery,
+            shot:{url:ref.url},hash:h,giftTime:gt,checkRecv:true,checkTime:true,checkPage:true,status:"通过",rejectReason:"",
+            diamonds:d,tickets:t,note:note,deleted:false,src:"管理员代录",resubOf:"",reviewer:"管理员",submitAt:now(),reviewAt:now(),upd:Date.now()});
+          logIt({actor:"管理员",actId:act.id,userId:u.id,subId:sid,action:"管理员代录",after:JSON.stringify({no:no,nick:u.nick,diamonds:d,tickets:t,giftTime:gt}),reason:note||"管理员代录"});
+        },"管理员代录").then(function(){
+          toast("已代录并计入汇总，编号 "+no);
+          A.proxy=null; A.proxyImg=""; A.tab="subs"; A.filterAct=""; A.filterStatus=""; A.filterKw=phone; A.sel={}; renderAdminPanel();
+        });
+      });
+    }).catch(function(){ btn.disabled=false; btn.textContent="保存并计入"; toast("代录失败，请检查网络后重试"); });
+  };
+}
+
+function bindAct(prefix,title,fn,needReason,danger){
+  var v=$("view"); if(!v) return;
+  Array.prototype.forEach.call(v.querySelectorAll("[data-"+prefix+"]"),function(b){ b.onclick=function(){
+    var sid=this.getAttribute("data-"+prefix); var s=findSub(sid); if(!s) return;
+    var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason});
+    function apply(reason){
+      commit(function(){ fn(s,reason); s.upd=Date.now(); logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:title,before:before,after:JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason}),reason:reason||""}); },title)
+        .then(function(){ toast(title+"成功"); renderAdminPanel(); });
+    }
+    if(needReason) dialog({title:title,input:true,inputLabel:needReason,inputPlaceholder:"请填写"+needReason,ok:"确认",danger:!!danger,onOk:apply});
+    else dialog({title:title,text:"确认执行「"+title+"」？",ok:"确认",onOk:function(){apply("");}});
+  };});
+}
+function makeDataDialog(s){
+  var mask=document.createElement("div"); mask.className="st-mask show";
+  mask.innerHTML='<div class="st-dialog"><h4>调整统计数据</h4>'+
+    '<div class="st-field"><label>钻石数</label><input id="edDia" type="number" min="0" step="1" value="'+(Number(s.diamonds)||0)+'"></div>'+
+    '<div class="st-field"><label>有效票数</label><input id="edTic" type="number" min="0" step="1" value="'+(Number(s.tickets)||0)+'"></div>'+
+    '<div class="st-field"><label>备注</label><input id="edNote" value="'+esc(s.note||"")+'"></div>'+
+    '<div class="st-field"><label>修改原因（必填）</label><input id="edReason" placeholder="为什么调整"></div>'+
+    '<div class="st-dacts"><button class="st-btn" data-x="cancel">取消</button><button class="st-btn primary" data-x="ok">保存</button></div></div>';
+  document.body.appendChild(mask);
+  mask.querySelector('[data-x="cancel"]').onclick=function(){ if(mask.parentNode)mask.parentNode.removeChild(mask); };
+  return mask;
+}
+function makeUserDialog(u){
+  var mask=document.createElement("div"); mask.className="st-mask show";
+  mask.innerHTML='<div class="st-dialog"><h4>修改用户资料</h4>'+
+    '<div class="st-field"><label>抖音昵称</label><input id="udNick" value="'+esc(u.nick||"")+'"></div>'+
+    '<div class="st-field"><label>抖音号</label><input id="udDy" value="'+esc(u.dy||"")+'"></div>'+
+    '<div class="st-field"><label>手机号</label><input id="udPhone" type="tel" inputmode="numeric" maxlength="16" value="'+esc(u.phone||"")+'"></div>'+
+    '<div class="st-field"><label>修改原因（必填）</label><input id="udReason" placeholder="为什么修改"></div>'+
+    '<div class="st-dacts"><button class="st-btn" data-x="cancel">取消</button><button class="st-btn primary" data-x="ok">保存</button></div></div>';
+  document.body.appendChild(mask);
+  mask.querySelector('[data-x="cancel"]').onclick=function(){ if(mask.parentNode)mask.parentNode.removeChild(mask); };
+  return mask;
+}
+function paintAeSamples(){
+  var box=$("aeSamples"); if(!box) return;
+  var n=A.actSamples.length;
+  box.innerHTML=A.actSamples.map(function(u,i){
+    return '<div class="st-shotprev">'+shotImgHTML(u,'','示例')+'<i data-srm="'+i+'">×</i>'+
+      (i>0?'<b class="st-mv l" data-smvl="'+i+'" title="前移">‹</b>':'')+
+      (i<n-1?'<b class="st-mv r" data-smvr="'+i+'" title="后移">›</b>':'')+'</div>';
+  }).join("")+
+    '<div class="st-shotpick" id="aeAdd"><b>＋</b>示例图</div>';
+  hydrateShots();
+}
+function bindAeDel(){
+  var box=$("aeSamples"); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-srm]"),function(i){ i.onclick=function(){ A.actSamples.splice(parseInt(this.getAttribute("data-srm"),10),1); paintAeSamples(); bindAeDel(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-smvl]"),function(b){ b.onclick=function(){
+    var i=parseInt(this.getAttribute("data-smvl"),10); if(i<=0) return;
+    var t=A.actSamples[i-1]; A.actSamples[i-1]=A.actSamples[i]; A.actSamples[i]=t; paintAeSamples(); bindAeDel();
+  }; });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-smvr]"),function(b){ b.onclick=function(){
+    var i=parseInt(this.getAttribute("data-smvr"),10); if(i>=A.actSamples.length-1) return;
+    var t=A.actSamples[i+1]; A.actSamples[i+1]=A.actSamples[i]; A.actSamples[i]=t; paintAeSamples(); bindAeDel();
+  }; });
+  if($("aeAdd")&&$("aeFile")) $("aeAdd").onclick=function(){ $("aeFile").click(); };
+}
+function saveAct(){
+  var name=($("aeName").value||"").trim();
+  if(!name){ toast("请填写活动名称"); return; }
+  var statS=($("aeStatS").value||"").replace("T"," "), statE=($("aeStatE").value||"").replace("T"," ");
+  var subS=($("aeSubS").value||"").replace("T"," "), subE=($("aeSubE").value||"").replace("T"," ");
+  if(!statS||!statE){ toast("请填写礼物统计起止时间"); return; }
+  if(statE<=statS){ toast("礼物统计结束时间需晚于开始时间"); return; }
+  if(!subS||!subE){ toast("请填写提交起止时间"); return; }
+  if(subE<=subS){ toast("提交结束时间需晚于开始时间"); return; }
+  var isNew=!A.editAct.id;
+  var a=A.editAct;
+  var orig=isNew?null:findAct(a.id);
+  var before=orig?JSON.stringify({name:orig.name,statStart:orig.statStart,statEnd:orig.statEnd,submitStart:orig.submitStart,submitEnd:orig.submitEnd}):"";
+  a.name=name; a.receiver=($("aeReceiver").value||"T 点阿飞").trim()||"T 点阿飞";
+  a.statStart=statS; a.statEnd=statE; a.submitStart=subS; a.submitEnd=subE;
+  a.samples=A.actSamples.slice();
+  a.visible=$("aeVisible").checked; a.allowSubmit=$("aeSubmit").checked; a.allowMakeup=$("aeMakeup").checked; a.showRank=$("aeRank").checked;
+  a.status=$("aeStatus").value; a.updated=now(); a.rev=Date.now();
+  if(isNew){ a.id=uid("act"); a.created=now(); a.archived=false; }
+  commit(function(){
+    if(isNew) D.acts.push(a);
+    else { for(var i=0;i<D.acts.length;i++){ if(D.acts[i]&&D.acts[i].id===a.id){ D.acts[i]=a; break; } } }
+    logIt({actor:"管理员",actId:a.id,action:isNew?"创建活动":"编辑活动",before:before,after:JSON.stringify({name:a.name,statStart:a.statStart,statEnd:a.statEnd,submitStart:a.submitStart,submitEnd:a.submitEnd,visible:a.visible})});
+  },isNew?"创建活动":"编辑活动").then(function(){ toast(isNew?"活动已创建":"已保存"); A.editAct=null; A.actSamples=[]; A.tab="acts"; renderAdminPanel(); });
+}
+
+/* ---------- 本机历史回滚（管理端隐藏入口） ---------- */
+function maybeHist(){
+  var h=jload(KEY_HIST,[]);
+  if(!h.length) return;
+  dialog({title:"本机历史留底",text:"共 "+h.length+" 份（最近在前）。回滚会用历史版本覆盖当前统计数据的本机副本并重新同步。确定回滚到最新一份吗？",ok:"回滚",danger:true,onOk:function(){
+    try{ D=JSON.parse(h[h.length-1].snap); jsave(KEY_DATA,D); syncUp().then(function(){ toast("已回滚并同步"); renderAdminPanel(); }); }catch(e){ toast("回滚失败"); }
+  }});
+}
+
+/* ---------- 模块初始化 ---------- */
+function boot(){
+  loadLocal();
+  // 暴露给路由
+  window.renderStats=renderStats;
+  window.__STATS__={
+    render:renderStats, pull:pull, sync:syncUp,
+    data:function(){ return D; },
+    hist:maybeHist
+  };
+  /* 停留在统计页时定期拉取云端：管理员不刷新也能看到新提交、访客也能看到最新审核结果 */
+  try{
+    setInterval(function(){ if((location.hash||"")==="#stats") statsAutoPull(); }, 20000);
+  }catch(e){}
+}
+boot();
 })();
 </script>
 </body>
