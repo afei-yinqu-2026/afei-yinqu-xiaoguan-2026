@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 16:02"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 16:20"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -4551,7 +4551,9 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .vs-foot span{font-size:10.5px;color:var(--muted);line-height:1.5;min-width:0}
 .vs-mini{padding:6px 12px !important;font-size:11px !important;flex:0 0 auto}
 .vs-logwrap{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.vs-logtitle{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.3px;margin-bottom:6px}
+.vs-logtitle{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.3px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vs-logtitle .vs-logtt{min-width:0;flex:1}
+.vs-logs.all{max-height:min(58vh,460px)}
 .vs-logtitle small{font-weight:400;color:var(--muted);font-size:9.5px;margin-left:5px;letter-spacing:0}
 .vs-logs{max-height:196px;overflow-y:auto}
 .vs-logrow{display:flex;align-items:center;gap:8px;padding:6px 9px;margin-bottom:4px;border-radius:10px;background:var(--chip);border:1px solid var(--line)}
@@ -14283,7 +14285,7 @@ setTimeout(function(){ try{ visitFetchIP(); }catch(e){} }, 300);
    IP 与城市只有管理页能看到，访客本人看不到。网络失败不外露、不影响使用。 */
 var VISIT_CLOUD={id:'miQjUCmy6ClKAP',key:'Dtu8IHIcVRejWBhxOPujDe3pVQfDEU0F',url:'https://jsonstorage.com/miQjUCmy6ClKAP'};
 var KEY_VISIT_DAY='afei_visit_day_v1', KEY_VISIT_CACHE='afei_visit_cache_v1';
-var visitState={doc:null}, visitPending=null, visitAdminLoading=null;
+var visitState={doc:null}, visitPending=null, visitAdminLoading=null, visitAllOpen=false;
 function visitP2(n){ return (n<10?'0':'')+n; }
 function visitDayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+visitP2(d.getMonth()+1)+'-'+visitP2(d.getDate()); }
 function visitStamp(){
@@ -14364,8 +14366,21 @@ function visitIsHuman(ip,dv){
 }
 /* 记一次：先拿 IP（最多等 2.5 秒）→ 读云端 → 统计按设备天 +1、明细按「型号+IP」去重只更新时间 → 写回。
    同一个人（手机型号 + 公网 IP 都相同）在明细里只保留一条，时间更新为最后一次来访，不反复堆记录。 */
+/* 管理员本人、主人设备（解锁过管理员密码的手机/电脑）、测试设备（本机 afei_test_device_v1=1，或网址带 ?test=1 / #test=1）
+   都不计入访客记录：既不加今日/累计，也不写最近来访明细。 */
+function visitIsSelf(){
+  try{
+    if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()) return true;
+    if(localStorage.getItem("afei_owner_device_v1")==="1") return true;
+    if(localStorage.getItem("afei_test_device_v1")==="1") return true;
+    if(/[?&#](test|测试)=1(&|$)/i.test(String(location.search||"")+String(location.hash||""))) return true;
+  }catch(e){}
+  return false;
+}
 function visitReport(){
   if(visitPending) return visitPending;
+  /* 测试账号 / 管理员本人 / 主人设备：一律不计入访客记录 */
+  if(visitIsSelf()) return Promise.resolve(false);
   var ipWait = new Promise(function(res){
     var waited=0, step=250;
     (function poll(){
@@ -14431,9 +14446,34 @@ function visitCardHTML(){
     '</div>'+
     '<div class="vs-bars" id="vsBars"></div>'+
     '<div class="vs-foot"><span id="vsState">正在读取今日访客…</span><button type="button" class="btn ghost vs-mini" id="vsRefresh">刷新</button></div>'+
-    '<div class="vs-logwrap"><div class="vs-logtitle">最近来访 <small>同一人只留一条 · 显示最后访问时间</small></div><div id="vsLogs" class="vs-logs"><div class="field-hint">正在读取…</div></div></div>'+
-    '<div class="field-hint" style="margin-top:8px">同一个手机型号 + 同一个公网 IP 算同一个人，只保留一条，时间是他<b>最后一次来访</b>，不会反复堆记录。自动记 IP、城市、型号；拿不到 IP 时只按型号判断。仅你能看到，访客本人看不到。不记姓名、手机号、设备号。机器人、爬虫、无头浏览器、云服务器（如腾讯云）的访问会<b>自动过滤</b>，不计数也不登记。</div>'+
+    '<div class="vs-logwrap">'+
+      '<div class="vs-logtitle">'+
+        '<span class="vs-logtt" id="vsLogTitle">最近来访 <small>同一人只留一条 · 显示最后访问时间</small></span>'+
+        '<button type="button" class="btn ghost vs-mini" id="vsToggleAll" aria-expanded="false">展开当天全部访客</button>'+
+      '</div>'+
+      '<div id="vsLogs" class="vs-logs"><div class="field-hint">正在读取…</div></div>'+
+    '</div>'+
+    '<div class="field-hint" style="margin-top:8px">同一个手机型号 + 同一个公网 IP 算同一个人，只保留一条，时间是他<b>最后一次来访</b>，不会反复堆记录。自动记 IP、城市、型号；拿不到 IP 时只按型号判断。仅你能看到，访客本人看不到。不记姓名、手机号、设备号。机器人、爬虫、无头浏览器、云服务器（如腾讯云）的访问会<b>自动过滤</b>；管理员本人、主人手机和测试设备的访问也<b>不计数、不登记</b>。点「展开当天全部访客」可看今天所有真人访客。</div>'+
   '</div>';
+}
+/* 当天全部真人访客：明细里时间落在今天的记录（同一人只留一条，时间已更新为最后一次来访）。
+   测试账号 / 管理员本人 / 主人设备从不写入明细；旧版本遗留的机器记录在读取时也会被 visitIsBotLog 清掉。 */
+function visitTodayLogs(doc){
+  var t=visitDayStr();
+  return (doc.logs||[]).filter(function(x){
+    return x && !visitIsBotLog(x) && String(x.t||'').slice(0,10)===t;
+  }).slice().reverse();
+}
+function visitLogRowHTML(x){
+  var tm=String(x.t||'');
+  var dev=String(x.model||'未知设备');
+  var osn=String(x.os||'');
+  var ic=x.type==='phone'?'📱':(x.type==='tablet'?'📟':'💻');
+  var ip=String(x.ip||'');
+  var place=[x.country,x.region,x.city].filter(function(s){return !!String(s||'').trim();}).join(' · ');
+  var ipTag= ip ? '<span class="vs-lwho" title="公网出口 IP（可能多人共用）">🌐 '+esc(ip)+'</span>' : '';
+  var meta= place ? esc(place) : (osn?esc(osn):'');
+  return '<div class="vs-logrow"><span class="vs-lic">'+ic+'</span><span class="vs-linfo"><b>'+ipTag+esc(dev)+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span><time>'+esc(tm)+'</time></div>';
 }
 function visitPaintCard(doc,state){
   if(!$('visit-card')) return;
@@ -14460,20 +14500,25 @@ function visitPaintCard(doc,state){
     }).join('');
   }
   var logsBox=$('vsLogs');
+  var todayLogs=visitTodayLogs(doc);
+  var tog=$('vsToggleAll');
+  if(tog){
+    tog.textContent=visitAllOpen?('收起'):('展开当天全部访客（'+todayLogs.length+'）');
+    tog.setAttribute('aria-expanded',visitAllOpen?'true':'false');
+  }
+  var lt=$('vsLogTitle');
+  if(lt){
+    lt.innerHTML=visitAllOpen
+      ? ('当天全部访客 <small>'+todayLogs.length+' 人 · 仅真人 · 已排除测试账号</small>')
+      : ('最近来访 <small>同一人只留一条 · 显示最后访问时间</small>');
+  }
   if(logsBox){
-    var logs=(doc.logs||[]).slice().reverse().slice(0,12);
+    var logs=visitAllOpen?todayLogs:(doc.logs||[]).filter(function(x){ return !visitIsBotLog(x); }).slice().reverse().slice(0,12);
+    logsBox.className='vs-logs'+(visitAllOpen?' all':'');
     if(logs.length){
-      logsBox.innerHTML=logs.map(function(x){
-        var tm=String(x.t||'');
-        var dev=String(x.model||'未知设备');
-        var osn=String(x.os||'');
-        var ic=x.type==='phone'?'📱':(x.type==='tablet'?'📟':'💻');
-        var ip=String(x.ip||'');
-        var place=[x.country,x.region,x.city].filter(function(s){return !!String(s||'').trim();}).join(' · ');
-        var ipTag= ip ? '<span class="vs-lwho" title="公网出口 IP（可能多人共用）">🌐 '+esc(ip)+'</span>' : '';
-        var meta= place ? esc(place) : (osn?esc(osn):'');
-        return '<div class="vs-logrow"><span class="vs-lic">'+ic+'</span><span class="vs-linfo"><b>'+ipTag+esc(dev)+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span><time>'+esc(tm)+'</time></div>';
-      }).join('');
+      logsBox.innerHTML=logs.map(visitLogRowHTML).join('');
+    }else if(visitAllOpen){
+      logsBox.innerHTML='<div class="field-hint">今天还没有真人访客记录。测试账号、管理员本人和机器访问不会记进来。</div>';
     }else{
       logsBox.innerHTML='<div class="field-hint">还没有明细记录；访客打开页面后这里会显示他们的公网 IP、城市、手机型号和时间。</div>';
     }
@@ -14649,6 +14694,10 @@ function renderAdmin(){
     if($("vsRefresh")) $("vsRefresh").onclick=function(){
       visitPaintCard(visitState.doc||visitCacheRead(),'loading');
       visitReport().then(function(){ visitLoadAdmin(true); });
+    };
+    if($("vsToggleAll")) $("vsToggleAll").onclick=function(){
+      visitAllOpen=!visitAllOpen;
+      visitPaintCard(visitState.doc||visitCacheRead(),'ok');
     };
     visitLoadAdmin(false);
   }
