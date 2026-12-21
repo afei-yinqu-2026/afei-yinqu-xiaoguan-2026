@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 08:15"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 10:30"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -2541,6 +2541,18 @@ body.is-home .topbar .iconbtn{background:rgba(255,255,255,.12);border-color:rgba
 .dygate-later{display:block;width:100%;margin-top:9px;padding:7px 6px;border:0;background:none;color:rgba(248,239,226,.52);
   font-family:inherit;font-size:11px;letter-spacing:.4px;cursor:pointer;text-align:center}
 .dygate-later:active{color:#F2D6A6}
+/* 访客签到：抖音号 / 手机号任选，二选一 */
+.vis-tabs{display:flex;gap:6px;margin:0 0 10px}
+.vis-tab{flex:1;border:1px solid rgba(231,197,139,.26);background:rgba(255,255,255,.05);color:rgba(248,239,226,.62);
+  border-radius:11px;padding:9px 6px;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:.16s}
+.vis-tab.on{color:#2A1E17;background:linear-gradient(135deg,#F7E0B5,#DBB276);border-color:#E6C185}
+.vis-tab:active{transform:scale(.98)}
+.vis-err{display:none;color:#FFB4A8;font-size:11px;margin:0 2px 9px}
+.vis-footnote{margin-top:10px;text-align:center;font-size:10px;line-height:1.7;color:rgba(248,239,226,.42)}
+.vis-footnote b{color:rgba(248,239,226,.68);font-weight:600}
+.vis-later{display:block;width:100%;margin-top:9px;padding:7px 6px;border:0;background:none;color:rgba(248,239,226,.52);
+  font-family:inherit;font-size:11px;letter-spacing:.4px;cursor:pointer;text-align:center}
+.vis-later:active{color:#F2D6A6}
 .msg-compose .field-hint{margin-top:11px}
 .msg-lock{text-align:center;padding:30px 22px 24px;margin-top:14px}
 .msg-lock-art{width:74px;height:74px;border-radius:50%;margin:0 auto 15px;display:flex;align-items:center;justify-content:center;
@@ -4509,6 +4521,17 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .vs-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .vs-foot span{font-size:10.5px;color:var(--muted);line-height:1.5;min-width:0}
 .vs-mini{padding:6px 12px !important;font-size:11px !important;flex:0 0 auto}
+.vs-logwrap{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.vs-logtitle{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.3px;margin-bottom:6px}
+.vs-logtitle small{font-weight:400;color:var(--muted);font-size:9.5px;margin-left:5px;letter-spacing:0}
+.vs-logs{max-height:196px;overflow-y:auto}
+.vs-logrow{display:flex;align-items:center;gap:8px;padding:6px 9px;margin-bottom:4px;border-radius:10px;background:var(--chip);border:1px solid var(--line)}
+.vs-lic{font-size:15px;flex:0 0 auto;line-height:1}
+.vs-linfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vs-linfo b{font-size:11px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-linfo small{font-size:9px;color:var(--muted)}
+.vs-lwho{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:8px;font-size:9.5px;font-weight:700;color:#3C6E8F;background:rgba(92,151,186,.16);border:1px solid rgba(92,151,186,.3);vertical-align:1px;font-variant-numeric:tabular-nums}
+.vs-logrow time{font-size:9.5px;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
 @media (max-width:350px){
   .vs-today{flex-basis:100px;padding:12px 10px}
   .vs-today b{font-size:30px}
@@ -4973,9 +4996,9 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
     <div class="acct-ava" id="acctAva">蝶</div>
     <div class="acct-name" id="acctName">—</div>
     <div class="acct-id" id="acctDy">@—</div>
-    <div class="acct-tip">这台手机已记住你的抖音号，下次打开留言板会自动登录；想换账号点「切换账号」，不想被看到留言可以「退出登录」。</div>
+    <div class="acct-tip" id="acctTip">这台手机已记住你的抖音号，下次打开留言板会自动登录；想换账号点「切换账号」，不想被看到留言可以「退出登录」。</div>
     <div class="share-acts">
-      <button type="button" class="btn ghost" id="btnAcctSwitch" style="flex:1">切换账号</button>
+      <button type="button" class="btn ghost" id="btnAcctSwitch" style="flex:1">切换留言账号</button>
       <button type="button" class="btn primary" id="btnAcctClose" style="flex:1">关闭</button>
     </div>
     <button type="button" class="acct-logout" id="btnAcctLogout">退出登录</button>
@@ -5024,6 +5047,129 @@ function autoPubPut(payload){
   return fetch(AUTO_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":AUTO_CLOUD.key},body:JSON.stringify(payload)})
     .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
 }
+
+/* ===== 云端历史备份（独立于主空间；每次同步前把"覆盖前的旧数据"留一份，最多 5 份，可一键回滚）=====
+   主空间被空数据/误操作覆盖后，从这里找回。免费单 bin 上限 100KB，故历史单独一个 bin。
+   历史空间地址随飞.json 一起发布，重建后访客/管理员都能跟随。 */
+var HIST_CLOUD_DEFAULT={id:"fMTI2APhMQbbJR", key:"2saBSy1ndsfqA5YGZou3eXKxlbXrhau1", url:"https://jsonstorage.com/fMTI2APhMQbbJR"};
+var HIST_URL="https://jsonstorage.com/fMTI2APhMQbbJR";
+var HIST_KEY="2saBSy1ndsfqA5YGZou3eXKxlbXrhau1";
+var HIST_MAX=5;
+var HIST_FAIL_NOTE="afei_hist_fail_v1";
+function histBrief(keys){
+  try{
+    keys=keys||{};
+    var n=function(k){ var a=keys[k]; return Array.isArray(a)?a.length:0; };
+    return "排挡 "+n("afei_setlist_v1")+" · 个播 "+n("afei_solo_v1")+" · 周边 "+n("afei_extra_v1")+" · 纪事 "+n("afei_chron_v1");
+  }catch(e){ return ""; }
+}
+function histGet(){
+  return fetchOneCloud(HIST_URL, 6000).then(function(d){
+    if(!d||!Array.isArray(d.versions)) return {versions:[]};
+    return d;
+  }).catch(function(){ return {versions:[]}; });
+}
+function histPut(doc){
+  return fetch(HIST_URL,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":HIST_KEY},body:JSON.stringify(doc)})
+    .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
+}
+/* 同步前留底：把"即将被覆盖的旧云端"存一份。内容完全相同则跳过，避免刷屏。失败不阻断主同步。 */
+function histBackupBeforePut(newPayload){
+  try{
+    return fetchOneCloud(AUTO_CLOUD.url, 4500).then(function(cur){
+      if(!cur||!cur.keys||typeof cur.keys!=="object") return true;
+      var oldBody="", newBody="";
+      try{ oldBody=JSON.stringify(cur.keys); newBody=JSON.stringify(newPayload&&newPayload.keys); }catch(e){}
+      if(!oldBody || oldBody===newBody) return true; /* 空数据或内容没变，不留 */
+      return histGet().then(function(doc){
+        var list=Array.isArray(doc.versions)?doc.versions:[];
+        /* 和最新一份内容相同就不重复留 */
+        if(list.length){
+          var top=""; try{ top=JSON.stringify(list[0].keys); }catch(e){}
+          if(top===oldBody) return true;
+        }
+        list.unshift({t:cur.t||_nowStamp(), brief:histBrief(cur.keys), keys:cur.keys});
+        if(list.length>HIST_MAX) list=list.slice(0,HIST_MAX);
+        return histPut({app:"音趣小馆-云端历史", versions:list}).then(function(){
+          try{ localStorage.removeItem(HIST_FAIL_NOTE); }catch(e){}
+          return true;
+        },function(){ try{ localStorage.setItem(HIST_FAIL_NOTE,"1"); }catch(e){} return true; });
+      }).catch(function(){ return true; });
+    }).catch(function(){ return true; }); /* 读主空间失败也不阻断 */
+  }catch(e){ return Promise.resolve(true); }
+}
+/* 回滚到某份历史：先把当前云端留底，再把该份 keys 写回主空间并覆盖本机 */
+function histRestore(idx){
+  if(typeof Admin==="undefined" || !Admin.isAdmin()) return Promise.resolve(false);
+  return histGet().then(function(doc){
+    var list=Array.isArray(doc.versions)?doc.versions:[];
+    var item=list[idx];
+    if(!item||!item.keys) return false;
+    var p={v:2,app:"音趣小馆",t:_nowStamp(),autoCloud:null,keys:item.keys};
+    try{ p.autoCloud={id:AUTO_CLOUD.id,key:AUTO_CLOUD.key,url:AUTO_CLOUD.url}; }catch(e){}
+    /* 写回前先把当前（回滚前的）数据留一份进历史，防止回滚错了 */
+    return histBackupBeforePut(p).then(function(){
+      return autoPubPut(p).then(function(){
+        try{ applyCloudData(p); }catch(e){}
+        try{ var st=_nowStamp(); localStorage.setItem(KEY_LASTUPD,JSON.stringify(st)); localStorage.setItem(KEY_PUBLISHED,JSON.stringify(p.t)); }catch(e){}
+        return true;
+      });
+    });
+  });
+}
+/* 管理页「云端历史备份」卡片：数据由 histRefresh 异步拉取后重绘 */
+var _histCache=null;
+function histCardHTML(){
+  var arr=Array.isArray(_histCache)?_histCache:null;
+  var body = arr===null
+    ? '<div class="field-hint" id="histBody">正在读取云端历史…</div>'
+    : (arr.length
+      ? arr.map(function(h,i){
+          return '<div class="snap-row"><div class="snap-info"><b>'+esc(h.t||"")+'</b><small>'+esc(h.brief||"")+'</small></div>'+
+            '<button class="btn ghost" data-histrestore="'+i+'">↩ 恢复</button></div>';
+        }).join("")
+      : '<div class="field-hint">云端历史还没有记录；下一次同步会自动留一份。</div>');
+  return '<div class="card" id="hist-card">'+
+    '<h3><span>🗄 云端历史备份</span><small>最近 '+HIST_MAX+' 份 · 可恢复</small></h3>'+
+    '<div id="histListBox">'+body+'</div>'+
+    '<button class="btn ghost block" id="btnHistRefresh" style="margin-top:10px">🔄 刷新云端历史</button>'+
+    '<div class="field-hint" style="margin-top:6px">每次同步前，页面会先把「覆盖前的旧数据」自动存到这个独立空间（最多 '+HIST_MAX+' 份）。万一本机数据被覆盖、或隔几天才发现丢东西，可从这里找回并恢复，不依赖手机快照。恢复会先把当前数据也留一份。</div>'+
+  '</div>';
+}
+/* 拉取云端历史 → 更新缓存 → 若当前在管理页则重绘列表 */
+function histRefresh(){
+  return histGet().then(function(doc){
+    _histCache=Array.isArray(doc.versions)?doc.versions:[];
+    if(typeof route!=="undefined" && route==="admin" && typeof Admin!=="undefined" && Admin.isAdmin()){
+      var box=$("histListBox");
+      if(box){
+        box.innerHTML = _histCache.length
+          ? _histCache.map(function(h,i){
+              return '<div class="snap-row"><div class="snap-info"><b>'+esc(h.t||"")+'</b><small>'+esc(h.brief||"")+'</small></div>'+
+                '<button class="btn ghost" data-histrestore="'+i+'">↩ 恢复</button></div>';
+            }).join("")
+          : '<div class="field-hint">云端历史还没有记录；下一次同步会自动留一份。</div>';
+        bindHistRestore();
+      }
+    }
+    return _histCache;
+  });
+}
+function bindHistRestore(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-histrestore]"),function(b){
+    b.onclick=function(){
+      var i=Number(b.dataset.histrestore);
+      var h=_histCache&&_histCache[i];
+      askConfirm("恢复这份云端历史？", (h&&h.t?h.t+" · ":"")+(h&&h.brief?h.brief:"")+"\n\n恢复后：当前数据会先留一份历史，然后这份旧数据会写回云端并覆盖本机，所有人刷新即可看到。", function(){
+        toast("正在恢复云端历史…");
+        histRestore(i).then(function(ok){
+          toast(ok?"✅ 已恢复：这份历史已写回云端":"恢复失败，请检查网络后重试");
+          if(ok){ histRefresh().then(function(){ try{ renderAdmin(); }catch(e){} }); }
+        });
+      });
+    };
+  });
+}
 function autoPubUi(status){
   try{
     var st=$("pubAutoStatus");
@@ -5037,13 +5183,112 @@ function autoPubUi(status){
     }
   }catch(e){}
 }
+/* ===== 核心内容保护（曲库/排档/个播/纪事/周边/周边类目/小档案/曲库标签）：永不清空 =====
+   病根：本机或云端某类内容一旦变空，同步时"空"会把另一端的"非空"整包覆盖掉。
+   防护：本机维护「内容保险箱」，只吸收非空内容、永不回退为空；
+   ① 上传(cloudPayload)：本机空 → 保险箱补回，绝不把空写上云端；
+   ② 下载(applyCloudData)：云端空 → 保险箱补回，绝不用空盖掉本机；
+   ③ 上传前(autoPublishNow)：再从云端读一次，云端非空也补回，防换机/清缓存后首次同步冲空。
+   单条删除/修改照常生效（内容仍非空），只拦截"整类清空"。 */
+var CORE_CONTENT_KEYS=["afei_extra_v1","afei_setlist_v1","afei_solo_v1","afei_chron_v1","afei_zhoubian_v1","afei_zb_items_v1","afei_profile_v1","afei_songtags_v1"];
+var KEY_CONTENT_VAULT="afei_content_vault_v1";
+function contentEmpty(v){
+  if(v==null) return true;
+  if(Array.isArray(v)) return v.length===0;
+  if(typeof v==="object"){ try{ return Object.keys(v).length===0; }catch(e){ return false; } }
+  if(typeof v==="string") return v.trim()==="";
+  return false;
+}
+function vaultLoad(){
+  try{ var v=JSON.parse(localStorage.getItem(KEY_CONTENT_VAULT)||"null"); return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}; }catch(e){ return {}; }
+}
+function vaultSave(v){ try{ localStorage.setItem(KEY_CONTENT_VAULT, JSON.stringify(v)); }catch(e){} }
+/* 只吸收非空内容：空值永不写入，已有的非空永不被清空 */
+function vaultAbsorb(keys){
+  var v=vaultLoad(), changed=false;
+  CORE_CONTENT_KEYS.forEach(function(k){
+    var val=(keys&&Object.prototype.hasOwnProperty.call(keys,k))?keys[k]:loadJSON(k,null);
+    if(!contentEmpty(val) && JSON.stringify(v[k])!==JSON.stringify(val)){ v[k]=val; changed=true; }
+  });
+  if(changed) vaultSave(v);
+  return v;
+}
+function vaultGet(k){ var v=vaultLoad(); return v[k]; }
+
+/* ===== 按项增量同步（谁最后真改了用谁的）=====
+   给每个字段记录"最后确认内容的时间戳"：本机存 afei_field_mtime_v1，云端 payload 带 fm。
+   上传：本机改过的项→用本机最新内容覆盖云端；没改的项→保持云端最新，绝不被本机旧内容冲掉。
+   下载：本机该项比云端新（有未同步改动）→保留本机；否则用云端最新覆盖。
+   效果：你只动哪一项就只更新哪一项，没说的东西永远保持最新、永远都在。 */
+var KEY_FIELD_MTIME="afei_field_mtime_v1";
+var MT_KEYS=CORE_CONTENT_KEYS.concat(["afei_games_v1","afei_game_tpl","afei_msgs_pub_v1","afei_msgcloud_v1"]);
+function fieldMtimeLoad(){
+  try{ var o=JSON.parse(localStorage.getItem(KEY_FIELD_MTIME)||"null"); return (o&&typeof o==="object"&&!Array.isArray(o))?o:{}; }catch(e){ return {}; }
+}
+function fieldMtimeSave(o){ try{ localStorage.setItem(KEY_FIELD_MTIME,JSON.stringify(o||{})); }catch(e){} }
+function fieldMtimeTouch(k){
+  if(MT_KEYS.indexOf(k)<0) return;
+  try{
+    var m=fieldMtimeLoad(), now=Date.now();
+    m[k]=Math.max(m[k]||0, now); /* 单调递增，防时钟回拨把时间倒退 */
+    fieldMtimeSave(m);
+  }catch(e){}
+}
+/* 上传前按字段 mtime 合并：改过的用本机、没改的用云端最新；云端无 fm(老数据)则整包用本机并种下基线 */
+function mergePayloadByMtime(local, remote){
+  if(!local) return local;
+  var lm=fieldMtimeLoad();
+  if(!remote || !remote.fm || typeof remote.fm!=="object"){
+    local.fm=lm; return local; /* 老版本/老数据：保持整包上传，避免升级即覆盖 */
+  }
+  var rm=remote.fm, merged={}, outFm={};
+  MT_KEYS.forEach(function(k){
+    var lt=lm[k]||0, rt=rm[k]||0;
+    if(lt>rt){ merged[k]=local.keys[k]; outFm[k]=lt; }
+    else{
+      var rv=(remote.keys&&remote.keys[k]!=null)?remote.keys[k]:local.keys[k];
+      merged[k]=rv; outFm[k]=rt;
+    }
+  });
+  Object.keys(local.keys).forEach(function(k){ if(MT_KEYS.indexOf(k)<0) merged[k]=local.keys[k]; });
+  local.keys=merged; local.fm=outFm;
+  fieldMtimeSave(outFm);
+  return local;
+}
+/* 上传前从云端再补一次，防换机后本机为空时把空写上云端 */
+function guardPayloadByCloud(p){
+  if(typeof fetchOneCloud!=="function") return Promise.resolve(p);
+  return fetchOneCloud(AUTO_CLOUD.url, 4000).then(function(remote){
+    if(!remote||!remote.keys) return p;
+    /* ① 按项合并：你没改的项保持云端最新，只有你改过的项才用本机覆盖 */
+    p=mergePayloadByMtime(p, remote);
+    /* ② 空值保护：核心内容绝不因为本机空而写空 */
+    var vv=vaultLoad(), changed=false;
+    CORE_CONTENT_KEYS.forEach(function(k){
+      if(contentEmpty(p.keys[k])){
+        var src=!contentEmpty(remote.keys[k])?remote.keys[k]:vv[k];
+        if(!contentEmpty(src)){
+          p.keys[k]=src;
+          try{ localStorage.setItem(k, JSON.stringify(src)); }catch(e){}
+          changed=true;
+        }
+      }
+    });
+    if(changed) vaultAbsorb(p.keys);
+    return p;
+  }).catch(function(){ return p; });
+}
 function autoPublishNow(reason){
   if(typeof Admin==="undefined" || !Admin.isAdmin()) return Promise.resolve(false);
   if(_autoPubBusy){ _autoPubAgain=true; return Promise.resolve(false); }
   _autoPubBusy=true;
   autoPubUi("pending");
   var p=cloudPayload(); p.t=_nowStamp(); p.auto=1;
-  return autoPubPut(p).then(function(){
+  /* 核心内容保护：上传前用云端/保险箱的非空内容补回本机空项，绝不把空写上云端 */
+  var guard = (typeof guardPayloadByCloud==="function") ? guardPayloadByCloud(p) : Promise.resolve(p);
+  /* 同步前先把"即将被覆盖的旧云端"留一份到历史空间，失败不阻断 */
+  var backup = guard.then(function(){ return (typeof histBackupBeforePut==="function") ? histBackupBeforePut(p) : true; });
+  return backup.then(function(){ return autoPubPut(p); }).then(function(){
     _autoPubBusy=false; _autoPubRetry=0;
     try{
       localStorage.setItem(KEY_PUBLISHED, JSON.stringify(p.t));
@@ -5174,23 +5419,31 @@ function autoCloudRebuild(){
 }
 /* 云端数据打包：把全套本地数据整理成统一结构（覆盖式，包含全部数据） */
 function cloudPayload(){
+  /* 核心内容：本机为空时用保险箱里的非空版本补回，绝不打包空内容上云 */
+  function core(k,def){
+    var v=loadJSON(k,def);
+    if(contentEmpty(v)){ var guard=vaultGet(k); if(!contentEmpty(guard)) return guard; }
+    return v;
+  }
   return {
     v: 2,
     app: "音趣小馆",
     t: _nowStamp(),
+    /* 按项同步的时间戳：标记每项最后确认时间，供多设备/多版本判断"谁最后改了" */
+    fm: fieldMtimeLoad(),
     /* 当前自动同步空间地址随飞.json 发布：访客读到后自动切换，重建空间也能全员跟上 */
     autoCloud: {id:AUTO_CLOUD.id, key:AUTO_CLOUD.key, url:AUTO_CLOUD.url},
     keys: {
       afei_games_v1: loadJSON("afei_games_v1",null),
       afei_game_tpl: loadJSON("afei_game_tpl","wheel"),
-      afei_setlist_v1: loadJSON("afei_setlist_v1",null),
-      afei_chron_v1: loadJSON("afei_chron_v1",null),
-      afei_extra_v1: loadJSON("afei_extra_v1",null),
-      afei_profile_v1: loadJSON("afei_profile_v1",null),
-      afei_solo_v1: loadJSON("afei_solo_v1",null),
-      afei_zhoubian_v1: loadJSON("afei_zhoubian_v1",null),
-      afei_zb_items_v1: loadJSON("afei_zb_items_v1",null),
-      afei_songtags_v1: loadJSON("afei_songtags_v1",{}),
+      afei_setlist_v1: core("afei_setlist_v1",null),
+      afei_chron_v1: core("afei_chron_v1",null),
+      afei_extra_v1: core("afei_extra_v1",null),
+      afei_profile_v1: core("afei_profile_v1",null),
+      afei_solo_v1: core("afei_solo_v1",null),
+      afei_zhoubian_v1: core("afei_zhoubian_v1",null),
+      afei_zb_items_v1: core("afei_zb_items_v1",null),
+      afei_songtags_v1: core("afei_songtags_v1",{}),
       afei_msgs_pub_v1: loadJSON("afei_msgs_pub_v1",[]),
       afei_msgs_priv_v1: msgPrivPack(msgPrivFromInbox()),
       afei_msgcloud_v1: loadJSON("afei_msgcloud_v1",null),
@@ -5223,11 +5476,31 @@ function applyCloudData(p){
   }catch(e){}
   var WRITABLE=["afei_games_v1","afei_game_tpl","afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_profile_v1","afei_solo_v1","afei_zhoubian_v1","afei_zb_items_v1","afei_songtags_v1","afei_msgs_pub_v1","afei_msgcloud_v1","afei_lastupd_v1"];
   var cnt=0;
+  /* 按项同步：云端带 fm 时，本机某项比云端新（你改过还没传）→保留本机，不被云端旧内容盖掉 */
+  var rfm=(p.fm&&typeof p.fm==="object")?p.fm:null;
+  var lfm=fieldMtimeLoad(), lfmChanged=false;
+  /* 先吸收本机当前非空内容进保险箱（在覆盖之前），避免被云端空数据冲掉 */
+  try{ vaultAbsorb(null); }catch(e){}
   WRITABLE.forEach(function(k){
     if(Object.prototype.hasOwnProperty.call(keys,k) && keys[k]!=null){
-      try{ localStorage.setItem(k, JSON.stringify(keys[k])); cnt++; }catch(e){}
+      var incoming=keys[k];
+      if(rfm && MT_KEYS.indexOf(k)>=0){
+        var lt=lfm[k]||0, rt=rfm[k]||0;
+        if(lt>rt) return; /* 本机该项更新：是你改过还没传的，保留，不覆盖 */
+      }
+      /* 核心内容保护：云端是空的、本机/保险箱有非空 → 不覆盖，保留非空版本 */
+      if(CORE_CONTENT_KEYS.indexOf(k)>=0 && contentEmpty(incoming)){
+        var mine=loadJSON(k,null);
+        if(!contentEmpty(mine)) return; /* 保留本机非空，跳过本次覆盖 */
+        var guard=vaultGet(k);
+        if(!contentEmpty(guard)) incoming=guard; /* 本机也空 → 用保险箱补 */
+      }
+      try{ localStorage.setItem(k, JSON.stringify(incoming)); cnt++; }catch(e){}
+      /* 被云端覆盖的项：本机时间戳对齐云端，保持后续判断一致 */
+      if(rfm && MT_KEYS.indexOf(k)>=0){ lfm[k]=rfm[k]||0; lfmChanged=true; }
     }
   });
+  if(lfmChanged) fieldMtimeSave(lfm);
   if(!cnt) throw "nothing-written";
   /* 记录云端数据版本时间，供状态卡片与去重判断使用 */
   var stamp=p.t||keys.afei_lastupd_v1||"";
@@ -5257,6 +5530,9 @@ function applyCloudData(p){
     }catch(e4){}
     rebuild();
   }catch(e){}
+
+  /* 覆盖后把最终落地的非空内容再吸收一次，保证保险箱始终有最新非空版本 */
+  try{ vaultAbsorb(null); }catch(e){}
 
   /* 更新“最近更新”卡片，避免被种子版本覆盖 */
   try{ saveJSON(KEY_SEEDVER, SEED_VERSION); }catch(e){}
@@ -5444,6 +5720,12 @@ function saveJSON(k,v){
     var oldRaw=null, newRaw="";
     try{ oldRaw=localStorage.getItem(k); newRaw=JSON.stringify(v); }catch(e0){}
     localStorage.setItem(k,JSON.stringify(v));
+    /* 按项同步：内容真的变了才刷新该项时间戳（没改的项时间戳不动→下载时保留云端最新） */
+    if(oldRaw!==newRaw && window.__booted){ try{ fieldMtimeTouch(k); }catch(eF){} }
+    /* 核心内容：写入非空值时同步进保险箱；写空值不影响保险箱（永不清空） */
+    if(CORE_CONTENT_KEYS.indexOf(k)>=0 && !contentEmpty(v)){
+      try{ var g=vaultLoad(); if(JSON.stringify(g[k])!==JSON.stringify(v)){ g[k]=v; vaultSave(g); } }catch(e){}
+    }
     if(window.__booted && UPD_KEYS.indexOf(k)>=0){
       try{
         var st=_nowStamp();
@@ -6163,7 +6445,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-21 08:15";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-21 10:30";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -7072,7 +7354,7 @@ function renderDiary(){
 }
 
 window.addEventListener("hashchange",paint);
-/* 访客小记：打开页面就记一次（同设备同一天只记一次，网络失败静默跳过） */
+/* 访客小记：打开页面就记一次（同设备同一天只记一次，静默记型号+IP，网络失败静默跳过） */
 setTimeout(function(){ try{ if(typeof visitReport==='function') visitReport(); }catch(e){} }, 900);
 /* 页面内部筛选/切曲风等会直接重渲染 #view，监听节点变化补回子页标签 */
 try{
@@ -7265,10 +7547,14 @@ function dyGateSubmit(){
 }
 function dyOpenAccount(){
   var u=dyUser();
-  if(!u){ dyGateShow("login"); return; }
-  if($("acctAva")) $("acctAva").textContent=dyDisplayName(u).trim().charAt(0)||"蝶";
-  if($("acctName")) $("acctName").textContent=dyDisplayName(u);
-  if($("acctDy")) $("acctDy").textContent="@"+(u.dy||"—");
+  if($("acctAva")) $("acctAva").textContent = u ? (dyDisplayName(u).trim().charAt(0)||"蝶") : "游";
+  if($("acctName")) $("acctName").textContent = u ? dyDisplayName(u) : "访客";
+  if($("acctDy")) $("acctDy").textContent = u ? ("@"+(u.dy||"—")) : "未登录留言板";
+  if($("acctTip")) $("acctTip").textContent = u
+    ? "这台手机已记住你的抖音号，下次打开留言板会自动登录；想换账号点「切换账号」，不想被看到留言可以「退出登录」。"
+    : "还没登录留言板；登录后可查看公开留言、给阿飞写留言。";
+  if($("btnAcctSwitch")) $("btnAcctSwitch").textContent = u ? "切换留言账号" : "登录留言板";
+  if($("btnAcctLogout")) $("btnAcctLogout").style.display = u ? "" : "none";
   $("accountMask").classList.add("show");
 }
 function dyBoot(){
@@ -13604,10 +13890,37 @@ function versionCardHTML(){
     '<span class="pg-stick t-lilac" style="right:34px;top:5px;width:13px;--r:-10deg;--dl:-4.4s;opacity:.5" aria-hidden="true">'+STK_ICONS.sparkle+'</span>'+
   '</div>';
 }
-/* ===== 访客小记（后台 · 今日访客 / 累计来访 / 近 7 天） =====
+/* ===== 访客 IP 与归属地（打开页面静默获取，仅管理页后台可见） =====
+   浏览器拿不到访客 IP，只能问公开查询服务；用 ipwho.is（返回 IP+国家+省市，允许跨域），
+   失败则依次换备用接口；任一拿到即缓存到本机内存，本次打开只记一条。
+   拿不到就只记手机型号，不影响访客小记。不记录姓名、手机号、位置经纬度、设备唯一号。 */
+var VISIT_IP={ip:'',city:'',region:'',country:''}, visitIpDone=false;
+function visitIpParse(j){
+  if(!j||j.success===false) return null;
+  var ip=String(j.ip||'').trim();
+  if(!ip||!/^[\d.]+$/.test(ip)&&!/[a-fA-F:]/.test(ip)) return null;
+  return {ip:ip.slice(0,40), city:String(j.city||'').slice(0,20), region:String(j.region||'').slice(0,20), country:String(j.country||'').slice(0,20)};
+}
+function visitFetchIP(){
+  if(visitIpDone) return Promise.resolve(VISIT_IP);
+  var apis=[
+    function(){ return fetch('https://ipwho.is/?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(visitIpParse); },
+    function(){ return fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(visitIpParse); }
+  ];
+  function tryNext(i){
+    if(i>=apis.length){ visitIpDone=true; return Promise.resolve(VISIT_IP); }
+    return apis[i]().then(function(o){ visitIpDone=true; if(o) VISIT_IP=o; return VISIT_IP; })
+      .catch(function(){ return tryNext(i+1); });
+  }
+  return tryNext(0);
+}
+/* 页面加载后就悄悄去问 IP，早点拿到，记访客时直接用 */
+setTimeout(function(){ try{ visitFetchIP(); }catch(e){} }, 300);
+/* ===== 访客小记（后台 · 今日访客 / 累计来访 / 近 7 天 · 明细含 IP/城市） =====
    数据放在 jsonstorage 云空间（与留言、消消乐榜单同一套免注册小空间）；
-   打开页面记 1 次，同一台设备同一天只记 1 次（本机只存一个日期标记），
-   不记录昵称、手机号、位置、设备号等任何身份信息。网络失败不外露、不影响使用。 */
+   统计按设备天 +1（今日/累计/近7天）；明细按「型号+IP」去重，同一人只留一条并更新时间为最后访问。
+   明细记公网 IP、城市、手机型号、时间；不记昵称、手机号、经纬度、设备号。
+   IP 与城市只有管理页能看到，访客本人看不到。网络失败不外露、不影响使用。 */
 var VISIT_CLOUD={id:'miQjUCmy6ClKAP',key:'Dtu8IHIcVRejWBhxOPujDe3pVQfDEU0F',url:'https://jsonstorage.com/miQjUCmy6ClKAP'};
 var KEY_VISIT_DAY='afei_visit_day_v1', KEY_VISIT_CACHE='afei_visit_cache_v1';
 var visitState={doc:null}, visitPending=null, visitAdminLoading=null;
@@ -13618,7 +13931,7 @@ function visitStamp(){
   return visitDayStr(d)+' '+visitP2(d.getHours())+':'+visitP2(d.getMinutes());
 }
 function visitClean(doc){
-  var out={days:{},total:0,updated:''};
+  var out={days:{},total:0,updated:'',logs:[]};
   if(doc&&typeof doc==='object'){
     if(doc.days&&typeof doc.days==='object'){
       for(var k in doc.days){
@@ -13631,6 +13944,11 @@ function visitClean(doc){
     }
     out.total=Math.max(0,Math.floor(Number(doc.total)||0));
     out.updated=(typeof doc.updated==='string')?doc.updated:'';
+    if(Array.isArray(doc.logs)){
+      out.logs=doc.logs.filter(function(x){ return x&&typeof x==='object'&&x.t; }).slice(-200).map(function(x){
+        return {t:String(x.t).slice(0,20), model:String(x.model||'未知设备').slice(0,24), os:String(x.os||'').slice(0,18), type:String(x.type||''), ip:String(x.ip||'').slice(0,40), city:String(x.city||'').slice(0,20), region:String(x.region||'').slice(0,20), country:String(x.country||'').slice(0,20)};
+      });
+    }
   }
   return out;
 }
@@ -13650,19 +13968,49 @@ function visitCloudPut(doc){
 function visitTrim(doc){
   var keys=Object.keys(doc.days).sort();
   while(keys.length>62){ delete doc.days[keys.shift()]; }
+  if(!Array.isArray(doc.logs)) doc.logs=[];
+  while(doc.logs.length>200){ doc.logs.shift(); }
   return doc;
 }
-/* 记一次：先读云端 → 今日 +1、累计 +1 → 写回；成功后本机才打「今天已记」标记 */
+/* 记一次：先拿 IP（最多等 2.5 秒）→ 读云端 → 统计按设备天 +1、明细按「型号+IP」去重只更新时间 → 写回。
+   同一个人（手机型号 + 公网 IP 都相同）在明细里只保留一条，时间更新为最后一次来访，不反复堆记录。 */
 function visitReport(){
-  if(visitDoneToday()) return Promise.resolve(false);
   if(visitPending) return visitPending;
-  visitPending=visitCloudGet().then(function(doc){
-    var t=visitDayStr();
-    doc.days[t]=(doc.days[t]||0)+1;
-    doc.total=(doc.total||0)+1;
-    doc.updated=visitStamp();
-    visitTrim(doc);
-    return visitCloudPut(doc).then(function(){ visitCacheWrite(doc); visitMarkToday(); return true; });
+  var ipWait = new Promise(function(res){
+    var waited=0, step=250;
+    (function poll(){
+      if(visitIpDone || waited>=2500){ res(VISIT_IP); return; }
+      waited+=step; setTimeout(poll, step);
+    })();
+  });
+  visitPending=ipWait.then(function(ip){
+    return visitCloudGet().then(function(doc){
+      var t=visitDayStr(), stamp=visitStamp();
+      var newDay=!visitDoneToday();
+      /* 统计数字：同一台设备同一天只 +1（今日/累计/近7天仍按访问人次） */
+      if(newDay){
+        doc.days[t]=(doc.days[t]||0)+1;
+        doc.total=(doc.total||0)+1;
+      }
+      doc.updated=stamp;
+      /* 明细：按 型号+IP 找同一个人，找到就更新时间并移到末尾；找不到才新增一条 */
+      try{
+        if(!Array.isArray(doc.logs)) doc.logs=[];
+        var dv=(typeof wheelParseDevice==='function')?wheelParseDevice():{type:'',model:'',os:''};
+        var model=(dv.model||'未知设备'), os=(dv.os||''), dtype=(dv.type||'');
+        var strip=(ip&&ip.ip)||'', scity=(ip&&ip.city)||'', sregion=(ip&&ip.region)||'', scountry=(ip&&ip.country)||'';
+        var rec={t:stamp, model:model, os:os, type:dtype, ip:strip, city:scity, region:sregion, country:scountry};
+        var idx=-1, i, x;
+        for(i=0;i<doc.logs.length;i++){
+          x=doc.logs[i];
+          if(x && String(x.model||'')===model && String(x.ip||'')===strip){ idx=i; break; }
+        }
+        if(idx>=0) doc.logs.splice(idx,1);
+        doc.logs.push(rec);
+      }catch(e){}
+      visitTrim(doc);
+      return visitCloudPut(doc).then(function(){ visitCacheWrite(doc); visitMarkToday(); return true; });
+    });
   }).catch(function(){ return false; }).then(function(ok){ visitPending=null; return ok; });
   return visitPending;
 }
@@ -13678,7 +14026,7 @@ function visitWeek(doc){
 }
 function visitCardHTML(){
   return '<div class="card" id="visit-card">'+
-    '<h3><span>👀 访客小记</span><small>只记人数 · 不记是谁</small></h3>'+
+    '<h3><span>👀 访客小记</span><small>仅管理员可见</small></h3>'+
     '<div class="vs-hero">'+
       '<div class="vs-today"><small>今日访客</small><b id="vsToday">–</b><em id="vsTodaySub">今天</em></div>'+
       '<div class="vs-side">'+
@@ -13688,7 +14036,8 @@ function visitCardHTML(){
     '</div>'+
     '<div class="vs-bars" id="vsBars"></div>'+
     '<div class="vs-foot"><span id="vsState">正在读取今日访客…</span><button type="button" class="btn ghost vs-mini" id="vsRefresh">刷新</button></div>'+
-    '<div class="field-hint" style="margin-top:8px">打开页面就记 1 次，同一台设备同一天只记一次，刷新不重复；不记昵称、手机号、位置。</div>'+
+    '<div class="vs-logwrap"><div class="vs-logtitle">最近来访 <small>同一人只留一条 · 显示最后访问时间</small></div><div id="vsLogs" class="vs-logs"><div class="field-hint">正在读取…</div></div></div>'+
+    '<div class="field-hint" style="margin-top:8px">同一个手机型号 + 同一个公网 IP 算同一个人，只保留一条，时间是他<b>最后一次来访</b>，不会反复堆记录。自动记 IP、城市、型号；拿不到 IP 时只按型号判断。仅你能看到，访客本人看不到。不记姓名、手机号、设备号。</div>'+
   '</div>';
 }
 function visitPaintCard(doc,state){
@@ -13714,6 +14063,25 @@ function visitPaintCard(doc,state){
         '<span class="vs-track"><i class="vs-bar" style="height:'+h+'px"></i></span>'+
         '<span class="vs-day">'+x.label+'</span></div>';
     }).join('');
+  }
+  var logsBox=$('vsLogs');
+  if(logsBox){
+    var logs=(doc.logs||[]).slice().reverse().slice(0,12);
+    if(logs.length){
+      logsBox.innerHTML=logs.map(function(x){
+        var tm=String(x.t||'');
+        var dev=String(x.model||'未知设备');
+        var osn=String(x.os||'');
+        var ic=x.type==='phone'?'📱':(x.type==='tablet'?'📟':'💻');
+        var ip=String(x.ip||'');
+        var place=[x.country,x.region,x.city].filter(function(s){return !!String(s||'').trim();}).join(' · ');
+        var ipTag= ip ? '<span class="vs-lwho" title="公网出口 IP（可能多人共用）">🌐 '+esc(ip)+'</span>' : '';
+        var meta= place ? esc(place) : (osn?esc(osn):'');
+        return '<div class="vs-logrow"><span class="vs-lic">'+ic+'</span><span class="vs-linfo"><b>'+ipTag+esc(dev)+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span><time>'+esc(tm)+'</time></div>';
+      }).join('');
+    }else{
+      logsBox.innerHTML='<div class="field-hint">还没有明细记录；访客打开页面后这里会显示他们的公网 IP、城市、手机型号和时间。</div>';
+    }
   }
   var st=$('vsState');
   if(st){
@@ -13796,113 +14164,19 @@ function renderAdmin(){
   '</div>'+
   visitCardHTML()+
   pubCard+
+  histCardHTML()+
   '<div class="card" id="changelog-card">'+
     '<h3><span>🗂 更新清单</span><small>仅管理员可见</small></h3>'+
     '<p class="field-hint" style="margin-top:2px">每次优化的逐条改动记录收在这里，封面和访客页面不再显示入口。</p>'+
     '<button type="button" class="btn ghost block" id="btnAdminChangelog" style="margin-top:10px">查看更新清单</button>'+
   '</div>'+
   msgAdminCardHTML()+
-  '<div class="card" id="backup-card">'+
-    '<h3><span>💾 数据备份</span><small>选择范围再备份</small></h3>'+
-    '<div class="field" style="margin-top:0"><label>① 选择要备份的内容</label>'+
-      '<div class="chips" id="bkChips" style="margin-top:2px">'+
-        [["all","全部"],["setlist","排档 + 曲库补缺"],["songs","新增曲库"],["wheel","转盘"],["board","飞行棋"],["chronicle","纪事"],["solo","个播记录"],["zhoubian","周边记录"],["profile","小档案"]].map(function(c){
-          return '<button class="chip'+(bkSel===c[0]?" on":"")+'" data-bksel="'+c[0]+'">'+c[1]+'</button>';
-        }).join("")+
-      '</div>'+
-    '</div>'+
-    '<div class="field"><label>② 按什么方式备份</label>'+
-      '<div class="chips" id="bkModeChips" style="margin-top:2px">'+
-        [["full","📦 全部内容"],["delta","🩹 仅更新部分"]].map(function(c){
-          return '<button class="chip'+(bkMode===c[0]?" on":"")+'" data-bkmode="'+c[0]+'">'+c[1]+'</button>';
-        }).join("")+
-      '</div>'+
-      '<div class="field-hint" id="bkLabel"></div>'+
-    '</div>'+
-    '<div class="row">'+
-      '<button class="btn ghost" id="btnCopyBackup" style="flex:1">📋 复制到文本框</button>'+
-      '<button class="btn primary" id="btnExport" style="flex:1">⬇ 导出文件</button>'+
-    '</div>'+
-    '<div class="row" style="margin-top:10px">'+
-      '<button class="btn ghost" id="btnBkClear" style="flex:1">🗑 清空文本框</button>'+
-    '</div>'+
-
-    '<textarea class="backup-box" id="backupText" spellcheck="false" style="margin-top:12px" placeholder="选好范围后点「复制到文本框」，内容会显示在这里。长按框内会弹出「全选 / 复制 / 剪切 / 粘贴」。"></textarea>'+
-    (bkSel==="solo"
-      ? '<button class="btn primary block" id="btnSoloTextApply" style="margin-top:10px">↻ 用上面框里的文本更新个播</button>'+
-        '<div class="field-hint">先点「复制到文本框」把个播记录取出来，在框里改完，再点这个按钮存回网页。同日期同时间会被覆盖更新，新日期会新增一场。</div>'
-      : '')+
-    '<div class="row" style="margin-top:10px">'+
-      '<button class="btn ghost" id="btnImport" style="flex:1">📂 从文件导入</button>'+
-      '<button class="btn ghost" id="btnPasteImport" style="flex:1">📝 粘贴文本导入</button>'+
-    '</div>'+
-    '<div class="field" style="margin-top:12px"><label>粘贴备份文本导入（找不到文件时用这里）</label>'+
-      '<textarea class="backup-box" id="backupPaste" placeholder="点「粘贴剪贴板内容」自动填充；也可以长按框内用手机自带粘贴。"></textarea>'+
-      '<div class="row" style="margin-top:8px">'+
-        '<button class="btn ghost" id="btnPasteClip" style="flex:1">📋 粘贴剪贴板内容</button>'+
-      '</div>'+
-    '</div>'+
-    '<button class="btn ghost block" id="btnPasteConfirm">恢复粘贴的备份</button>'+
-  '</div>'+
   '<div class="card" id="cloud-card">'+
-    '<h3><span>☁️ 云端同步</span><small>一条固定网址，全员自动看最新</small></h3>'+
-    (function(){
-      var st=null; try{ st=JSON.parse(localStorage.getItem(CLOUD_STATE_KEY)||"null"); }catch(e){}
-      return '<div class="field-hint" style="color:'+(st?'#4E7A55':'#9a8566')+'">'+
-        (st?('✅ 上次成功同步：'+esc(st.got||'')+'（云端数据时间：'+esc(st.t||'')+'）'):'⏳ 还没有成功同步过云端数据')+'</div>';
-    })()+
-    '<div class="field-hint" style="margin-top:8px">📄 本页面版本：<b>'+esc(BUILD_UPD)+'</b></div>'+
+    '<h3><span>🔄 页面版本</span><small>查看 / 检查更新</small></h3>'+
+    '<div class="field-hint" style="margin-top:0">📄 本页面版本：<b>'+esc(BUILD_UPD)+'</b></div>'+
     '<button class="btn ghost block" id="btnPageVer" style="margin-top:8px">🔄 检查页面是否有新版本</button>'+
     '<div class="field-hint" style="margin-top:6px">手机上了旧页面时，先在这里点检查；显示「发现新版本」会自动刷新。各手机版本号可对照这里看是否一致。</div>'+
-    '<div class="field" style="margin-top:10px"><label>云端数据文件地址（json）</label>'+
-      '<textarea class="backup-box" id="cloudUrl" spellcheck="false" style="min-height:56px" placeholder="https://cdn.jsdelivr.net/gh/你的名/你的仓库@main/cloud-data.json">'+esc((function(){try{var c=JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)||"null");return c&&c.url||"";}catch(e){return"";}})())+'</textarea>'+
-      '<div class="field-hint">固定地址已内置（jsDelivr / GitHub Raw），正常不用填，留空即可；只有以后换了仓库才需要在这里改。访客不用填任何东西。</div>'+
-    '</div>'+
-    '<div class="row">'+
-      '<button class="btn primary" id="btnCloudSave" style="flex:1">💾 保存地址并同步</button>'+
-      '<button class="btn ghost" id="btnCloudSync" style="flex:1">🔄 立即同步一次</button>'+
-    '</div>'+
-    '<div class="field-hint" style="margin-top:8px">更新数据的流程：在本页改好内容 → 到最上面「📤 发布到云端」点「一键生成 / 下载 飞.json」→ 把得到的 <b>飞.json</b> 上传到 GitHub 覆盖旧文件 → 别人刷新固定网址即可看到最新。页面代码不用再改。</div>'+
-    '<div class="field-hint">⚠️ 云端文件只由维护者一人更新；访客打开网址会自动读取，无需粘贴或导入。读取失败时会自动用本机已有数据并显示提示，不会白屏。</div>'+
   '</div>'+
-  '<div class="card" id="share-card">'+
-    '<h3><span>🔗 分享链接</span><small>别人点开就是这份数据</small></h3>'+
-    (function(){
-      var st=shareState();
-      if(!st) return '<div class="field-hint">还没生成过分享链接。</div>';
-      var stale = st.fp!==shareFingerprint();
-      return '<div class="field-hint" style="color:'+(stale?'#C2603F':'#4E7A55')+'">'+
-        (stale?'⚠️ 内容有更新，建议重新生成分享链接':'✅ 与上次分享的内容一致')+
-        '（上次生成：'+esc(st.time||"")+'）</div>';
-    })()+
-    '<button class="btn primary block" id="btnShareGen">🔄 生成 / 更新分享链接并复制</button>'+
-    '<div class="field-hint">只把「你新增的那部分」装进链接（新增曲目、排档、纪事、个播、小档案），所以链接不会太长。</div>'+
-    '<textarea class="backup-box" id="shareOut" spellcheck="false" style="margin-top:10px" placeholder="点上面按钮生成"></textarea>'+
-    '<div class="row" style="margin-top:8px">'+
-      '<button class="btn ghost" id="btnShareCopy" style="flex:1">📋 再复制一次</button>'+
-      '<button class="btn ghost" id="btnShareOpen" style="flex:1">↗ 自己先试打开</button>'+
-    '</div>'+
-    '<div class="field-hint">⚠️ 以后又有新内容，要重新点生成、发新链接；旧链接还是当时那份。</div>'+
-  '</div>'+
-
-  '<div class="card" id="plain-card">'+
-    '<h3><span>📝 文本模式备份</span><small>不用 JSON，直接看得懂</small></h3>'+
-    '<div class="field" style="margin-top:0"><label>① 生成文本（可直接长按复制）</label>'+
-      '<div class="row">'+
-        '<button class="btn primary" id="btnPlainGen" style="flex:1">📋 生成文本并全选</button>'+
-        '<button class="btn ghost" id="btnPlainClear" style="flex:0 0 auto">🗑 清空</button>'+
-      '</div>'+
-      '<button class="btn ghost block" id="btnPlainScreen" style="margin-top:8px">🖥 大屏手动复制</button>'+
-      '<button class="btn ghost block" id="btnPlainPasteClip">📥 粘贴剪贴板</button>'+
-      '<textarea class="backup-box" id="plainText" spellcheck="false" style="margin-top:10px" placeholder="点「生成文本并全选」，内容会出现在这里；长按框内选中后就能复制。"></textarea>'+
-    '</div>'+
-    '<div class="field"><label>② 把文本存回网页（改完再点）</label>'+
-      '<button class="btn primary block" id="btnPlainApply">↻ 用框内文本更新页面</button>'+
-      '<div class="field-hint">同一份文本可以修改后再导回：曲库、排档、纪事、个播会按内容追加，小档案会按字段覆盖。</div>'+
-    '</div>'+
-  '</div>'+
-
-  '<div class="card"><p class="tip" style="margin:0">📋 <b>最简单的发给我方式：</b>点「复制备份文本」，全部歌单、排挡、纪事、玩法都会进到上面文本框并自动复制，直接在对话框粘贴发给我即可。<br>⬇ <b>导出文件存哪里：</b>「导出备份文件」会存到手机下载文件夹，文件名「阿飞音趣小馆-数据备份.json」；「从文件导入」在文件管理器下载里选中它恢复。<br>⚠️ 备份只用于换机和本机存档，不会自动上传、别人打开链接也看不到；要让所有人都看到，把备份文本或内容发我，写入网页后重新发布。</p></div>'+
   '<div class="card">'+
     '<h3><span>本机新增歌曲</span><small>共 '+extraList.length+' 首</small>'+
       '<button class="btn ghost" id="btnExToggle" style="padding:7px 12px;font-size:11px;flex:0 0 auto;margin-left:auto">'+(extraOpen?'▲ 收起':'▼ 展开')+'</button>'+
@@ -13953,6 +14227,8 @@ function renderAdmin(){
     };
     visitLoadAdmin(false);
   }
+  /* 云端历史：缓存为空时自动拉一次，避免每次 renderAdmin 都请求 */
+  if(_histCache===null && typeof histRefresh==="function"){ try{ histRefresh(); }catch(e){} }
   if($("btnExToggle")) $("btnExToggle").onclick=function(){ extraOpen=!extraOpen; renderAdmin(); };
   var exEditBtn=document.querySelector("[data-exedit]");
   if(exEditBtn){
@@ -14126,7 +14402,7 @@ function renderAdmin(){
     if(n){ saveSolo(); }
     return n;
   }
-  $("btnExport").onclick=function(){
+  if($("btnExport")) $("btnExport").onclick=function(){
     var text=JSON.stringify(bkData(bkSel),null,2);
     var blob=new Blob([text],{type:"application/json"});
     var a=document.createElement("a");
@@ -14386,8 +14662,8 @@ function renderAdmin(){
       renderAdmin();
     };
   }
-  $("btnImport").onclick=function(){ $("importFile").click(); };
-  $("importFile").onchange=function(e){
+  if($("btnImport")) $("btnImport").onclick=function(){ $("importFile").click(); };
+  if($("importFile")) $("importFile").onchange=function(e){
     var f=e.target.files[0]; if(!f) return;
     var rd=new FileReader();
     rd.onload=function(){
@@ -14397,7 +14673,7 @@ function renderAdmin(){
     };
     rd.readAsText(f);
   };
-  $("btnPasteImport").onclick=function(){ $("backupPaste").focus(); };
+  if($("btnPasteImport")) $("btnPasteImport").onclick=function(){ $("backupPaste").focus(); };
   function bkSetKey(x){ return (x.date||"")+"|"+(x.round||"")+"|"+(x.time||"")+"|"+x.song; }
   function bkDeltaSet(){
     var seed={}; SEED_SETLIST.forEach(function(x){ seed[bkSetKey(x)]=1; });
@@ -14508,13 +14784,13 @@ function renderAdmin(){
     var t=JSON.stringify(bkData(bkSel),null,2);
     ta.value=t; return {ta:ta,t:t};
   }
-  $("btnCopyBackup").onclick=function(){
+  if($("btnCopyBackup")) $("btnCopyBackup").onclick=function(){
     var r=bkFill(); if(!r) return;
     window.__bkClip=r.t;
     try{ r.ta.focus(); r.ta.select(); }catch(e){}
     copyRobust(r.t, "已复制「"+BK_NAME[bkSel]+"」备份，可直接粘贴发给我", "按钮被封了，长按下面文字全选复制");
   };
-  $("btnPasteClip").onclick=function(){
+  if($("btnPasteClip")) $("btnPasteClip").onclick=function(){
     var ta=$("backupPaste"); if(!ta) return;
     ta.focus();
     var putIn=function(txt){
@@ -14535,11 +14811,11 @@ function renderAdmin(){
     } else if(window.__bkClip){ putIn(window.__bkClip); }
     else { toast("这台浏览器不允许读剪贴板，请长按框内用手机自带粘贴"); }
   };
-  $("btnBkClear").onclick=function(){
+  if($("btnBkClear")) $("btnBkClear").onclick=function(){
     $("backupText").value=""; $("backupPaste").value="";
     toast("文本框已清空");
   };
-  $("btnPasteConfirm").onclick=function(){
+  if($("btnPasteConfirm")) $("btnPasteConfirm").onclick=function(){
     var t=$("backupPaste").value.trim();
     if(!t){ toast("先粘贴备份文本"); return; }
     try{ applyBackup(JSON.parse(t)); renderAdmin(); $("backupPaste").value=""; toast("已恢复粘贴的备份"); }
@@ -14631,6 +14907,11 @@ function renderAdmin(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-snaprestore]"),function(b){
     b.onclick=function(){ snapRestore(Number(b.dataset.snaprestore)); };
   });
+  if($("btnHistRefresh")) $("btnHistRefresh").onclick=function(){
+    toast("正在读取云端历史…");
+    histRefresh().then(function(){ toast("云端历史已刷新"); });
+  };
+  bindHistRestore();
   Array.prototype.forEach.call(document.querySelectorAll("[data-trashrestore]"),function(b){
     b.onclick=function(){
       var id=b.dataset.trashrestore, tp=b.dataset.trashtype, ds=b.dataset.trashdesc;
@@ -14772,7 +15053,11 @@ if($("dyGateMask")) $("dyGateMask").addEventListener("click",function(e){ if(e.t
 if($("dyGateName")) $("dyGateName").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); dyGateSubmit(); } });
 if($("dyGateId")) $("dyGateId").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); dyGateSubmit(); } });
 if($("btnAcctClose")) $("btnAcctClose").onclick=function(){ $("accountMask").classList.remove("show"); };
-if($("btnAcctSwitch")) $("btnAcctSwitch").onclick=function(){ $("accountMask").classList.remove("show"); dyGateShow("switch"); };
+if($("btnAcctSwitch")) $("btnAcctSwitch").onclick=function(){
+  var logged=!!dyUser();
+  $("accountMask").classList.remove("show");
+  dyGateShow(logged?"switch":"login");
+};
 if($("btnAcctLogout")) $("btnAcctLogout").onclick=function(){
   try{ localStorage.removeItem(KEY_DYUSER); }catch(e){}
   $("accountMask").classList.remove("show");
