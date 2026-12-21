@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 16:20"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-21 16:55"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -5843,7 +5843,7 @@ function runCloudSync(force){
       if(typeof autoPubMark==="function") autoPubMark({t:ct||_nowStamp(), at:Date.now(), ok:true});
     }catch(e){}
     try{ paint(); }catch(e){}
-    /* 覆盖后检查：本机快照里是否有比当前更新的转盘记录（刚录入却没同步的），有就提示找回 */
+    /* 覆盖后检查：本机快照里有比当前更全的转盘记录 → 提示「合并找回」（只补回、不覆盖；不再提供整份回滚） */
     setTimeout(function(){ try{ if(typeof snapRescueCheck==="function") snapRescueCheck(); }catch(e){} }, 420);
     /* 自动同步成功时不再弹提示，避免每次打开都打扰；手动点「立即同步」才提示 */
     if(force){
@@ -5939,6 +5939,10 @@ function saveJSON(k,v){
     localStorage.setItem(k,JSON.stringify(v));
     /* 按项同步：内容真的变了才刷新该项时间戳（没改的项时间戳不动→下载时保留云端最新） */
     if(oldRaw!==newRaw && window.__booted){ try{ fieldMtimeTouch(k); }catch(eF){} }
+    /* 管理员手动删除/改动内容 → 记进“主动删除账本”，合并找回合时不会把这些旧条目补回来 */
+    if(oldRaw!==newRaw && window.__booted){
+      try{ if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin() && typeof ledgerRecordChange==="function") ledgerRecordChange(k,oldRaw,newRaw); }catch(eL){}
+    }
     /* 核心内容：写入非空值时同步进保险箱；写空值不影响保险箱（永不清空） */
     if(CORE_CONTENT_KEYS.indexOf(k)>=0 && !contentEmpty(v)){
       try{ var g=vaultLoad(); if(JSON.stringify(g[k])!==JSON.stringify(v)){ g[k]=v; vaultSave(g); } }catch(e){}
@@ -6870,33 +6874,46 @@ function isPhoneUA(){
   return /Android|iPhone|iPod|HarmonyOS|Mobile|Windows Phone/i.test(ua);
 }
 function snapRescueCheck(){
+  /* 只提示「合并找回」：当前内容全部保留，只补回快照里缺少的转盘/条目；不再做整份回滚。
+     审查规则：账本里记过的“手动删除/改动”条目一律不算；快照必须比当前内容更新（说明是更新/同步后无故消失的）。 */
   try{
     if(typeof Admin!=="undefined" && Admin.isAdmin()){ ownerDeviceMark(); return false; }
     /* 只给主人自己的手机提示：其他访客、电脑都不弹 */
     if(!ownerDeviceOK() || !isPhoneUA()) return false;
     var cur=loadJSON(KEY_GAMES,null)||{};
+    var curUpd=String(loadJSON(KEY_LASTUPD,"")||"");
+    var curKeys=null; try{ curKeys=cloudPayload().keys||{}; }catch(eK){ curKeys=null; }
+    if(!curKeys) return false;
     var delAt=String(loadJSON(KEY_INTENT_DEL,"")||"");
     var cws=Array.isArray(cur.wheels)?cur.wheels:(Array.isArray(cur.wheel)?[{items:cur.wheel}]:[]);
     var cn=cws.length, ci=0; cws.forEach(function(w){ ci+=(w&&Array.isArray(w.items)?w.items.length:0); });
-    var snaps=snapList(), best=-1, bn=cn, bi=ci, i, wn, wi;
+    var snaps=snapList(), best=-1, bestScore=0, bn=cn, bi=ci, bAddW=0, bAddI=0, i;
     for(i=0;i<snaps.length;i++){
-      var sUpd=String((snaps[i]&&snaps[i].keys&&snaps[i].keys.afei_lastupd_v1)||"");
-      /* 管理员确认删除过内容：删除之前的快照不再提示找回，避免把手动删掉的又翻出来 */
+      var sk=snaps[i]&&snaps[i].keys;
+      if(!sk) continue;
+      var sUpd=String(sk.afei_lastupd_v1||"");
+      /* 管理员确认删除过内容：删除之前的快照不提示 */
       if(_validStamp(delAt) && _validStamp(sUpd) && sUpd<=delAt) continue;
-      var g=(snaps[i]&&snaps[i].keys&&snaps[i].keys.afei_games_v1)||{};
+      /* 快照不比当前内容新：说明当前是在这份快照之后又被改过的，缺少的内容属于主动改动，不提示 */
+      if(_validStamp(curUpd) && _validStamp(sUpd) && sUpd<=curUpd) continue;
+      var g=sk.afei_games_v1||{};
       var ws=Array.isArray(g.wheels)?g.wheels:(Array.isArray(g.wheel)?[{items:g.wheel}]:[]);
-      wn=ws.length; wi=0; ws.forEach(function(w){ wi+=(w&&Array.isArray(w.items)?w.items.length:0); });
-      /* 只在快照里明确多了转盘时提示：普通访客首次同步自带的 5 个默认奖项不会误触发 */
-      if(wn>bn){ best=i; bn=wn; bi=wi; }
+      var wn=ws.length, wi=0; ws.forEach(function(w){ wi+=(w&&Array.isArray(w.items)?w.items.length:0); });
+      /* 真正模拟一次合并：只有确实能补回“非手动删改”的转盘/条目时才提示 */
+      var m=snapMergedKeys(curKeys,sk);
+      var addW=(m&&m.stats&&m.stats.wheels)||0, addI=(m&&m.stats&&m.stats.items)||0;
+      if(!addW && !addI) continue;
+      var score=addW*1000+addI;
+      if(score>bestScore){ best=i; bestScore=score; bn=wn; bi=wi; bAddW=addW; bAddI=addI; }
     }
     if(best<0) return false;
     var when=snapTimeText(snaps[best]);
-    syncBar("本机快照里有一份含 "+bn+" 个转盘的记录",
-      "现在页面只显示 "+cn+" 个转盘 / "+ci+" 个条目；"+when+" 的快照里有 "+bn+" 个转盘 / "+bi+" 个条目。如果这是你刚录入的内容，回到那份快照就能找回，再发布一次即可。",
-      "warn", '<button class="btn primary" data-snaprescue="'+best+'">回到这份快照</button><button class="btn ghost" data-sbclose="1">暂不处理</button>');
+    syncBar("发现旧快照里有可以合并找回的内容",
+      "现在页面显示 "+cn+" 个转盘 / "+ci+" 个条目；"+when+" 的快照里有 "+bn+" 个转盘 / "+bi+" 个条目，其中 "+bAddW+" 个转盘、"+bAddI+" 条内容可以合并找回。要合并吗？当前内容会全部保留、不会覆盖；你手动删掉或改掉的内容不会补回。",
+      "warn", '<button class="btn primary" data-snaprescue="'+String((snaps[best]&&snaps[best].ts)||best)+'">合并找回</button><button class="btn ghost" data-sbclose="1">暂不处理</button>');
     clearTimeout(_syncBarT);
     var b=document.querySelector("[data-snaprescue]");
-    if(b) b.onclick=function(){ var ix=Number(this.getAttribute("data-snaprescue")); var sb=document.getElementById("syncBar"); if(sb) sb.classList.remove("on"); snapRestore(ix); };
+    if(b) b.onclick=function(){ var key=this.getAttribute("data-snaprescue"); var sb=document.getElementById("syncBar"); if(sb) sb.classList.remove("on"); snapMerge(key,true); };
     return true;
   }catch(e){ return false; }
 }
@@ -6917,6 +6934,82 @@ function snapRestore(idx){
     }catch(e4){ toast("回滚失败，请再试一次"); }
   }, "确认回滚");
 }
+/* ============ 主动删除/修改账本（防止“合并找回”把主人手动删掉或改掉的内容又补回来） ============
+   管理员在后台删除或改动内容时，把“被删掉/被改掉的旧条目的合并键”记下来（带时间）。
+   合并找回时逐条比对：账本里有的旧条目一律跳过，只补回账本里没有、确实是无故消失的那部分。
+   账本只存在本机 localStorage，不随云端同步，也不影响正常使用。 */
+var KEY_DEL_LEDGER="afei_del_ledger_v1";
+function ledgerLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY_DEL_LEDGER)||"null");
+    if(o && typeof o==="object" && o.k && typeof o.k==="object") return o;
+  }catch(e){}
+  return {k:{}};
+}
+function ledgerSave(o){
+  try{
+    var ks=Object.keys(o.k||{});
+    if(ks.length>800){
+      ks.sort(function(a,b){ return String(o.k[a]||"").localeCompare(String(o.k[b]||"")); });
+      var keep={};
+      ks.slice(-500).forEach(function(k){ keep[k]=o.k[k]; });
+      o.k=keep;
+    }
+    localStorage.setItem(KEY_DEL_LEDGER,JSON.stringify(o));
+  }catch(e){}
+}
+function ledgerMark(section,key){
+  if(!section||!key) return;
+  var o=ledgerLoad();
+  o.k[section+"|"+key]=_nowStamp();
+  ledgerSave(o);
+}
+function ledgerHas(section,key){
+  if(!section||!key) return false;
+  var o=ledgerLoad();
+  return Object.prototype.hasOwnProperty.call(o.k, section+"|"+key);
+}
+function ledgerDiffArr(oldArr,newArr,section){
+  if(!Array.isArray(oldArr)) return;
+  newArr=Array.isArray(newArr)?newArr:[];
+  var seen={};
+  newArr.forEach(function(x){ var k=snapMergeKey(x); if(k) seen[k]=1; });
+  oldArr.forEach(function(x){
+    var k=snapMergeKey(x);
+    if(!k) return;
+    if(!seen[k]) ledgerMark(section,k);
+  });
+}
+function ledgerDiffGames(oldG,newG){
+  oldG=oldG||{}; newG=newG||{};
+  ledgerDiffArr(oldG.wheel,newG.wheel,"gwheel");
+  ledgerDiffArr(oldG.board,newG.board,"board");
+  ledgerDiffArr(oldG.bomb,newG.bomb,"bomb");
+  var ow=Array.isArray(oldG.wheels)?oldG.wheels:[];
+  var nw=Array.isArray(newG.wheels)?newG.wheels:[];
+  var nmap={};
+  nw.forEach(function(w){ var k=snapMergeKey(w); if(k) nmap[k]=w; });
+  ow.forEach(function(w){
+    var k=snapMergeKey(w);
+    if(!k) return;
+    if(!nmap[k]){ ledgerMark("wheel",k); return; }
+    ledgerDiffArr(w&&w.items,(nmap[k]||{}).items,"witem@"+k);
+  });
+}
+function ledgerRecordChange(k,oldRaw,newRaw){
+  try{
+    var secs={
+      afei_setlist_v1:"set", afei_chron_v1:"chron", afei_extra_v1:"extra",
+      afei_solo_v1:"solo", afei_zhoubian_v1:"zb", afei_zb_items_v1:"zbcat",
+      afei_msgs_pub_v1:"msg"
+    };
+    var oldV=null,newV=null;
+    try{ oldV=oldRaw?JSON.parse(oldRaw):null; }catch(e1){ return; }
+    try{ newV=newRaw?JSON.parse(newRaw):null; }catch(e2){ return; }
+    if(k==="afei_games_v1"){ ledgerDiffGames(oldV,newV); return; }
+    if(secs[k]) ledgerDiffArr(oldV,newV,secs[k]);
+  }catch(e){}
+}
 /* ============ 快照「合并补回」：保留当前全部内容，只补回旧快照里当前缺少的项 ============
    与整份恢复不同：不覆盖、不删除当前已有内容；同 ID 冲突一律以当前为准。
    只改本机并暂停自动发布，管理员检查后再手动点「发布」。 */
@@ -6929,13 +7022,14 @@ function snapMergeKey(x){
   if(x.title) return "title:"+String(x.title);
   try{ return "json:"+JSON.stringify(x); }catch(e){ return ""; }
 }
-function snapMergeArray(cur,old,stats){
+function snapMergeArray(cur,old,stats,section){
   cur=Array.isArray(cur)?cur:[]; old=Array.isArray(old)?old:[];
   var out=cur.slice(), seen={};
   cur.forEach(function(x){ var k=snapMergeKey(x); if(k) seen[k]=1; });
   old.forEach(function(x){
     var k=snapMergeKey(x);
     if(k&&seen[k]) return;
+    if(k&&section&&ledgerHas(section,k)){ stats.skipped=(stats.skipped||0)+1; return; }
     if(k) seen[k]=1;
     out.push(x); stats.items++;
   });
@@ -6948,7 +7042,10 @@ function snapMergeWheels(cur,old,stats){
   old.forEach(function(w){
     var k=snapMergeKey(w);
     if(k){
-      if(!seen[k]){ seen[k]=1; out.push(w); stats.wheels++; }
+      if(!seen[k]){
+        if(ledgerHas("wheel",k)){ stats.skipped=(stats.skipped||0)+1; return; }
+        seen[k]=1; out.push(w); stats.wheels++;
+      }
       oldMap[k]=w;
     }
   });
@@ -6956,7 +7053,7 @@ function snapMergeWheels(cur,old,stats){
     var k=snapMergeKey(w), ow=oldMap[k];
     if(ow && (Array.isArray(w.items)||Array.isArray(ow.items))){
       w=Object.assign({},w);
-      w.items=snapMergeArray(w.items,ow.items,stats);
+      w.items=snapMergeArray(w.items,ow.items,stats,"witem@"+k);
     }
     return w;
   });
@@ -6965,29 +7062,46 @@ function snapMergedKeys(cur,old){
   cur=cur||{}; old=old||{};
   var stats={wheels:0,items:0}, out={};
   Object.keys(cur).forEach(function(k){ out[k]=cur[k]; });
-  ["afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_solo_v1","afei_zhoubian_v1","afei_zb_items_v1","afei_msgs_pub_v1"].forEach(function(k){
-    if(old[k]!=null) out[k]=snapMergeArray(cur[k],old[k],stats);
-  });
+  (function(){
+    var secs={afei_setlist_v1:"set",afei_chron_v1:"chron",afei_extra_v1:"extra",afei_solo_v1:"solo",afei_zhoubian_v1:"zb",afei_zb_items_v1:"zbcat",afei_msgs_pub_v1:"msg"};
+    Object.keys(secs).forEach(function(k){
+      if(old[k]!=null) out[k]=snapMergeArray(cur[k],old[k],stats,secs[k]);
+    });
+  })();
   if(old.afei_games_v1){
     var cg=cur.afei_games_v1||{}, og=old.afei_games_v1||{}, ng={};
     Object.keys(cg).forEach(function(k){ ng[k]=cg[k]; });
-    ng.wheel=snapMergeArray(cg.wheel,og.wheel,stats);
+    ng.wheel=snapMergeArray(cg.wheel,og.wheel,stats,"gwheel");
     ng.wheels=snapMergeWheels(cg.wheels,og.wheels,stats);
-    ng.board=snapMergeArray(cg.board,og.board,stats);
-    ng.bomb=snapMergeArray(cg.bomb,og.bomb,stats);
+    ng.board=snapMergeArray(cg.board,og.board,stats,"board");
+    ng.bomb=snapMergeArray(cg.bomb,og.bomb,stats,"bomb");
     if(cg.wheelActiveId==null && og.wheelActiveId!=null) ng.wheelActiveId=og.wheelActiveId;
     out.afei_games_v1=ng;
   }
   out.afei_songtags_v1=Object.assign({},old.afei_songtags_v1||{},cur.afei_songtags_v1||{});
-  /* 私有留言用合并语义写回（applyCloudData 内 msgMergePriv），补回旧私信 */
-  if(old.afei_msgs_priv_v1) out.afei_msgs_priv_v1=old.afei_msgs_priv_v1;
+  /* 私有留言用合并语义写回（applyCloudData 内 msgMergePriv），补回旧私信；但已手动删除的不补 */
+  if(old.afei_msgs_priv_v1){
+    try{
+      var _pl=msgPrivUnpack(old.afei_msgs_priv_v1)||[];
+      _pl=_pl.filter(function(m){ var k=snapMergeKey(m); return !(k && ledgerHas("priv",k)); });
+      out.afei_msgs_priv_v1=msgPrivPack(_pl);
+    }catch(eM){ out.afei_msgs_priv_v1=old.afei_msgs_priv_v1; }
+  }
   return {keys:out,stats:stats};
 }
-function snapMerge(idx){
-  if(typeof Admin==="undefined" || !Admin.isAdmin()){ toast("请先解锁管理员"); return; }
-  var list=snapList(), s=list[idx];
+function snapIdxOf(list,key){
+  var i;
+  for(i=0;i<list.length;i++){ if(String(list[i].ts)===String(key)) return i; }
+  var n=Number(key);
+  return (isNaN(n)||n<0)?-1:n;
+}
+function snapMerge(key,allowOwner){
+  var _isAdm=(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin());
+  var _okOwner=(allowOwner && typeof ownerDeviceOK==="function" && ownerDeviceOK());
+  if(!_isAdm && !_okOwner){ toast("请先解锁管理员"); return; }
+  var list=snapList(), idx=snapIdxOf(list,key), s=list[idx];
   if(!s||!s.keys){ toast("这份快照找不到了"); return; }
-  askConfirm("合并补回这份快照？", snapTimeText(s)+"\n\n当前内容全部保留，只把快照里当前缺少的转盘、奖项和条目补回来；同 ID 冲突以当前为准。只改本机，暂停自动发布，检查后再点「发布」。", function(){
+  askConfirm("合并找回这份快照？", snapTimeText(s)+"\n\n当前内容全部保留、不会被覆盖，只把快照里当前缺少的转盘、奖项和条目补回来；同 ID 冲突以当前为准。只改本机、不会自动发布，检查后再点「发布」。", function(){
     try{
       snapMaybe(true); /* 合并前再备份一份当前状态 */
       var cur=cloudPayload().keys||{};
@@ -7003,8 +7117,12 @@ function snapMerge(idx){
         clearTimeout(_autoPubTimer); _autoPubAgain=false;
       }catch(e2){}
       try{ dirtyLogPush("__snapshot","快照合并","从 "+snapTimeText(s)+" 补回 "+merged.stats.wheels+" 个转盘、"+merged.stats.items+" 条内容",st); }catch(e3){}
-      try{ renderAdmin(); }catch(e4){ paint(); }
-      toast("已合并：补回 "+merged.stats.wheels+" 个转盘、"+merged.stats.items+" 条内容；请检查后发布");
+      try{ if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()) renderAdmin(); else paint(); }catch(e4){ paint(); }
+      if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()){
+        toast("已合并找回：补回 "+(merged.stats.wheels||0)+" 个转盘、"+(merged.stats.items||0)+" 条内容；请检查后发布");
+      }else{
+        toast("已合并找回：补回 "+(merged.stats.wheels||0)+" 个转盘、"+(merged.stats.items||0)+" 条内容（当前内容全部保留，手动删改的不补）；登录管理员后点「检查后发布」即可同步");
+      }
     }catch(e){ toast("合并失败，请再试一次"); }
   }, "确认合并");
 }
@@ -8018,6 +8136,20 @@ var _msgPollT=null;
 function saveMsgsPub(){ saveJSON(KEY_MSGS_PUB,msgsPub); }
 function msgInbox(){ var a=loadJSON(KEY_MSGS_INBOX,[]); return Array.isArray(a)?a:[]; }
 function saveMsgInbox(a){
+  try{
+    if(window.__booted && typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin() && typeof ledgerMark==="function"){
+      var _oldI=null; try{ _oldI=JSON.parse(localStorage.getItem(KEY_MSGS_INBOX)||"[]"); }catch(e0){}
+      if(Array.isArray(_oldI)){
+        var _newSet={};
+        (a||[]).forEach(function(x){ if(x&&x.id!=null) _newSet["id:"+String(x.id)]=1; });
+        _oldI.forEach(function(x){
+          if(!x||x.id==null) return;
+          var kk="id:"+String(x.id);
+          if(!_newSet[kk]) ledgerMark("priv",kk);
+        });
+      }
+    }
+  }catch(eL){}
   try{ localStorage.setItem(KEY_MSGS_INBOX,JSON.stringify(a)); }catch(e){}
   try{ msgPrivSync(a); }catch(e2){}
 }
