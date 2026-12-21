@@ -608,6 +608,10 @@ input,select{font-family:inherit}
 .zb-morebox .mb-body{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px 14px 14px}
 .zb-morebox .card{box-shadow:none;margin:0 0 12px}
 .zb-morebox .card:last-child{margin-bottom:0}
+.adm-fold>summary{padding:13px 16px;font-size:13px;border-radius:16px}
+.adm-fold[open]>summary{border-radius:16px 16px 0 0}
+.adm-fold .mb-body{padding:14px 14px 2px}
+.adm-fold .card{box-shadow:none}
 .zb-list-hd{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px;font-size:12px;color:var(--muted)}
 .zb-list-hd b{color:var(--ink2)}
 .zb-me-note{font-size:11.5px;color:var(--muted);text-align:center;margin:14px 4px 4px;line-height:1.6}
@@ -5126,14 +5130,14 @@ function histCardHTML(){
     : (arr.length
       ? arr.map(function(h,i){
           return '<div class="snap-row"><div class="snap-info"><b>'+esc(h.t||"")+'</b><small>'+esc(h.brief||"")+'</small></div>'+
-            '<button class="btn ghost" data-histrestore="'+i+'">↩ 恢复</button></div>';
+            '<button class="btn ghost" data-histrestore="'+i+'">恢复</button></div>';
         }).join("")
       : '<div class="field-hint">云端历史还没有记录；下一次同步会自动留一份。</div>');
   return '<div class="card" id="hist-card">'+
-    '<h3><span>🗄 云端历史备份</span><small>最近 '+HIST_MAX+' 份 · 可恢复</small></h3>'+
+    '<h3><span>云端历史备份</span><small>最近 '+HIST_MAX+' 份 · 可恢复</small></h3>'+
     '<div id="histListBox">'+body+'</div>'+
-    '<button class="btn ghost block" id="btnHistRefresh" style="margin-top:10px">🔄 刷新云端历史</button>'+
-    '<div class="field-hint" style="margin-top:6px">每次同步前，页面会先把「覆盖前的旧数据」自动存到这个独立空间（最多 '+HIST_MAX+' 份）。万一本机数据被覆盖、或隔几天才发现丢东西，可从这里找回并恢复，不依赖手机快照。恢复会先把当前数据也留一份。</div>'+
+    '<button class="btn ghost block" id="btnHistRefresh" style="margin-top:10px">刷新历史记录</button>'+
+    '<div class="field-hint" style="margin-top:6px">每次同步前自动将覆盖前的数据存入独立空间（最多 '+HIST_MAX+' 份）。数据发生异常时，可在此找回并恢复。恢复前会先备份当前数据。</div>'+
   '</div>';
 }
 /* 拉取云端历史 → 更新缓存 → 若当前在管理页则重绘列表 */
@@ -5146,7 +5150,7 @@ function histRefresh(){
         box.innerHTML = _histCache.length
           ? _histCache.map(function(h,i){
               return '<div class="snap-row"><div class="snap-info"><b>'+esc(h.t||"")+'</b><small>'+esc(h.brief||"")+'</small></div>'+
-                '<button class="btn ghost" data-histrestore="'+i+'">↩ 恢复</button></div>';
+                '<button class="btn ghost" data-histrestore="'+i+'">恢复</button></div>';
             }).join("")
           : '<div class="field-hint">云端历史还没有记录；下一次同步会自动留一份。</div>';
         bindHistRestore();
@@ -8816,25 +8820,30 @@ function msgAdminCardHTML(){
   var approved=inbox.filter(function(x){ return x.approved; }).length;
   var cfg=msgCloudCfg();
   return '<div class="card" id="msg-admin-card">'+
-    '<h3><span>💌 粉丝留言</span><small>收件 '+inbox.length+' 条 · 公开 '+approved+' · 待审 '+pending+'</small></h3>'+
-    '<div class="field-hint">粉丝在留言板提交后，会直接送进下面的收件箱（你打开后台时自动收取）。每一条（公开、待审、隐藏）都会标明留言者的<b>抖音号</b>，匿名留言也能看到是哪个号留的；公开留言墙不会展示抖音号。<b>绿色=已公开</b>：随 飞.json 上传后所有人看到；<b>黄色=待审核</b>、<b>紫色=隐藏悄悄话</b>：只保存在管理员后台，随 飞.json 一起保存，任何时候登录管理员密码都能看到，不会看一次就消失。</div>'+
+    '<h3><span>粉丝留言</span><small>收件 '+inbox.length+' 条 · 公开 '+approved+' · 待审 '+pending+'</small></h3>'+
+    '<div class="field-hint">粉丝提交的留言将自动进入收件箱。每条留言均标注留言者的<b>抖音号</b>（匿名留言同样可查），公开留言墙不展示抖音号。<b>绿色=已公开</b>，随备份文件发布后所有人可见；<b>黄色=待审核</b>、<b>紫色=隐藏</b>，仅管理员可见，长期保留。</div>'+
     '<div class="field"><label>① 留言云空间（粉丝提交直达）</label>'+
       '<div class="msg-cloud-box">'+
         '<div class="msg-cloud-st">'+(cfg?'<b>🟢 已连接</b>：粉丝点提交后直接进入收件箱，无需私发转发。':'<b>⚠️ 还没有云空间</b>：点下面「换新空间」创建一个。')+
           '<br><small id="msgCloudSub">'+(msgCloudState.at?('上次收取：'+esc(msgCloudState.at)+' · '+esc(msgCloudState.msg||"")):'打开后台会自动收取新留言')+'</small></div>'+
         '<div class="row" style="gap:8px">'+
-          '<button class="btn ghost" id="btnMsgPull" style="flex:1;padding:10px 8px;font-size:12px">🔄 立即收取</button>'+
-          '<button class="btn ghost" id="btnMsgCloudClear" style="flex:1;padding:10px 8px;font-size:12px">🧹 清理已公开</button>'+
-          '<button class="btn ghost" id="btnMsgCloudNew" style="flex:1;padding:10px 8px;font-size:12px">♻️ 换新空间</button>'+
+          '<button class="btn ghost" id="btnMsgPull" style="flex:1;padding:10px 8px;font-size:12px">收取留言</button>'+
+          '<button class="btn ghost" id="btnMsgCloudClear" style="flex:1;padding:10px 8px;font-size:12px">清理已公开</button>'+
+          '<button class="btn ghost" id="btnMsgCloudNew" style="flex:1;padding:10px 8px;font-size:12px">更换空间</button>'+
         '</div>'+
       '</div>'+
       '<div class="field-hint">留言通过免注册的 jsonstorage.com 小空间中转。收取后云端仍会保留未公开/待审留言，换设备登录后台也能重新收到；只有你在后台点「删除」才会同步从云端移除。换新空间后要重新生成并上传 飞.json，粉丝端才会生效；旧空间里未处理的留言会自动带到新空间。</div>'+
     '</div>'+
-    '<div class="field"><label>② 粘贴导入（备用）</label>'+
-      '<textarea class="backup-box" id="msgImportBox" placeholder="如果云端没连上，可以把粉丝发来的留言整段粘贴到这里导入"></textarea>'+
-      '<button class="btn ghost block" id="btnMsgImport" style="margin-top:8px">📥 识别并导入收件箱</button>'+
-    '</div>'+
-    '<div class="row"><button class="btn ghost" id="btnMsgExport" style="flex:1">⬇ 备份留言收件箱</button></div>'+
+    '<details class="zb-morebox">'+
+      '<summary><span>备用导入与备份</span><span class="mb-caret">▾</span></summary>'+
+      '<div class="mb-body">'+
+      '<div class="field"><label>粘贴导入</label>'+
+      '<textarea class="backup-box" id="msgImportBox" placeholder="云端未连接时，可将粉丝留言整段粘贴至此导入"></textarea>'+
+      '<button class="btn ghost block" id="btnMsgImport" style="margin-top:8px">导入留言</button>'+
+      '</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn ghost" id="btnMsgExport" style="flex:1">备份留言</button></div>'+
+      '</div>'+
+    '</details>'+
     '<div class="msg-legend"><span class="lg-pub"><i></i>公开 · 会展示</span><span class="lg-wait"><i></i>待审核</span><span class="lg-hid"><i></i>隐藏 · 仅管理员可见</span></div>'+
     '<div class="msg-adm-list" id="msgAdmList">'+
     (inbox.length? inbox.map(function(m){
@@ -14129,30 +14138,22 @@ function renderAdmin(){
     ? '<div class="pub-banner" id="pubBanner"><button type="button" class="pb-main" id="pubInfo"><span class="pb-t">⚠️ 有修改还没发布到云端</span><span class="pb-s">查看改动</span></button><button class="pb-go" id="pubGo">发布</button></div>'
     : '';
   var pubCard='<div class="card" id="publish-card">'+
-    '<h3><span>📤 发布到云端</span><small>自动同步 · 不用手动上传</small></h3>'+
+    '<h3><span>云端同步</span><small>自动同步 · 无需手动上传</small></h3>'+
     '<div class="field-hint" id="pubAutoStatus" style="font-weight:600;color:#4E7A55">'+
       (function(){
         var a=autoPubState();
-        if(a&&a.ok&&a.t) return '✅ 已自动同步到云端（'+esc(a.t)+'），大家刷新即可看到最新';
-        if(a&&a.ok===false) return '⚠️ 上次自动同步失败：本机内容已保存，联网后会自动重试';
-        return 'ℹ️ 管理员模式下的每次修改都会先保存在本机，并在约 1 秒后自动同步到云端。';
+        if(a&&a.ok&&a.t) return '已同步至云端（'+esc(a.t)+'），所有设备刷新后可见';
+        if(a&&a.ok===false) return '上次同步失败：内容已保存在本机，联网后自动重试';
+        return '管理员的每次修改将自动保存，并在约 1 秒后同步至云端。';
       })()+
     '</div>'+
     '<div class="field-hint'+( _ps.unpublished?' pub-click':'')+'" id="pubStatus" style="font-weight:600;margin-top:6px;color:'+(_ps.unpublished?'#C2603F':'#4E7A55')+'">'+
-      (_ps.unpublished?('⚠️ 本机有修改正在等待同步（最近改动：'+esc(_ps.dirty)+'）')
-        :(_ps.pub?('✅ 已发布到最新（上次同步：'+esc(_ps.pub)+'）'):'ℹ️ 还没有发布过；登录管理员后改内容会自动同步'))+
+      (_ps.unpublished?('有修改待同步（最近改动：'+esc(_ps.dirty)+'）')
+        :(_ps.pub?('已是最新版本（上次同步：'+esc(_ps.pub)+'）'):'尚未同步，修改内容后将自动上传'))+
     '</div>'+
-    '<button class="btn ghost block" id="btnPubRetry" style="margin-top:10px">🔄 立即同步一次</button>'+
-    '<button class="btn primary block" id="btnPubJson" style="margin-top:8px">⬇ 一键生成 / 下载 飞.json（备份用）</button>'+
+    '<button class="btn ghost block" id="btnPubRetry" style="margin-top:10px">立即同步</button>'+
+    '<button class="btn primary block" id="btnPubJson" style="margin-top:8px">下载备份文件（飞.json）</button>'+
     (function(){ var h=feijsonDlHint(); return '<div class="field-hint" id="pubFeijsonHint" style="font-weight:600;margin-top:6px;color:'+h.color+'">'+h.text+'</div>'; })()+
-    '<button class="btn ghost block" id="btnCloudRebuild" style="margin-top:8px">🆕 重建云端空间（过期恢复用）</button>'+
-    '<div class="field-hint" style="margin-top:6px">如果云端空间 30 天没同步被清空、或点同步一直失败，就点「重建云端空间」：会自动建一个新空间、把本机全部数据传上去。重建后点一次「下载 飞.json」并上传 GitHub，所有人的页面就会自动跟上新空间。</div>'+
-    '<ol class="pub-steps">'+
-      '<li>正常改内容不用做任何操作：保存后会自动同步到云端；</li>'+
-      '<li>「一键生成 / 下载 飞.json」只是多留一份备份，需要时再上传 GitHub 覆盖旧文件；</li>'+
-      '<li>只有你在管理里手动删除并确认的内容，才会从云端删掉。</li>'+
-    '</ol>'+
-    '<div class="field-hint">访客刷新固定网址会自动读取「自动同步空间」与 GitHub 备用文件里较新的一份。</div>'+
   '</div>';
   $("view").innerHTML=
   versionCardHTML()+
@@ -14164,61 +14165,76 @@ function renderAdmin(){
   '</div>'+
   visitCardHTML()+
   pubCard+
-  histCardHTML()+
-  '<div class="card" id="changelog-card">'+
-    '<h3><span>🗂 更新清单</span><small>仅管理员可见</small></h3>'+
-    '<p class="field-hint" style="margin-top:2px">每次优化的逐条改动记录收在这里，封面和访客页面不再显示入口。</p>'+
-    '<button type="button" class="btn ghost block" id="btnAdminChangelog" style="margin-top:10px">查看更新清单</button>'+
-  '</div>'+
   msgAdminCardHTML()+
-  '<div class="card" id="cloud-card">'+
-    '<h3><span>🔄 页面版本</span><small>查看 / 检查更新</small></h3>'+
-    '<div class="field-hint" style="margin-top:0">📄 本页面版本：<b>'+esc(BUILD_UPD)+'</b></div>'+
-    '<button class="btn ghost block" id="btnPageVer" style="margin-top:8px">🔄 检查页面是否有新版本</button>'+
-    '<div class="field-hint" style="margin-top:6px">手机上了旧页面时，先在这里点检查；显示「发现新版本」会自动刷新。各手机版本号可对照这里看是否一致。</div>'+
-  '</div>'+
   '<div class="card">'+
     '<h3><span>本机新增歌曲</span><small>共 '+extraList.length+' 首</small>'+
-      '<button class="btn ghost" id="btnExToggle" style="padding:7px 12px;font-size:11px;flex:0 0 auto;margin-left:auto">'+(extraOpen?'▲ 收起':'▼ 展开')+'</button>'+
+      '<button class="btn ghost" id="btnExToggle" style="padding:7px 12px;font-size:11px;flex:0 0 auto;margin-left:auto">'+(extraOpen?'收起':'展开')+'</button>'+
       (extraOpen&&extraEditing?'<span class="badge on">编辑中</span>':'')+
-      (extraOpen?'<button class="btn ghost" data-exedit="1" style="padding:7px 12px;font-size:11px;flex:0 0 auto">'+(extraEditing?'✖ 退出编辑':'✏ 编辑')+'</button>':'')+
+      (extraOpen?'<button class="btn ghost" data-exedit="1" style="padding:7px 12px;font-size:11px;flex:0 0 auto">'+(extraEditing?'退出编辑':'编辑')+'</button>':'')+
     '</h3>'+
-    (!extraOpen?'<div class="field-hint">已收起，点右上「展开」查看列表。</div>':(extraList.length
+    (!extraOpen?'<div class="field-hint">已收起，点击「展开」查看列表。</div>':(extraList.length
       ? extraList.map(function(s,i){
           if(extraEditing){
             return '<div class="songrow ex-edit-row"><input class="ex-name" data-exi="'+i+'" value="'+esc(s.name)+'" placeholder="歌名">'+
               '<select class="ex-genre" data-exg="'+i+'">'+GENRES.map(function(g){ return '<option'+(g===s.genre?" selected":"")+'>'+esc(g)+'</option>'; }).join("")+'</select>'+
-              '<button class="miniAct" data-exdel="'+esc(s.name)+'">删</button></div>';
+              '<button class="miniAct" data-exdel="'+esc(s.name)+'">删除</button></div>';
           }
           return '<div class="songrow"><span class="gtag">'+esc(s.genre)+'</span><span class="nm">'+esc(s.name)+'</span></div>';
         }).join("")
-      : '<div class="empty">还没有本机新增的歌曲</div>')+
+      : '<div class="empty">暂无本机新增歌曲</div>')+
     (extraEditing&&extraList.length?'<div class="row" style="margin-top:10px"><button class="btn primary" id="btnExSave" style="flex:1">保存修改</button><button class="btn ghost" id="btnExCancel" style="flex:1">取消</button></div>':'')+
-    '<div class="field-hint">改动仅作用于本机；删除需在编辑里操作，避免误触。</div>')+
+    '<div class="field-hint">修改仅在本机生效；删除请在编辑模式下操作。</div>')+
   '</div>'+
-  '<div class="card" id="snap-card">'+
-    '<h3><span>📸 本机自动快照</span><small>最近 5 份 · 可回滚</small></h3>'+
-    (_snaps.length? _snaps.map(function(sn,i){
-      return '<div class="snap-row"><div class="snap-info"><b>'+esc(snapTimeText(sn))+'</b><small>'+esc(snapBrief(sn.keys))+'</small></div>'+
-        '<button class="btn ghost" data-snaprestore="'+i+'">↩ 回滚</button></div>';
-    }).join("") : '<div class="field-hint">还没有快照，改一次内容或点下面按钮就会生成。</div>')+
-    '<button class="btn ghost block" id="btnSnapNow" style="margin-top:10px">📸 立即留一份快照</button>'+
-    '<div class="field-hint">每次保存只要内容有变化就自动留一份（最多保留最近 5 份）。回滚前会先把当前状态也存一份，不怕点错。</div>'+
-  '</div>'+
-  '<div class="card" id="trash-card">'+
-    '<h3><span>🗑 最近删除</span><small>保留 7 天 · 可恢复</small></h3>'+
-    (_trash.length? _trash.map(function(t){
-      return '<div class="trash-row"><div class="snap-info"><b><span class="trash-type">'+esc(TRASH_NAME[t.type]||"记录")+'</span>'+esc(t.desc||"")+'</b><small>删除于 '+esc(t.t||"")+'</small></div>'+
-        '<button class="btn ghost" data-trashrestore="'+esc(t.id)+'" data-trashtype="'+esc(t.type||"")+'" data-trashdesc="'+esc(t.desc||"")+'">↩ 恢复</button></div>';
-    }).join("") : '<div class="field-hint">最近 7 天没有删除过东西。</div>')+
-  '</div>'+
-  '<div class="card">'+
-    '<h3><span>🔑 修改密码</span></h3>'+
-    '<div class="field"><label>当前密码</label><input id="fOld" type="password" placeholder="当前密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric"></div>'+
-    '<div class="field"><label>新密码</label><input id="fNew" type="password" placeholder="设置新密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric"></div>'+
-    '<button class="btn ghost block" id="btnPw">保存新密码</button>'+
-  '</div>'+
-  '<div class="card"><button class="btn ghost block" id="btnLock">退出管理（锁定本机）</button></div>';
+  '<details class="zb-morebox adm-fold">'+
+    '<summary><span>🗄 数据与恢复</span><span class="mb-caret">▾</span></summary>'+
+    '<div class="mb-body">'+
+    histCardHTML()+
+    '<div class="card" id="snap-card">'+
+      '<h3><span>本机快照</span><small>最近 5 份 · 可恢复</small></h3>'+
+      (_snaps.length? _snaps.map(function(sn,i){
+        return '<div class="snap-row"><div class="snap-info"><b>'+esc(snapTimeText(sn))+'</b><small>'+esc(snapBrief(sn.keys))+'</small></div>'+
+          '<button class="btn ghost" data-snaprestore="'+i+'">恢复</button></div>';
+      }).join("") : '<div class="field-hint">暂无快照，修改内容后自动生成。</div>')+
+      '<button class="btn ghost block" id="btnSnapNow" style="margin-top:10px">立即创建快照</button>'+
+      '<div class="field-hint">内容变更时自动保存快照（最多保留 5 份）。恢复前会自动备份当前数据。</div>'+
+    '</div>'+
+    '<div class="card" id="trash-card">'+
+      '<h3><span>最近删除</span><small>保留 7 天 · 可恢复</small></h3>'+
+      (_trash.length? _trash.map(function(t){
+        return '<div class="trash-row"><div class="snap-info"><b><span class="trash-type">'+esc(TRASH_NAME[t.type]||"记录")+'</span>'+esc(t.desc||"")+'</b><small>删除时间 '+esc(t.t||"")+'</small></div>'+
+          '<button class="btn ghost" data-trashrestore="'+esc(t.id)+'" data-trashtype="'+esc(t.type||"")+'" data-trashdesc="'+esc(t.desc||"")+'">恢复</button></div>';
+      }).join("") : '<div class="field-hint">最近 7 天无删除记录。</div>')+
+    '</div>'+
+    '</div>'+
+  '</details>'+
+  '<details class="zb-morebox adm-fold">'+
+    '<summary><span>⚙ 系统设置</span><span class="mb-caret">▾</span></summary>'+
+    '<div class="mb-body">'+
+    '<div class="card" id="changelog-card">'+
+      '<h3><span>更新清单</span><small>仅管理员可见</small></h3>'+
+      '<p class="field-hint" style="margin-top:2px">记录历次优化的逐条改动。</p>'+
+      '<button type="button" class="btn ghost block" id="btnAdminChangelog" style="margin-top:10px">查看更新清单</button>'+
+    '</div>'+
+    '<div class="card" id="cloud-card">'+
+      '<h3><span>页面版本</span><small>版本检查</small></h3>'+
+      '<div class="field-hint" style="margin-top:0">当前版本：<b>'+esc(BUILD_UPD)+'</b></div>'+
+      '<button class="btn ghost block" id="btnPageVer" style="margin-top:8px">检查新版本</button>'+
+      '<div class="field-hint" style="margin-top:6px">设备显示旧页面时可在此检查；发现新版本将自动刷新。各设备版本号可与此对照。</div>'+
+    '</div>'+
+    '<div class="card" id="rebuild-card">'+
+      '<h3><span>重建云端空间</span><small>异常恢复</small></h3>'+
+      '<div class="field-hint" style="margin-top:0">云端空间到期被清空、或同步持续失败时使用。系统将创建新空间并上传本机全部数据；完成后请下载备份文件并上传一次，所有设备将自动跟随。</div>'+
+      '<button class="btn ghost block" id="btnCloudRebuild" style="margin-top:10px">重建云端空间</button>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h3><span>修改密码</span></h3>'+
+      '<div class="field"><label>当前密码</label><input id="fOld" type="password" placeholder="当前密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric"></div>'+
+      '<div class="field"><label>新密码</label><input id="fNew" type="password" placeholder="设置新密码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric"></div>'+
+      '<button class="btn ghost block" id="btnPw">保存新密码</button>'+
+    '</div>'+
+    '<div class="card"><button class="btn ghost block" id="btnLock">退出管理</button></div>'+
+    '</div>'+
+  '</details>';
 
   if($("visit-card")){
     if($("vsRefresh")) $("vsRefresh").onclick=function(){
@@ -14866,7 +14882,8 @@ function renderAdmin(){
   if($("btnPubJson")) $("btnPubJson").onclick=pubDownload;
   if($("btnCloudRebuild")) $("btnCloudRebuild").onclick=function(){
     if(!Admin.isAdmin()){ toast("请先解锁管理员"); return; }
-    var b=this; b.disabled=true;
+    askConfirm("重建云端空间？", "将创建新空间并上传本机全部数据，完成后需下载备份文件并上传一次，所有设备方能自动跟随。旧空间数据不会删除。", function(){
+    var b=$("btnCloudRebuild"); if(!b) return; b.disabled=true;
     toast("正在重建云端空间…");
     autoCloudRebuild().then(function(cfg){
       b.disabled=false;
@@ -14883,6 +14900,7 @@ function renderAdmin(){
       toast("✅ 新空间已建好、数据已上传！请把刚下载的 飞.json 上传 GitHub 覆盖一次，所有人就会自动跟上");
       try{ renderAdmin(); }catch(e){}
     },function(){ b.disabled=false; toast("重建失败，请检查网络后重试"); });
+    });
   };
   if($("btnPubRetry")) $("btnPubRetry").onclick=function(){
     if(!Admin.isAdmin()){ toast("先登录管理员"); return; }
@@ -14939,15 +14957,17 @@ function renderAdmin(){
     msgCloudPull(true).then(function(n){
       if(n>0){ msgEditId=null; renderAdmin(); toast("收到 "+n+" 条新留言"); }
       else if(n===0){ renderAdmin(); toast("没有新留言"); }
-      else { b.disabled=false; b.textContent="🔄 立即收取"; toast("云端暂时连不上，请稍后再试"); }
+      else { b.disabled=false; b.textContent="收取留言"; toast("云端暂时连不上，请稍后再试"); }
     });
   };
   if($("btnMsgCloudClear")) $("btnMsgCloudClear").onclick=function(){
     if(!msgCloudCfg()){ toast("还没有云空间"); return; }
-    var b=this; b.disabled=true;
+    askConfirm("清理已公开留言？", "仅移除云端已公开的留言，未公开与悄悄话会一直保留；本机留言墙不受影响。", function(){
+    var b=$("btnMsgCloudClear"); if(!b) return; b.disabled=true;
     msgCloudClearImported().then(function(n){
       renderAdmin(); toast(n>0?("已清理云端 "+n+" 条已公开留言"):"云端没有已公开的留言（悄悄话会一直保留）");
     },function(){ b.disabled=false; toast("云端暂时连不上，请稍后再试"); });
+    });
   };
   if($("btnMsgCloudNew")) $("btnMsgCloudNew").onclick=function(){
     askConfirm("换一个新的留言云空间？","会先收取旧空间的留言，再创建新空间；旧空间里未处理的留言（含悄悄话）会自动带到新空间。换完后要重新生成并上传 飞.json，粉丝端才会用新空间。",function(){
