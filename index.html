@@ -31,7 +31,7 @@
   };
   try{ if(!localStorage.getItem("afei_theme_mode_v1")) localStorage.setItem("afei_theme_mode_v1","light"); }catch(e){}
 })();
-</script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-22 18:50"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+</script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-22 19:35"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -866,7 +866,7 @@ input,select{font-family:inherit}
   padding:8px;font-family:inherit;font-size:11px;cursor:pointer}
 .sd-link.danger{border-color:#E9C7CF;color:#C0453B}
 .cfm-card{max-width:320px}
-.cfm-text{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:10px 0 16px;white-space:pre-line}
+.cfm-text{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:10px 0 16px;white-space:pre-line;max-height:48vh;overflow-y:auto;word-break:break-word}
 .cfm-btns{display:flex;gap:10px}
 .cfm-btns button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .cfm-yes{background:linear-gradient(135deg,#E9708C,#C9436B)!important;color:#fff!important;border-color:transparent!important}
@@ -7739,7 +7739,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-22 18:50";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-22 19:35";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -7928,6 +7928,7 @@ function snapMaybe(force){
   return ok;
 }
 var KEY_INTENT_DEL="afei_intent_del_v1";
+var KEY_SNAP_DISMISS="afei_snap_dismiss_v1";
 function markIntentDelete(){ try{ localStorage.setItem(KEY_INTENT_DEL, JSON.stringify(_nowStamp())); }catch(e){} }
 /* ==== 快照找回提示：只在“主人设备”出现 ====
    绑定方式：在该设备上解锁一次管理员（密码正确）即自动记住；清除浏览器数据后重新解锁一次即可。
@@ -7946,6 +7947,69 @@ function isPhoneUA(){
   if(/Windows NT|Macintosh|X11;|CrOS/i.test(ua)) return false;
   return /Android|iPhone|iPod|HarmonyOS|Mobile|Windows Phone/i.test(ua);
 }
+function snapRescueDetail(cur, old, when, cn, ci, bn, bi, addW, addI){
+  var lines=[], MAXE=4;
+  function clip(x,n){ var t=String(x==null?"":x).replace(/\s+/g," ").trim(); return t.length>n?t.slice(0,n)+"…":t; }
+  function label(x,sec){
+    if(x==null) return "";
+    if(typeof x!=="object") return clip(x,22);
+    var t="";
+    if(sec==="msg"||sec==="priv"){
+      t=(x.name?x.name+"：":"")+(x.text||x.reply||x.content||"");
+      return clip(t||x.title||x.name||"",26);
+    }
+    if(sec==="set") t=(x.date?x.date+" ":"")+(x.song||x.text||x.title||"");
+    else if(sec==="chron") t=(x.date?x.date+" ":"")+(x.title||x.name||x.text||"");
+    else if(sec==="solo") t=(x.date?x.date+" ":"")+(x.time?x.time+" ":"")+((x.lines&&x.lines.length)?x.lines.join("、"):(x.song||x.text||""));
+    else if(sec==="extra") t=x.name||x.song||x.title||x.text||"";
+    else if(sec==="zb") t=(x.douyin||x.name||x.nickname||"")+(x.item?" "+x.item:"");
+    else t=x.song||x.title||x.name||x.text||x.item||"";
+    return clip(t||"（无标题）",24);
+  }
+  function miss(curA, oldA, sec, labelName){
+    curA=Array.isArray(curA)?curA:[]; oldA=Array.isArray(oldA)?oldA:[];
+    var seen={}; curA.forEach(function(x){ var k=snapMergeKey(x); if(k) seen[k]=1; });
+    var names=[], n=0;
+    oldA.forEach(function(x){
+      var k=snapMergeKey(x);
+      if(k&&seen[k]) return;
+      if(k&&ledgerHas(sec,k)) return;
+      n++;
+      if(names.length<MAXE) names.push(label(x,sec));
+    });
+    if(n) lines.push("· "+labelName+" "+n+" 条："+names.join("、")+(n>names.length?" 等":""));
+  }
+  var cg=(cur.afei_games_v1||{}), og=(old.afei_games_v1||{});
+  var cw=Array.isArray(cg.wheels)?cg.wheels:[], ow=Array.isArray(og.wheels)?og.wheels:[];
+  var cmap={}; cw.forEach(function(w){ var k=snapMergeKey(w); if(k) cmap[k]=w; });
+  ow.forEach(function(w){
+    var k=snapMergeKey(w); if(!k) return;
+    if(cmap[k]){
+      var ci2=Array.isArray(cmap[k].items)?cmap[k].items:[], oi=Array.isArray(w.items)?w.items:[];
+      var seen={}; ci2.forEach(function(x){ var kk=snapMergeKey(x); if(kk) seen[kk]=1; });
+      var names=[], n=0;
+      oi.forEach(function(x){
+        var kk=snapMergeKey(x);
+        if(kk&&seen[kk]) return;
+        if(kk&&ledgerHas("witem@"+k,kk)) return;
+        n++; if(names.length<MAXE) names.push(label(x,"witem"));
+      });
+      if(n) lines.push("· 转盘「"+clip(w.name||"未命名",12)+"」缺 "+n+" 个条目："+names.join("、")+(n>names.length?" 等":""));
+    } else if(!ledgerHas("wheel",k)){
+      var oi2=Array.isArray(w.items)?w.items:[];
+      var nm=oi2.slice(0,MAXE).map(function(x){ return label(x,"witem"); }).filter(Boolean);
+      lines.push("· 缺整个转盘「"+clip(w.name||"未命名",12)+"」"+(oi2.length?"（"+oi2.length+" 个条目："+nm.join("、")+(oi2.length>nm.length?" 等":"")+"）":""));
+    }
+  });
+  var secs=[['afei_setlist_v1','set','排档'],['afei_chron_v1','chron','纪事'],['afei_solo_v1','solo','个播'],['afei_extra_v1','extra','曲库'],['afei_zhoubian_v1','zb','周边'],['afei_zb_items_v1','zbcat','周边类目'],['afei_msgs_pub_v1','msg','公开留言']];
+  secs.forEach(function(sd){ if(old[sd[0]]!=null) miss(cur[sd[0]],old[sd[0]],sd[1],sd[2]); });
+  if(old.afei_msgs_priv_v1) lines.push("· 悄悄话/待审留言：有可补回的旧留言");
+  if(!lines.length) lines.push("· 转盘内容 "+(addW+addI)+" 处");
+  return "快照时间："+when+"（本机自动保存）\n"+
+    "现在："+cn+" 个转盘 / "+ci+" 个条目；这份快照："+bn+" 个转盘 / "+bi+" 个条目。\n\n"+
+    "可以补回的旧内容：\n"+lines.join("\n")+"\n\n"+
+    "只补上面这些当前缺少的内容，现有内容全部保留、不会覆盖；你手动删改过的不会出现在上面。";
+}
 function snapRescueCheck(){
   /* 只提示「合并找回」：当前内容全部保留，只补回快照里缺少的转盘/条目；不再做整份回滚。
      审查规则：账本里记过的“手动删除/改动”条目一律不算；快照必须比当前内容更新（说明是更新/同步后无故消失的）。 */
@@ -7958,12 +8022,14 @@ function snapRescueCheck(){
     var curKeys=null; try{ curKeys=cloudPayload().keys||{}; }catch(eK){ curKeys=null; }
     if(!curKeys) return false;
     var delAt=String(loadJSON(KEY_INTENT_DEL,"")||"");
+    var dismissed=String(loadJSON(KEY_SNAP_DISMISS,"")||"");
     var cws=Array.isArray(cur.wheels)?cur.wheels:(Array.isArray(cur.wheel)?[{items:cur.wheel}]:[]);
     var cn=cws.length, ci=0; cws.forEach(function(w){ ci+=(w&&Array.isArray(w.items)?w.items.length:0); });
     var snaps=snapList(), best=-1, bestScore=0, bn=cn, bi=ci, bAddW=0, bAddI=0, i;
     for(i=0;i<snaps.length;i++){
       var sk=snaps[i]&&snaps[i].keys;
       if(!sk) continue;
+      if(dismissed && Number(snaps[i].ts)<=Number(dismissed)) continue;
       var sUpd=String(sk.afei_lastupd_v1||"");
       /* 管理员确认删除过内容：删除之前的快照不提示 */
       if(_validStamp(delAt) && _validStamp(sUpd) && sUpd<=delAt) continue;
@@ -7981,12 +8047,14 @@ function snapRescueCheck(){
     }
     if(best<0) return false;
     var when=snapTimeText(snaps[best]);
-    syncBar("发现旧快照里有可以合并找回的内容",
-      "现在页面显示 "+cn+" 个转盘 / "+ci+" 个条目；"+when+" 的快照里有 "+bn+" 个转盘 / "+bi+" 个条目，其中 "+bAddW+" 个转盘、"+bAddI+" 条内容可以合并找回。要合并吗？当前内容会全部保留、不会覆盖；你手动删掉或改掉的内容不会补回。",
-      "warn", '<button class="btn primary" data-snaprescue="'+String((snaps[best]&&snaps[best].ts)||best)+'">合并找回</button><button class="btn ghost" data-sbclose="1">暂不处理</button>');
-    clearTimeout(_syncBarT);
-    var b=document.querySelector("[data-snaprescue]");
-    if(b) b.onclick=function(){ var key=this.getAttribute("data-snaprescue"); var sb=document.getElementById("syncBar"); if(sb) sb.classList.remove("on"); snapMerge(key,true); };
+    var key=String((snaps[best]&&snaps[best].ts)||best);
+    var detail=snapRescueDetail(curKeys, snaps[best].keys||{}, when, cn, ci, bn, bi, bAddW, bAddI);
+    askConfirm("发现旧快照里有内容可以找回", detail, function(){
+      snapMerge(key, true, true);
+    }, "合并找回", function(){
+      try{ localStorage.setItem(KEY_SNAP_DISMISS, JSON.stringify(key)); }catch(e){}
+      toast("已忽略这份旧快照，不再弹提示");
+    }, "暂不处理");
     return true;
   }catch(e){ return false; }
 }
@@ -8168,13 +8236,13 @@ function snapIdxOf(list,key){
   var n=Number(key);
   return (isNaN(n)||n<0)?-1:n;
 }
-function snapMerge(key,allowOwner){
+function snapMerge(key,allowOwner,skipConfirm){
   var _isAdm=(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin());
   var _okOwner=(allowOwner && typeof ownerDeviceOK==="function" && ownerDeviceOK());
   if(!_isAdm && !_okOwner){ toast("请先解锁管理员"); return; }
   var list=snapList(), idx=snapIdxOf(list,key), s=list[idx];
   if(!s||!s.keys){ toast("这份快照找不到了"); return; }
-  askConfirm("合并找回这份快照？", snapTimeText(s)+"\n\n当前内容全部保留、不会被覆盖，只把快照里当前缺少的转盘、奖项和条目补回来；同 ID 冲突以当前为准。只改本机、不会自动发布，检查后再点「发布」。", function(){
+  function runMerge(){
     try{
       snapMaybe(true); /* 合并前再备份一份当前状态 */
       var cur=cloudPayload().keys||{};
@@ -8188,6 +8256,7 @@ function snapMerge(key,allowOwner){
         localStorage.setItem(KEY_ADMIN_DIRTY,JSON.stringify(st));
         localStorage.setItem(KEY_AUTOPUB_PAUSE,"1");
         clearTimeout(_autoPubTimer); _autoPubAgain=false;
+        localStorage.removeItem(KEY_SNAP_DISMISS);
       }catch(e2){}
       try{ dirtyLogPush("__snapshot","快照合并","从 "+snapTimeText(s)+" 补回 "+merged.stats.wheels+" 个转盘、"+merged.stats.items+" 条内容",st); }catch(e3){}
       try{ if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()) renderAdmin(); else paint(); }catch(e4){ paint(); }
@@ -8197,7 +8266,9 @@ function snapMerge(key,allowOwner){
         toast("已合并找回：补回 "+(merged.stats.wheels||0)+" 个转盘、"+(merged.stats.items||0)+" 条内容（当前内容全部保留，手动删改的不补）；登录管理员后点「检查后发布」即可同步");
       }
     }catch(e){ toast("合并失败，请再试一次"); }
-  }, "确认合并");
+  }
+  if(skipConfirm){ runMerge(); return; }
+  askConfirm("合并找回这份快照？", snapTimeText(s)+"\n\n当前内容全部保留、不会被覆盖，只把快照里当前缺少的转盘、奖项和条目补回来；同 ID 冲突以当前为准。只改本机、不会自动发布，检查后再点「发布」。", runMerge, "确认合并");
 }
 function trashPurge(){
   var list=loadJSON(KEY_TRASH,[]); if(!Array.isArray(list)) list=[];
@@ -13808,15 +13879,17 @@ function renderSlotRows(d,t){
   $("slotRows").innerHTML=rows;
 }
 function closeSlotEdit(){ $("slotMask").classList.remove("show"); slotKey=null; }
-var cfmCb=null;
-function askConfirm(title, text, onYes, yesLabel){
+var cfmCb=null, cfmNoCb=null;
+function askConfirm(title, text, onYes, yesLabel, onNo, noLabel){
   cfmCb=onYes||null;
+  cfmNoCb=onNo||null;
   $("cfmTitle").textContent=title||"确认操作";
   $("cfmText").textContent=text||"";
   $("cfmYes").textContent=yesLabel||"删除";
+  $("cfmNo").textContent=noLabel||"取消";
   $("confirmMask").classList.add("show");
 }
-function closeConfirm(){ $("confirmMask").classList.remove("show"); cfmCb=null; }
+function closeConfirm(){ $("confirmMask").classList.remove("show"); cfmCb=null; cfmNoCb=null; }
 function openSongDetail(song){
   sdSong=song; sdEditId=null; sdRound="一轮"; sdHour="";
   renderSongMask(song);
@@ -17886,7 +17959,7 @@ if($("btnMsgRetry")) $("btnMsgRetry").onclick=function(){
 };
 $("songMaskClose").onclick=closeSongDetail;
 $("cfmYes").onclick=function(){ var cb=cfmCb; closeConfirm(); if(cb) cb(); };
-$("cfmNo").onclick=closeConfirm;
+$("cfmNo").onclick=function(){ var cb=cfmNoCb; closeConfirm(); if(cb) cb(); };
 $("confirmMask").addEventListener("click",function(e){ if(e.target===this) closeConfirm(); });
 $("slotClose").onclick=closeSlotEdit;
 $("slotCancel").onclick=closeSlotEdit;
@@ -25428,13 +25501,13 @@ function m3ProgressOf(goals){
       b.vy+=GRAV; b.vx*=0.999; b.vy*=0.999;
       b.x+=b.vx; b.y+=b.vy;
     }
-    /* 合成检测（重叠的同级球） */
+    /* 合成检测：同级且接触即合成（容差 1.6px，覆盖贴在一起静止时 d 恰好等于半径和的情况） */
     for(i=0;i<bs.length;i++){
       for(j=i+1;j<bs.length;j++){
         var a=bs[i], c=bs[j];
         if(a.lv!==c.lv) continue;
         var dx=c.x-a.x, dy=c.y-a.y, d=Math.sqrt(dx*dx+dy*dy);
-        if(d < a.r+c.r-0.5){ M.merges.push({a:a,b:c}); }
+        if(d <= a.r+c.r+1.6){ M.merges.push({a:a,b:c}); }
       }
     }
     if(M.merges.length) processMerges();
@@ -29868,7 +29941,7 @@ body.dhyj-on .lk-full-exit{display:none!important}
 <script id="dhyj-inject">
 (function(){
   var KEY_TAB = 'dhyj';
-  var ORDER = ['dhyj','merge','link','jump','memo','board','bomb','wheel'];
+  var ORDER = ['link','merge','dhyj','jump','memo','board','bomb','wheel'];
   var cachedHTML = null;
   var fsWatching = false;
 
