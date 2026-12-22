@@ -1,37 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><script>
-/* ==== 生日展示示例：固定今天有人过生日（示例数据，仅本预览文件生效，不写入云端） ==== */
-(function(){
-  try{ sessionStorage.removeItem("bd_tip_off_v1"); }catch(e){}
-  var d=new Date(), m=d.getMonth()+1, day=d.getDate();
-  var pad=function(n){return (n<10?"0":"")+n;};
-  var ymd=d.getFullYear()+"-"+pad(m)+"-"+pad(day);
-  var state={
-    list:[{id:"bd_demo_1",name:"小圆",m:m,d:day,cal:"solar",leap:0,wish:"愿你眼里有光，笑里坦荡，所愿皆成真。",at:ymd+" 09:00",own:"",dy:""}],
-    bless:[
-      {id:"bl_demo_1",name:"阿飞的蝴蝶",dy:"",to:"小圆",text:"愿你岁岁常欢愉，年年皆胜意。",at:ymd+" 09:01",openAt:ymd+" 10:00"},
-      {id:"bl_demo_2",name:"老同学",dy:"",to:"小圆",text:"生日快乐，愿所有美好如期而至。",at:ymd+" 09:02",openAt:ymd+" 10:05"},
-      {id:"bl_demo_3",name:"小满",dy:"",to:"小圆",text:"新的一岁，继续闪闪发光。",at:ymd+" 09:03",openAt:""}
-    ],
-    updated:ymd+" 09:10"
-  };
-  var BDID="bakLQEQvyTC9Y3", MSGID="DgsY6UcsfvgpEK";
-  var real=window.fetch?window.fetch.bind(window):null;
-  function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{"Content-Type":"application/json"}}); }
-  window.fetch=function(u,o){
-    var url=String((u&&u.url)||u||"");
-    if(url.indexOf("jsonstorage.com")<0) return real?real(u,o):Promise.reject(new Error("no fetch"));
-    if(url.indexOf(BDID)>=0){
-      if(o&&String(o.method||"").toUpperCase()==="PUT"){ try{ var b=JSON.parse(o.body); state.list=b.list||state.list; state.bless=b.bless||state.bless; }catch(e){} }
-      return Promise.resolve(json(state));
-    }
-    if(url.indexOf(MSGID)>=0) return Promise.resolve(json({messages:[]}));
-    return Promise.reject(new Error("demo-static"));
-  };
-  try{ if(!localStorage.getItem("afei_theme_mode_v1")) localStorage.setItem("afei_theme_mode_v1","light"); }catch(e){}
-})();
-</script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-22 19:35"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-22 20:05"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -7739,7 +7708,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-22 19:35";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-22 20:05";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -10024,12 +9993,111 @@ function bdMineSave(o){ try{ localStorage.setItem(BD_KEY_MINE, JSON.stringify(o|
 function bdCacheSave(list){ try{ localStorage.setItem(BD_KEY_CACHE, JSON.stringify(list||[])); }catch(e){} }
 function bdCacheLoad(){ try{ var c=JSON.parse(localStorage.getItem(BD_KEY_CACHE)||"[]"); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
 function bdClean(list){
-  return (Array.isArray(list)?list:[]).filter(function(x){ return x && x.id && x.name; }).map(function(x){
+  return (Array.isArray(list)?list:[]).filter(function(x){ return x && x.id && x.name && (window.__BD_DEMO__ || String(x.id).indexOf("bd_demo_")!==0); }).map(function(x){
     var lunar=x.cal==="lunar";
     return {id:String(x.id),name:String(x.name).slice(0,12),m:parseInt(x.m,10)||0,d:parseInt(x.d,10)||0,
       cal:lunar?"lunar":"solar",leap:(lunar&&x.leap)?1:0,wish:String(x.wish||"").slice(0,40),at:String(x.at||""),
       dy:String(x.dy||"").slice(0,30),own:String(x.own||"").slice(0,24)};
   }).filter(function(x){ return x.m>=1&&x.m<=12&&x.d>=1&&x.d<=31; });
+}
+/* ===== 生日寄语池：为每位寿星每年自动生成不重复的专属寄语 =====
+   规则：不填写个人寄语时，按 人名/ID 哈希占一个池内位置，再随年份整体后移一位；
+   同一年里不同的人不会撞句，同一个人每一年也一定换一句。 */
+var BD_WISH_POOL=[
+"愿你眼里有光，笑里坦荡，所愿皆成真。",
+"愿新的一岁，山海皆可平，所行皆坦途。",
+"愿你把日子过成诗，把心事交给风。",
+"愿你三冬暖，愿你春不寒，愿你天黑有灯。",
+"愿所有星星都落在你肩上，照亮你的梦。",
+"愿你被这个世界温柔以待，岁岁常欢愉。",
+"愿你的每一岁都奔走在自己的热爱里。",
+"愿你有酒有肉有朋友，无病无灾无忧愁。",
+"愿你所到之处，遍地阳光；愿你梦的远方，温暖为向。",
+"愿你像风一样自由，像光一样温柔。",
+"愿生活偏爱于你，愿你永远热泪盈眶。",
+"愿你以后的路，桥都坚固，隧道都光明。",
+"愿你不负韶华，不负自己，不负被爱。",
+"愿你所求皆如愿，所行化坦途，多喜乐。",
+"愿你日日有惊喜，夜夜有好梦，年年有今朝。",
+"愿你在自己的时区里，不慌不忙地长大。",
+"愿你的努力都有回音，你的等待都有归期。",
+"愿你历尽千帆，归来仍是少年。",
+"愿有人与你立黄昏，有人问你粥可温。",
+"愿你眼里藏着星辰，心里装着远方。",
+"愿你的名字，永远被温柔地念起。",
+"愿你在平凡的日子里，也能闪闪发光。",
+"愿你岁岁平安，年年有今日，朝朝有欢喜。",
+"愿你所遇皆良人，所行皆坦荡，所念皆星河。",
+"愿你被爱包围，被光拥抱，被好运偏爱。",
+"愿你永远有颗少女心，也永远有铠甲。",
+"愿你在热爱里发光，在岁月里生香。",
+"愿这一年所有的遗憾，都是来年惊喜的铺垫。",
+"愿你笑口常开，好彩自然来。",
+"愿你前程似锦，未来可期，一路繁花。",
+"愿你拥有随时出发的勇气，也有随时停下的底气。",
+"愿你的世界永远晴天，偶尔下雨也浪漫。",
+"愿你种下的每个愿望，都在春天发芽。",
+"愿你有软肋，也有盔甲；有脾气，也有福气。",
+"愿时光善待你，愿你永远是自己喜欢的样子。",
+"愿你抬头有星光，低头有花香，回头有故乡。",
+"愿你所有的等待，都恰逢其时。",
+"愿你心里住着小太阳，日子过得亮堂堂。",
+"愿你能披荆斩棘，也能被人捧在手心。",
+"愿你的生活，甜得像刚出炉的蛋糕。",
+"愿你的烦恼都被风吹散，快乐都被云带来。",
+"愿你在每个年纪，都刚好是自己最喜欢的样子。",
+"愿有人爱你如初，疼你入骨，懂你所有辛苦。",
+"愿你所得皆所期，所失亦无碍。",
+"愿你的每一步都算数，每一滴泪都不白流。",
+"愿你一路有歌，有酒，有朋友，有归处。",
+"愿你是披星戴月的英雄，也是被宠爱的小朋友。",
+"愿好运像约好了一样，年年准时来找你。",
+"愿你往事清零，爱恨随意，未来可期。",
+"愿你眼里有星辰，身边有微风，心中有暖阳。",
+"愿你像蝴蝶一样，飞向属于自己的花海。",
+"愿你所盼皆安，所愿皆得，所行无悔。",
+"愿你往后余生，只谈欢喜，不提忧伤。",
+"愿你的善良带点锋芒，你的温柔自带力量。",
+"愿你每天醒来，都是被生活温柔以待的样子。",
+"愿你不必光芒万丈，但始终温暖有光。",
+"愿你所有的曲折，最后都通向好风景。",
+"愿你心情永远满格，好运永远在线。",
+"愿你与幸运撞个满怀，与美好不期而遇。",
+"愿你笑时如春花灿烂，静时如秋月安然。",
+"愿你拥有星辰大海，也不忘柴米油盐。",
+"愿你把热爱进行到底，把快乐坚持到底。",
+"愿你年年都有新欢喜，岁岁都有旧知己。",
+"愿你被岁月温柔收藏，被时光深情以待。",
+"愿你的每一个明天，都比今天更值得期待。",
+"愿你有梦可追，有爱可依，有家可归。",
+"愿你历经山河，仍觉得人间值得。",
+"愿你的心愿像蒲公英，风一吹就开花。",
+"愿你幸福不在别处，就在每一个当下。",
+"愿你前程万里，来日方长，平安喜乐。",
+"愿你永远保有一腔孤勇，也永远有人等你回家。",
+"愿你今天许下的愿，都在明年的今天实现。"
+];
+function bdWishHash(str){
+  var h=2166136261,i;
+  str=String(str||"");
+  for(i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function bdWishFor(rec,year){
+  var N=BD_WISH_POOL.length, list=(BD&&Array.isArray(BD.list))?BD.list:[], rows=[], used={}, base={}, i, k, g;
+  rows=list.slice().sort(function(a,b){ return String(a&&a.id||"").localeCompare(String(b&&b.id||"")); });
+  if(rec){ rows.push(rec); }
+  for(i=0;i<rows.length;i++){
+    var p=rows[i]; if(!p||p.id==null) continue;
+    var key=String(p.id); if(base[key]!=null) continue;
+    var pref=bdWishHash(key+"|"+String(p.name||""))%N;
+    k=pref; g=0; while(used[k]&&g<N){ k=(k+1)%N; g++; }
+    used[k]=1; base[key]=k;
+  }
+  var id=rec?String(rec.id):"";
+  var b=(base[id]!=null)?base[id]:(bdWishHash(id+"|"+String(rec&&rec.name||""))%N);
+  var y=parseInt(year,10)||new Date().getFullYear();
+  return BD_WISH_POOL[(b + y) % N];
 }
 /* ---- 农历换算：1900–2099 年数据表（每年闰月与大小月编码） ---- */
 var LUNAR_INFO=[0x4bd8,0x4ae0,0xa570,0x54d5,0xd260,0xd950,0x16554,0x56a0,0x9ad0,0x55d2,
@@ -10637,8 +10705,8 @@ function bdWallHTML(){
   '</svg>';
   var bouquetHTML='<div class="bdfw-bouquet" aria-hidden="true">'+bouquetSvg+'</div>';
   var names=today.map(function(r){ return '<span>'+esc(r.x.name)+'</span>'; }).join('<span class="bdfw-sep">·</span>');
-  var hasWish=today.filter(function(r){ return r.x.wish; });
-  var wish=hasWish.length?esc(hasWish[0].x.wish):'愿你眼里有光，笑里坦荡，所愿皆成真。';
+  var _bdYear=new Date().getFullYear();
+  var wish=today.map(function(r){ return esc(r.x.wish || bdWishFor(r.x,_bdYear)); }).join('　');
   var dyLine=today.filter(function(r){ return r.x.dy; }).map(function(r){ return '@'+esc(r.x.dy); }).join(' · ');
   /* 生日主题彩旗：HAPPY BIRTHDAY 字母旗 + 垂坠小星 */
   var bcols=['#F3A9BC','#F8D488','#B5DDB4','#D2BCEB','#F6C1A4','#F5D2C2'];
@@ -10880,11 +10948,11 @@ function bdRegHTML(){
         '<label class="bd-leap"><input type="checkbox" id="bdLeap"'+(leap?' checked':'')+'><span>闰月出生</span></label>'+
         '<span class="bd-conv" id="bdConv">选好月日，自动换算成当年阳历</span>'+
       '</div>'+
-      '<input id="bdWish" maxlength="40" placeholder="生日寄语（选填）" value="'+esc(wish)+'">'+
+      '<input id="bdWish" maxlength="40" placeholder="生日寄语（留空则每年自动生成）" value="'+esc(wish)+'">'+
       '<button type="button" class="btn primary block" id="bdSave">保存</button>'+
       '<button type="button" class="bd-unlink" id="bdDelMine" style="display:none">删除我的生日</button>'+
       '<button type="button" class="bd-unlink" id="bdCancelEdit" style="display:none">取消修改</button>'+
-      '<div class="bd-hint">全部生日资料只在管理后台显示，前台只展示当天寿星。<br>农历自动换算为当年阳历；生日当天，寿星本人凭登录的抖音号开启祝福信封，代他人登记时请填写对方的抖音号。</div>'+
+      '<div class="bd-hint">全部生日资料只在管理后台显示，前台只展示当天寿星。<br>寄语留空时，蛋糕下会按人按年自动生成专属寄语，每个人、每一年都不一样；手动填写则优先显示你写的那句。<br>农历自动换算为当年阳历；生日当天，寿星本人凭登录的抖音号开启祝福信封，代他人登记时请填写对方的抖音号。</div>'+
     '</div>';
 }
 function bdFillForm(rec){
