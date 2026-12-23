@@ -1,6 +1,50 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-23 09:20"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<head data-inspector-id="html:d3b72785:1"><script id="safe-guard">
+/* 手机低配 / 弱网自救：脚本连续报错或首屏长时间空白时给出「刷新重试 / 省流模式」入口，避免彻底白屏卡死。
+   省流模式只跳过 5MB 内嵌音乐与 3MB 内嵌游戏的解析，其余功能全部保留。 */
+(function(){
+  var errs=0, shown=false;
+  function lite(){ try{return localStorage.getItem('afei_lite_mode_v1')==='1';}catch(e){return false;} }
+  function rescue(){
+    if(shown || !document.body) return; shown=true;
+    var d=document.createElement('div'); d.id='safeRescue';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:var(--card,#fffaf0);color:var(--ink,#5a4320);border:1px solid #e8c98a;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.22);font:13px/1.6 system-ui,-apple-system,sans-serif';
+    d.innerHTML='<div style="font-weight:700;font-size:14px">页面加载遇到点小状况</div>'+
+      '<div style="opacity:.85;margin-top:4px">试试刷新，或用省流模式跳过音乐与大游戏快速打开。</div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px">'+
+      '<button type="button" id="safeReload" style="flex:1;height:36px;border:0;border-radius:9px;background:#e8b96a;color:#3a2a10;font-weight:700">刷新重试</button>'+
+      '<button type="button" id="safeLite" style="flex:1;height:36px;border:1px solid #d9b87d;border-radius:9px;background:transparent;color:inherit;font-weight:600">省流模式打开</button></div>';
+    document.body.appendChild(d);
+    var r=d.querySelector('#safeReload'), l=d.querySelector('#safeLite');
+    if(r) r.onclick=function(){ try{ localStorage.removeItem('afei_lite_mode_v1'); }catch(e){} location.reload(); };
+    if(l) l.onclick=function(){ try{ localStorage.setItem('afei_lite_mode_v1','1'); }catch(e){} location.reload(); };
+  }
+  window.addEventListener('error',function(e){ if(e && e.target && e.target!==window) return; errs++; if(errs>=3) rescue(); },true);
+  window.addEventListener('unhandledrejection',function(){ errs++; if(errs>=3) rescue(); });
+  setTimeout(function(){
+    try{
+      if(shown || lite() || !document.body) return;
+      var txt=(document.body.innerText||document.body.textContent||'').replace(/\s+/g,'');
+      if(txt.length<20) rescue();
+    }catch(e){}
+  },8000);
+  if(lite()){
+    var showLiteBadge=function(){
+      if(!document.body || document.getElementById('safeLiteBadge')) return;
+      var b=document.createElement('div'); b.id='safeLiteBadge';
+      b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:99998;padding:6px 10px;border-radius:999px;background:rgba(60,45,20,.82);color:#fff;font:11px/1.4 system-ui,sans-serif;cursor:pointer';
+      b.textContent='省流模式 · 点此恢复完整版';
+      b.onclick=function(){ try{ localStorage.removeItem('afei_lite_mode_v1'); }catch(e){} location.reload(); };
+      document.body.appendChild(b);
+    };
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',showLiteBadge);
+    else showLiteBadge();
+  }
+  window.__SAFE_GUARD__={lite:lite,rescue:rescue};
+})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="app-ver" content="2026-12-23 10:25"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -5844,7 +5888,7 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .mg-over-btns button:active{transform:scale(.96)}
 </style>
 <style id="zba-css">
-/* ============ 周边自助登记 · 核对入池 + 变更提醒 ============ */
+/* ============ 周边自助登记 · 核对入池 + 修改复核 + 新增防重 ============ */
 .zba-card{margin-top:14px}
 .zba-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .zba-hd .zba-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:18px;border-radius:11px;
@@ -5859,16 +5903,21 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .zba-tab{flex:1;height:30px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:inherit;
   font-size:11px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
 .zba-tab.on{background:var(--card);color:var(--ink);box-shadow:0 3px 10px -6px rgba(80,60,120,.6)}
-.zba-tab em{font-style:normal;font-size:9.5px;opacity:.8;margin-left:2px}
+.zba-tab em{font-style:normal;font-size:9.5px;opacity:.85;margin-left:3px}
+.zba-sec{display:flex;align-items:center;gap:7px;margin:12px 2px 8px;font-size:10.5px;font-weight:800;color:var(--ink2);letter-spacing:.4px}
+.zba-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.zba-sec em{font-style:normal;font-size:9.5px;color:var(--muted);font-weight:700}
 
 .zba-row{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;margin-bottom:9px;box-shadow:var(--shadow)}
 .zba-row.pending{border-color:rgba(176,123,46,.5)}
+.zba-row.review{border-color:var(--accent);box-shadow:0 6px 18px -12px var(--accent)}
 .zba-rowtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .zba-who{font-size:13.5px;font-weight:800;color:var(--ink)}
 .zba-item{font-size:10.5px;font-weight:700;color:var(--gold);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
 .zba-badge{font-size:9.5px;font-weight:800;border-radius:999px;padding:3px 9px;margin-left:auto;letter-spacing:.3px;white-space:nowrap}
 .zba-badge.pending{color:#8F611E;background:rgba(176,123,46,.14)}
 .zba-badge.confirmed{color:#3E7A4F;background:rgba(62,122,79,.14)}
+.zba-badge.review{color:var(--ink);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--line)}
 .zba-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
 .zba-f{min-width:0}
 .zba-f .k{font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px}
@@ -5876,11 +5925,12 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .zba-f.full{grid-column:1/-1}
 .zba-time{font-size:9.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 .zba-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.zba-acts button{flex:1;min-width:96px;height:34px;border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;transition:transform .1s}
+.zba-acts button{flex:1;min-width:84px;padding:0 5px;height:34px;border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;transition:transform .1s}
 .zba-acts button:active{transform:scale(.96)}
 .zba-ok{background:linear-gradient(120deg,#7ec850,#4a9e2f);color:#fff;border:0}
 .zba-ok.alt{background:linear-gradient(120deg,#f0a640,#d5801e);color:#fff;border:0}
 .zba-no{background:var(--chip);color:var(--ink2);border:1px solid var(--line)}
+.zba-ask{flex:1;min-width:100%;font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.5}
 .zba-empty{text-align:center;color:var(--muted);font-size:11px;padding:18px 8px;line-height:1.6}
 .zba-adminbar{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:11px;border:1px dashed rgba(160,120,90,.55);background:linear-gradient(120deg,rgba(240,196,140,.18),transparent);color:var(--ink2);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;text-align:left}
 .zba-adminbar span:first-child{font-size:13px}
@@ -5894,13 +5944,33 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .zba-chg .chg-row{border-top:1px dashed rgba(168,104,28,.28);padding:6px 0 2px}
 .zba-chg .chg-row:first-of-type{border-top:0}
 .zba-chg .chg-t{font-size:9.5px;color:#9A6A2A;font-weight:700;margin-bottom:3px}
-.zba-chg .chg-l{font-size:10.5px;color:var(--ink);line-height:1.6;margin-left:2px}
-.zba-chg .chg-l b{color:var(--ink2);font-weight:800}
-.zba-chg .chg-l .old{color:var(--muted);text-decoration:line-through;word-break:break-all}
-.zba-chg .chg-l .new{color:#B0561E;font-weight:800;word-break:break-all}
+.zba-chg .chg-l,.zba-rev .chg-l{font-size:10.5px;color:var(--ink);line-height:1.6;margin-left:2px}
+.zba-chg .chg-l b,.zba-rev .chg-l b{color:var(--ink2);font-weight:800}
+.zba-chg .chg-l .old,.zba-rev .chg-l .old{color:var(--muted);text-decoration:line-through;word-break:break-all}
+.zba-chg .chg-l .new,.zba-rev .chg-l .new{color:#B0561E;font-weight:800;word-break:break-all}
 .zba-seen{margin-top:8px;width:100%;height:30px;border-radius:9px;border:1px solid rgba(168,104,28,.45);
   background:rgba(224,152,48,.14);color:#A8681C;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
 .zba-seen:active{transform:scale(.98)}
+
+/* 修改待复核：原已核对 vs 新提交 差异块 */
+.zba-rev{margin:0 0 10px;border:1px solid var(--accent);border-radius:11px;background:var(--accent-soft);padding:9px 10px}
+.zba-rev .rev-hd{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--ink);margin-bottom:3px}
+.zba-rev .rev-hd .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:none}
+.zba-rev .rev-sub{font-size:9.5px;color:var(--ink2);line-height:1.55;margin-bottom:5px}
+.zba-rev .chg-l{padding:3px 0;border-top:1px dashed var(--line)}
+.zba-rev .chg-l:first-of-type{border-top:0}
+.zba-rev .chg-l .new{color:var(--ink)}
+
+/* 同手机号关联 & 疑似重复 */
+.zba-rel{margin:0 0 10px;border:1px dashed var(--line);border-radius:11px;background:var(--chip);padding:9px 10px}
+.zba-rel.warn{border-color:rgba(176,123,46,.55);background:rgba(176,123,46,.08)}
+.zba-rel .rel-l{font-size:10.5px;font-weight:800;color:var(--ink2);line-height:1.55}
+.zba-rel .rel-s{font-size:9.5px;color:var(--muted);line-height:1.55;margin:3px 0 6px}
+.zba-rel .rel-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.zba-rel .rel-btn{flex:1;min-width:120px;min-height:30px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink2);font-family:inherit;font-size:10px;font-weight:700;line-height:1.45;cursor:pointer;text-align:left}
+.zba-rel .rel-btn:active{transform:scale(.98)}
+.zba-rel .rel-btn.danger{border-color:rgba(190,70,60,.5);color:#B43C32;background:rgba(190,70,60,.08);text-align:center}
 
 /* 变更历史轨迹（可展开） */
 .zba-hist{margin-top:8px}
@@ -5918,16 +5988,25 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
   background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px;box-sizing:border-box}
 .zba-form .full,.zba-editform .full{grid-column:1/-1}
 .zba-editform .zba-acts{margin-top:10px}
+.zba-formtip{font-size:9.5px;color:var(--muted);line-height:1.6;margin-top:9px;padding:8px 9px;border-radius:9px;background:var(--chip);border:1px dashed var(--line)}
 .zba-submit{width:100%;height:40px;margin-top:11px;border:0;border-radius:11px;cursor:pointer;font-family:inherit;
   font-size:13px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(120deg,var(--accent),var(--gold));transition:transform .1s}
 .zba-submit:active{transform:scale(.98)}
 .zba-submit:disabled{opacity:.55;cursor:wait}
+.zba-dupwarn{margin-top:10px;border:1px solid rgba(176,123,46,.55);border-radius:11px;background:rgba(176,123,46,.09);padding:10px}
+.zba-dupwarn .dw-hd{font-size:11px;font-weight:800;color:#8F611E;margin-bottom:4px}
+.zba-dupwarn .dw-tx{font-size:10px;color:var(--ink2);line-height:1.6}
+.zba-dupwarn .dw-btns{display:flex;gap:8px;margin-top:8px}
+.zba-dupwarn .dw-btns button{flex:1;min-height:32px;border-radius:9px;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;padding:4px 6px}
+.zba-dupwarn .dw-go{border:0;background:linear-gradient(120deg,#7ec850,#4a9e2f);color:#fff}
+.zba-dupwarn .dw-new{border:1px solid var(--line);background:var(--card);color:var(--ink2)}
 .zba-mystatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
 .zba-mrow{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
 .zba-mrow .t{flex:1;min-width:0;font-size:11.5px;color:var(--ink);font-weight:700}
 .zba-mrow .t small{display:block;font-size:9.5px;color:var(--muted);font-weight:500;margin-top:2px}
 .zba-mcard{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;margin-bottom:8px}
 .zba-mcard.confirmed{border-color:rgba(62,122,79,.4)}
+.zba-mcard.review{border-color:var(--accent)}
 .zba-mylist{margin-top:10px}
 .zba-toggle{font-size:10.5px;color:var(--accent);font-weight:700;cursor:pointer;border:0;background:none;font-family:inherit;padding:4px 0}
 
@@ -5938,13 +6017,10 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .zba-find{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;margin-bottom:8px}
 .zba-find-hd{font-size:11px;font-weight:800;color:var(--ink);margin-bottom:7px}
 .zba-find-row{display:flex;gap:7px}
-.zba-find-row input{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
-  background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px;box-sizing:border-box}
-.zba-find-row button{flex:none;height:36px;padding:0 16px;border:0;border-radius:9px;cursor:pointer;font-family:inherit;
-  font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,var(--accent),var(--gold))}
-.zba-find-row button:disabled{opacity:.55;cursor:wait}
+.zba-find-row input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 10px;color:var(--ink);font-family:inherit;font-size:12px;box-sizing:border-box}
+.zba-find-row button{flex:none;height:36px;padding:0 12px;border:0;border-radius:9px;background:linear-gradient(120deg,var(--accent),var(--gold));color:#fff;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .zba-find-tip{font-size:9.5px;color:var(--muted);line-height:1.6;margin-top:7px}
-.zba-find-switch{font-size:10px;color:var(--muted);border:0;background:none;font-family:inherit;cursor:pointer;padding:5px 0 0;text-decoration:underline}
+.zba-find-switch{margin-top:7px;border:0;background:none;color:var(--accent);font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;padding:0}
 </style>
 <style id="lk-full-css">
 /* ============ 趣玩 · 全游戏竖版全屏沉浸模式 ============ */
@@ -5991,7 +6067,11 @@ body.lk-full .lk-full-exit{display:inline-flex}
 /* 顶栏：模式切换居中，避开退出按钮 */
 body.lk-full .lk-top{flex:none;justify-content:center;position:relative;padding:0 92px;min-height:38px}
 body.lk-full .lk-mode{font-size:13px;padding:8px 26px;letter-spacing:1.6px}
-body.lk-full .lk-rankbtn{font-size:12px;padding:7px 12px}
+/* 全屏时排行榜按钮固定到右上角（退出按钮正下方），与其他游戏统一 */
+body.lk-full .lk-rankbtn{position:fixed;top:calc(54px + env(safe-area-inset-top));right:12px;z-index:99998;
+  height:34px;font-size:12px;padding:0 13px 0 10px;
+  box-shadow:0 6px 18px -10px rgba(40,40,60,.6)}
+body.lk-full .lk-topright{gap:6px}
 body.lk-full .lk-meta{font-size:12px}
 body.lk-full .lk-meta b{font-size:14px}
 
@@ -6037,6 +6117,192 @@ body.lk-full .lk-fx{z-index:8}
 .gl-head p{margin:5px 0 0;font-size:10.8px;letter-spacing:.3px;color:var(--muted)}
 .gl-lobby .gm-grid{gap:10px}
 </style>
+<style id="maint-css">
+/* 更新中提示（访客看到的俏皮遮罩） */
+.mtn-mask{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 50% 32%,var(--accent-soft),transparent 62%),var(--bg);
+  animation:mtnIn .28s ease both;box-sizing:border-box;font-family:inherit}
+.mtn-mask.hide{opacity:0;pointer-events:none;transition:opacity .35s ease}
+.mtn-card{position:relative;width:100%;max-width:340px;padding:26px 22px 22px;border-radius:24px;text-align:center;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 26px 60px -30px rgba(92,66,138,.42);
+  animation:mtnPop .4s cubic-bezier(.22,1.2,.36,1) both;overflow:hidden}
+.mtn-card::before{content:"";position:absolute;left:-40px;top:-40px;width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-soft),transparent 72%);pointer-events:none}
+.mtn-ic{position:relative;width:76px;height:76px;margin:0 auto 12px;animation:mtnFloat 3.2s ease-in-out infinite}
+.mtn-ic svg{width:100%;height:100%;display:block}
+.mtn-disc{transform-origin:50% 50%;animation:mtnSpin 4s linear infinite}
+.mtn-title{position:relative;font-size:18px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+.mtn-title em{font-style:normal;color:var(--accent)}
+.mtn-sub{position:relative;margin-top:6px;font-size:12.5px;line-height:1.75;color:var(--ink2);min-height:44px;
+  animation:mtnFade .5s ease both}
+.mtn-dots{position:relative;display:flex;justify-content:center;gap:6px;margin-top:12px}
+.mtn-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:mtnDot 1.2s ease-in-out infinite}
+.mtn-dots i:nth-child(2){animation-delay:.18s}.mtn-dots i:nth-child(3){animation-delay:.36s}
+.mtn-wait{position:relative;margin-top:8px;font-size:10.5px;color:var(--muted)}
+.mtn-acts{position:relative;display:flex;gap:8px;margin-top:14px}
+.mtn-btn{flex:1;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--ink2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mtn-btn:active{transform:scale(.97)}
+.mtn-owner{position:relative;margin-top:12px;font-size:10px;color:var(--muted);opacity:.8;cursor:pointer;text-decoration:underline}
+.mtn-twinkle{position:absolute;pointer-events:none;color:var(--gold);font-size:14px;animation:mtnFloat 2.6s ease-in-out infinite}
+@keyframes mtnIn{from{opacity:0}to{opacity:1}}
+@keyframes mtnPop{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes mtnSpin{to{transform:rotate(360deg)}}
+@keyframes mtnFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes mtnDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@keyframes mtnFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* 管理员更新模式悬浮开关 */
+.mtn-fab{position:fixed;left:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9996;
+  display:none;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:999px;opacity:.82;
+  border:1px solid rgba(226,190,120,.5);background:linear-gradient(145deg,rgba(68,59,85,.92),rgba(42,35,54,.92));
+  color:#F0D69B;font:600 10px/1 system-ui,-apple-system,sans-serif;cursor:pointer;
+  box-shadow:0 6px 16px -8px rgba(30,22,40,.65);-webkit-tap-highlight-color:transparent;user-select:none}
+.mtn-fab.show{display:inline-flex}
+.mtn-fab.on{opacity:1;background:linear-gradient(145deg,#D98A9E,#B9647C);color:#fff;border-color:rgba(255,255,255,.35)}
+.mtn-fab:active{opacity:1;transform:scale(.96)}
+.mtn-panel{position:fixed;left:10px;right:10px;bottom:calc(116px + env(safe-area-inset-bottom));z-index:100001;
+  max-width:360px;margin:0 auto;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 24px 60px -26px rgba(40,28,60,.55);font-family:inherit;display:none;color:var(--ink)}
+.mtn-panel.show{display:block;animation:mtnPop .24s ease both}
+.mtn-panel h4{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.mtn-panel h4 span{font-size:10px;font-weight:600;color:var(--muted)}
+.mtn-pstate{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--chip);
+  font-size:11px;font-weight:700;color:var(--ink2);margin:2px 0 10px}
+.mtn-pstate i{width:7px;height:7px;border-radius:50%;background:#55B98B}
+.mtn-pstate.on i{background:#E0728A;box-shadow:0 0 0 3px rgba(224,114,138,.18)}
+.mtn-pbtn{width:100%;height:38px;border:0;border-radius:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#F0B9A0,#E58FA8);color:#fff;box-shadow:0 8px 18px -10px rgba(210,110,140,.8)}
+.mtn-pbtn.off{background:linear-gradient(135deg,#8FD3AE,#58B993);box-shadow:0 8px 18px -10px rgba(70,170,130,.8)}
+.mtn-pbtn:disabled{opacity:.6}
+.mtn-plabel{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin:12px 0 5px}
+.mtn-pinput{width:100%;box-sizing:border-box;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px}
+.mtn-ptip{margin:10px 0 0;font-size:10.5px;line-height:1.7;color:var(--muted)}
+.mtn-pmini{display:flex;gap:6px;margin-top:10px}
+.mtn-pmini button{flex:1;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--chip);
+  color:var(--ink2);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+</style>
+<script id="maint-guard">
+/* ===== 更新中提示（访客侧）=====
+   云端一个小开关控制：管理员开启后，访客打开网页即显示俏皮提示，不会撞上半更新/卡顿的页面；
+   管理员关闭后，正在等待的访客会自动刷新到最新版。检查带超时、失败静默，绝不拖慢首屏。 */
+(function(){
+  var BIN="https://jsonstorage.com/opxErP4KazxZ-C";
+  var OWNER_KEY="afei_owner_device_v1";
+  var LINES=[
+    "为了让您有更好的体验，管理员正在更新中~ 请耐心等待~ 🫶",
+    "🦋 小阿飞正在给页面梳妆打扮，马上就漂漂亮亮地回来哦~",
+    "✨ 正在悄悄升级一点点，等下会有新惊喜等你发现~",
+    "🧁 页面正在充电中…充满电就回来陪你玩呀~",
+    "🎵 正在给曲库调音，稍等一下下，别走开哦~",
+    "🌸 比等一杯奶茶还快一点点，马上就好啦~"
+  ];
+  var state={on:false,msg:"",since:0,shown:false,preview:false,at:0,line:0,timer:0,waitT:0};
+  function isOwner(){ try{return localStorage.getItem(OWNER_KEY)==="1";}catch(e){return false;} }
+  function forced(){ try{return /[?&]maint=1/.test(location.search);}catch(e){return false;} }
+  function read(){
+    var ctrl=null; try{ctrl=(typeof AbortController==='function')?new AbortController():null;}catch(e){}
+    var to=setTimeout(function(){try{ if(ctrl) ctrl.abort(); }catch(e){}},4500);
+    return fetch(BIN+"?t="+Date.now(),{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){ clearTimeout(to); return d&&typeof d==="object"?d:{}; })
+      .catch(function(e){ clearTimeout(to); throw e; });
+  }
+  function maskHTML(){
+    return '<div class="mtn-mask" id="mtnMask" role="dialog" aria-modal="true" aria-label="页面更新中">'+
+      '<div class="mtn-card">'+
+        '<span class="mtn-twinkle" style="left:24px;top:34px">✦</span>'+
+        '<span class="mtn-twinkle" style="right:26px;top:64px;animation-delay:.6s">♪</span>'+
+        '<span class="mtn-twinkle" style="right:38px;bottom:96px;animation-delay:1.2s">✧</span>'+
+        '<div class="mtn-ic"><svg viewBox="0 0 80 80" fill="none" aria-hidden="true">'+
+          '<circle cx="40" cy="40" r="34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>'+
+          '<g class="mtn-disc"><circle cx="40" cy="40" r="26" fill="var(--chip)" stroke="var(--gold)" stroke-width="1.4"/>'+
+          '<circle cx="40" cy="40" r="18" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 4"/>'+
+          '<circle cx="40" cy="40" r="8" fill="var(--accent-soft)" stroke="var(--gold)" stroke-width="1.2"/>'+
+          '<circle cx="40" cy="40" r="2.4" fill="var(--gold)"/></g>'+
+          '<path d="M56 16c5-6 12-7 16-4-2 6-7 11-14 11l-3-4Z" fill="var(--gold)" opacity=".9"/>'+
+          '<path d="M56 16c-4 2-8 5-9 9" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/>'+
+        '</svg></div>'+
+        '<div class="mtn-title">页面正在<em>悄悄变漂亮</em>~</div>'+
+        '<div class="mtn-sub" id="mtnSub"></div>'+
+        '<div class="mtn-dots"><i></i><i></i><i></i></div>'+
+        '<div class="mtn-wait" id="mtnWait">更新完成后会自动为您刷新，不用手动操作哦</div>'+
+        '<div class="mtn-acts"><button type="button" class="mtn-btn" id="mtnRetry">再看看好啦没</button></div>'+
+        '<div class="mtn-owner" id="mtnOwner">我是管理员，要先进去看看</div>'+
+      '</div></div>';
+  }
+  function setLine(){
+    var el=document.getElementById("mtnSub"); if(!el) return;
+    var txt=state.msg?state.msg:LINES[state.line%LINES.length];
+    el.style.animation="none"; void el.offsetWidth; el.style.animation="";
+    el.textContent=txt;
+  }
+  function show(isPreview){
+    if(state.shown || !document.body) return;
+    state.shown=true; state.at=Date.now(); state.line=0;
+    var d=document.createElement("div"); d.innerHTML=maskHTML();
+    document.body.appendChild(d.firstChild);
+    if(isPreview){ var w=document.getElementById("mtnWait"); if(w) w.textContent="这是预览效果，不会真的挡住大家哦"; }
+    setLine();
+    if(!isPreview){ state.timer=setInterval(function(){state.line++;setLine();},3800); }
+    state.waitT=setInterval(function(){
+      if(isPreview) return;
+      var w=document.getElementById("mtnWait"); if(!w) return;
+      var s=Math.floor((Date.now()-state.at)/1000);
+      w.textContent="已等 "+s+" 秒 · 更新好后会自动为您刷新~";
+    },1000);
+    var r=document.getElementById("mtnRetry"), o=document.getElementById("mtnOwner");
+    if(r) r.onclick=function(){
+      if(isPreview){ hide(false); return; }
+      r.textContent="检查中…";
+      poll().then(function(){ r.textContent="再看看好啦没"; },function(){ r.textContent="再看看好啦没"; });
+    };
+    if(o) o.onclick=function(){
+      try{ if(typeof window.openPw==="function"){ window.openPw("输入管理员密码即可进入更新中的页面"); return; } }catch(e){}
+      try{ localStorage.setItem(OWNER_KEY,"1"); }catch(e){}
+      hide(false);
+    };
+  }
+  function hide(reload){
+    if(!state.shown) return;
+    state.shown=false;
+    clearInterval(state.timer); clearInterval(state.waitT);
+    var el=document.getElementById("mtnMask");
+    if(el){ el.classList.add("hide"); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },380); }
+    if(reload && !state.preview){
+      try{ var w=document.getElementById("mtnWait"); if(w) w.textContent="✨ 更新好啦，马上带您进新页面~"; }catch(e){}
+      setTimeout(function(){ location.replace(location.pathname+"?v="+Date.now()+location.hash); },900);
+    }
+  }
+  function poll(){
+    return read().then(function(d){
+      var on=!!d.on;
+      state.on=on; state.msg=typeof d.msg==="string"?d.msg:""; state.since=Number(d.since||0);
+      if(on && !isOwner() && !state.shown) show(false);
+      else if(!on && state.shown && !state.preview) hide(true);
+      return d;
+    });
+  }
+  function start(){
+    if(location.protocol==="file:" && !forced() && !state.preview) return;
+    if(forced()){ show(false); return; }
+    poll().catch(function(){});
+  }
+  window.__MAINT_GUARD__={
+    isOn:function(){ return state.on; },
+    state:function(){ return {on:state.on,msg:state.msg,since:state.since,shown:state.shown}; },
+    poll:poll, read:read,
+    showPreview:function(){ state.preview=true; show(true); },
+    hidePreview:function(){ state.preview=false; hide(false); },
+    dismiss:function(){ hide(false); },
+    ownerKey:OWNER_KEY, bin:BIN
+  };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(start,260); });
+  else setTimeout(start,260);
+  setInterval(function(){ if(!state.shown) poll().catch(function(){}); },45000);
+  setInterval(function(){ if(state.shown && !state.preview) poll().catch(function(){}); },5000);
+})();
+</script>
 </head>
 <body class="is-home" data-inspector-id="html:d3b72785:11">
 <div id="bootSplash" aria-hidden="true"><div class="bs-logo">T.</div><div class="bs-sub">音趣小馆</div><div class="bs-bar"><i></i></div></div>
@@ -7904,7 +8170,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-23 09:20";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-23 10:25";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -26214,7 +26480,8 @@ function m3ProgressOf(goals){
   var KEY_ME='afei_zba_me_v1';         /* 访客本机：找回用的手机号（换手机后输一次即可） */
   var KIND='zbapply';
   var Z={list:[], loading:false, tab:'pending', showForm:false, mine:[], mineIds:[], seen:{}, inited:false,
-    me:'', showFind:false, lastPull:0, err:false, _pending:null};
+    me:'', showFind:false, lastPull:0, err:false, _pending:null, editingId:null, prefill:null, forceNew:false,
+    rejAsk:null, delAsk:null};
 
   function $(id){ return document.getElementById(id); }
   function loadJSON(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
@@ -26225,6 +26492,7 @@ function m3ProgressOf(goals){
   function isAdmin(){ try{ return typeof Admin!=='undefined' && Admin.isAdmin(); }catch(e){ return false; } }
   function toast(t){ try{ if(typeof window.toast==='function') window.toast(t); }catch(e){} }
   function isZb(){ return window.route==='zhoubian'; }
+  function clone(o){ try{ return JSON.parse(JSON.stringify(o||{})); }catch(e){ return {}; } }
 
   /* 字段定义：可改字段 + 中文标签 */
   var FIELDS=[
@@ -26240,6 +26508,29 @@ function m3ProgressOf(goals){
   var USER_EDIT_KEYS=['name','recvPhone','recvAddr','note'];                       /* 访客可改 */
   var ADMIN_EDIT_KEYS=['name','phone','douyin','douyinId','recvPhone','recvAddr','item','note']; /* 管理员可改 */
   function labelOf(k){ for(var i=0;i<FIELDS.length;i++) if(FIELDS[i].k===k) return FIELDS[i].label; return k; }
+
+  /* 差异计算 */
+  function diffPatch(oldD,patch){
+    var out=[]; if(!patch) return out;
+    Object.keys(patch).forEach(function(k){
+      var a=String(oldD[k]==null?'':oldD[k]), b=String(patch[k]==null?'':patch[k]);
+      if(a!==b) out.push({k:k,label:labelOf(k),from:a,to:b});
+    });
+    return out;
+  }
+  function diffAll(a,b){
+    var oldD=a||{}, newD=b||{}, seen={}, out=[];
+    FIELDS.forEach(function(f){ seen[f.k]=1; compare(f.k); });
+    Object.keys(oldD).forEach(function(k){ if(!seen[k]){ seen[k]=1; compare(k); } });
+    Object.keys(newD).forEach(function(k){ if(!seen[k]){ seen[k]=1; compare(k); } });
+    function compare(k){
+      var x=String(oldD[k]==null?'':oldD[k]), y=String(newD[k]==null?'':newD[k]);
+      if(x!==y) out.push({k:k,label:labelOf(k),from:x,to:y});
+    }
+    return out;
+  }
+  /* 已核对后又有修改、等待复核的记录 */
+  function inReview(rec){ return !!(rec && rec.status==='confirmed' && rec.review && rec.review.changes && rec.review.changes.length); }
 
   /* ============ 云空间读写（复用留言通道，独立 kind 标记） ============ */
   function cfg(){ try{ return msgCloudCfg(); }catch(e){ return null; } }
@@ -26261,24 +26552,33 @@ function m3ProgressOf(goals){
       return cloudPutAll(all).then(function(){ return rec; });
     });
   }
-  /* 修改一条登记的 data，并追加一条变更历史；who='user'|'admin' */
+  /* 修改一条登记的 data；
+     - 访客改「已入池」记录：不覆盖原已核对版本，记到 review 里等待管理员复核（原值保留在 prev）
+     - 访客改「待核对」记录 / 管理员修改：直接更新
+     - 管理员微调「待复核」记录：按最初的已核对版本重算差异 */
   function editData(id,data,who){
     return cloudGet().then(function(list){
       var all=Array.isArray(list)?list:[], found=null;
       all.forEach(function(x){ if(x && x.kind===KIND && String(x.id)===String(id)) found=x; });
       if(!found) throw new Error('not-found');
-      var old=found.data||{}, changes=[];
-      Object.keys(data).forEach(function(k){
-        var a=String(old[k]==null?'':old[k]), b=String(data[k]==null?'':data[k]);
-        if(a!==b) changes.push({k:k,label:labelOf(k),from:a,to:b});
-      });
-      /* 合并更新：只覆盖本次编辑的字段，保留 phone/douyin 等未展示字段 */
-      var merged={};
-      Object.keys(old).forEach(function(k){ merged[k]=old[k]; });
+      var old=found.data||{}, changes=diffPatch(old,data);
+      var merged=clone(old);
       Object.keys(data).forEach(function(k){ merged[k]=data[k]; });
       found.data=merged;
+      if(who==='user' && found.status==='confirmed'){
+        var prev=clone((found.review && found.review.prev) ? found.review.prev : old);
+        var allCh=diffAll(prev,merged);
+        if(allCh.length) found.review={at:now(), prev:prev, changes:allCh};
+        else delete found.review;
+      } else if(who==='admin' && found.review){
+        var rv=found.review, prevA=clone(rv.prev||{});
+        var ch2=diffAll(prevA,merged);
+        if(ch2.length) rv.changes=ch2; else delete found.review;
+      } else if(who==='admin' && !found.review && found.status==='confirmed'){
+        delete found.review;
+      }
       if(!Array.isArray(found.history)) found.history=[];
-      if(changes.length) found.history.push({at:now(), who:who, changes:changes});
+      if(changes.length) found.history.push({at:now(), who:who, action:'edit', changes:changes});
       return cloudPutAll(all).then(function(){ return {rec:found,changes:changes}; });
     });
   }
@@ -26288,8 +26588,68 @@ function m3ProgressOf(goals){
       var all=Array.isArray(list)?list:[], found=null;
       all.forEach(function(x){ if(x && x.kind===KIND && String(x.id)===String(id)) found=x; });
       if(!found) throw new Error('not-found');
-      found.status='confirmed'; found.reviewAt=now();
+      found.status='confirmed'; found.reviewAt=now(); delete found.review;
       return cloudPutAll(all).then(function(){ return found; });
+    });
+  }
+  /* 管理员确认「修改待复核」：新内容正式生效 */
+  function acceptReview(id){
+    return cloudGet().then(function(list){
+      var all=Array.isArray(list)?list:[], found=null;
+      all.forEach(function(x){ if(x && x.kind===KIND && String(x.id)===String(id)) found=x; });
+      if(!found || !found.review) throw new Error('not-found');
+      var rv=found.review;
+      delete found.review; found.reviewAt=now();
+      if(!Array.isArray(found.history)) found.history=[];
+      found.history.push({at:now(), who:'admin', action:'accept', changes:rv.changes||[]});
+      return cloudPutAll(all).then(function(){ return found; });
+    });
+  }
+  /* 管理员退回「修改待复核」：恢复原已核对内容 */
+  function rejectReview(id){
+    return cloudGet().then(function(list){
+      var all=Array.isArray(list)?list:[], found=null;
+      all.forEach(function(x){ if(x && x.kind===KIND && String(x.id)===String(id)) found=x; });
+      if(!found || !found.review) throw new Error('not-found');
+      var rv=found.review;
+      found.data=clone(rv.prev||found.data||{});
+      delete found.review; found.reviewAt=now();
+      if(!Array.isArray(found.history)) found.history=[];
+      found.history.push({at:now(), who:'admin', action:'reject', changes:rv.changes||[]});
+      return cloudPutAll(all).then(function(){ return found; });
+    });
+  }
+  /* 管理员把一条「新登记」合并进原已核对记录：原记录变成修改待复核，重复的新登记移除 */
+  function mergeInto(targetId,sourceId){
+    return cloudGet().then(function(list){
+      var all=Array.isArray(list)?list:[], tgt=null, src=null;
+      all.forEach(function(x){
+        if(x && x.kind===KIND && String(x.id)===String(targetId)) tgt=x;
+        if(x && x.kind===KIND && String(x.id)===String(sourceId)) src=x;
+      });
+      if(!tgt || !src || String(targetId)===String(sourceId)) throw new Error('not-found');
+      var old=clone(tgt.data||{});
+      var merged=clone(old), sd=src.data||{};
+      Object.keys(sd).forEach(function(k){ merged[k]=sd[k]; });
+      var changes=diffAll(old,merged);
+      tgt.data=merged;
+      if(changes.length){
+        var prev=tgt.review && tgt.review.prev ? clone(tgt.review.prev) : old;
+        var allCh=diffAll(prev,merged);
+        if(allCh.length) tgt.review={at:now(), prev:prev, changes:allCh}; else delete tgt.review;
+        if(!Array.isArray(tgt.history)) tgt.history=[];
+        tgt.history.push({at:now(), who:'admin', action:'merge', changes:changes});
+      }
+      var out=all.filter(function(x){ return !(x && x.kind===KIND && String(x.id)===String(sourceId)); });
+      return cloudPutAll(out).then(function(){ return {tgt:tgt, changes:changes}; });
+    });
+  }
+  /* 管理员删除一条重复的待核对登记 */
+  function deleteApply(id){
+    return cloudGet().then(function(list){
+      var all=Array.isArray(list)?list:[];
+      var out=all.filter(function(x){ return !(x && x.kind===KIND && String(x.id)===String(id)); });
+      return cloudPutAll(out);
     });
   }
   function pull(){
@@ -26337,7 +26697,7 @@ function m3ProgressOf(goals){
   function userChanges(rec){
     return (Array.isArray(rec&&rec.history)?rec.history:[]).filter(function(h){ return h && h.who==='user' && Array.isArray(h.changes) && h.changes.length; });
   }
-  /* 未读的用户变更：seen[id] 记录已读条数 */
+  /* 未读的用户变更：seen[id] 记录已读条数（用于待核对的新登记） */
   function unreadChanges(rec){
     var uc=userChanges(rec), seenN=Number(Z.seen[String(rec.id)]||0);
     return uc.length>seenN ? uc.slice(seenN) : [];
@@ -26347,9 +26707,58 @@ function m3ProgressOf(goals){
   }
   function findRec(id){ for(var i=0;i<Z.list.length;i++) if(String(Z.list[i].id)===String(id)) return Z.list[i]; return null; }
 
+  /* ============ 关联记录（同手机号）与相似度 ============ */
+  function relatedByPhone(rec){
+    var p=ph((rec.data||{}).phone), conf=[], pend=[];
+    if(!p) return {conf:conf,pend:pend};
+    Z.list.forEach(function(x){
+      if(String(x.id)===String(rec.id)) return;
+      var d=x.data||{};
+      if(ph(d.phone)!==p && ph(d.recvPhone)!==p) return;
+      if(x.status==='confirmed' && !inReview(x)) conf.push(x);
+      else if(x.status!=='confirmed') pend.push(x);
+    });
+    return {conf:conf,pend:pend};
+  }
+  function nearText(base,rec){
+    var a=base.data||{}, b=rec.data||{}, diff=[];
+    ['name','douyin','recvPhone','recvAddr','item','note'].forEach(function(k){
+      var x=String(a[k]==null?'':a[k]).trim(), y=String(b[k]==null?'':b[k]).trim();
+      if(!x && !y) return;
+      if(x!==y) diff.push(labelOf(k));
+    });
+    if(!diff.length) return '内容完全一致';
+    return diff.join('、')+'不同';
+  }
+  function sortMergeCand(arr,rec){
+    var it=String((rec.data||{}).item||'');
+    return arr.slice().sort(function(a,b){
+      var sa=String((a.data||{}).item||'')===it?0:1, sb=String((b.data||{}).item||'')===it?0:1;
+      if(sa!==sb) return sa-sb;
+      return String(b.at||'').localeCompare(String(a.at||''));
+    });
+  }
+  function findDupForSubmit(data){
+    var p=ph(data.phone); if(!p) return null;
+    var hit=null, best=-1;
+    Z.list.forEach(function(x){
+      var d=x.data||{};
+      if(ph(d.phone)!==p && ph(d.recvPhone)!==p) return;
+      if(String(d.item||'')!==String(data.item||'')) return;
+      var sameAddr=String(d.recvAddr||'').trim()===String(data.recvAddr||'').trim();
+      var sameName=String(d.name||'').trim()===String(data.name||'').trim();
+      var sameRecv=!!ph(data.recvPhone) && ph(d.recvPhone)===ph(data.recvPhone);
+      if(!sameAddr && !sameName && !sameRecv) return;
+      var score=(x.status==='confirmed'?2:0)+(sameAddr?2:0)+(sameName?1:0)+(sameRecv?1:0);
+      if(score>best){ hit=x; best=score; }
+    });
+    return hit;
+  }
+
   /* ============ 视图渲染 ============ */
-  function statusBadge(s){
-    if(s==='confirmed') return '<span class="zba-badge confirmed">✓ 已入池</span>';
+  function statusBadge(rec){
+    if(inReview(rec)) return '<span class="zba-badge review">✏️ 修改待复核</span>';
+    if(rec.status==='confirmed') return '<span class="zba-badge confirmed">✓ 已入池</span>';
     return '<span class="zba-badge pending">⏳ 待核对</span>';
   }
   function dataGrid(data,keys,fullKeys){
@@ -26381,92 +26790,164 @@ function m3ProgressOf(goals){
       }
       html+='</div>';
     });
+    var confirmBtn=(isAdmin() && rec.status!=='confirmed')?
+      '<button class="zba-ok alt" data-zba-confirm="'+esc(rec.id)+'">核对无误 · 入池</button>':'';
     html+='</div><div class="zba-acts">'+
       '<button class="zba-no" data-zba-cancel="'+esc(rec.id)+'">取消</button>'+
-      '<button class="zba-ok" data-zba-save="'+esc(rec.id)+'" data-who="'+esc(keys===ADMIN_EDIT_KEYS?'admin':'user')+'">保存修改</button>';
-    if(isAdmin() && rec.status!=='confirmed'){
-      html+='<button class="zba-ok alt" data-zba-confirm="'+esc(rec.id)+'">核对无误 · 入池</button>';
-    }
-    html+='</div></div>';
+      '<button class="zba-ok" data-zba-save="'+esc(rec.id)+'" data-who="'+esc(keys===ADMIN_EDIT_KEYS?'admin':'user')+'">保存修改</button>'+
+      confirmBtn+
+    '</div></div>';
     return html;
   }
-  function changeBlockHTML(h){
-    var rows=h.changes.map(function(c){
+  function changesRows(changes){
+    return (changes||[]).map(function(c){
       return '<div class="chg-l"><b>'+esc(c.label)+'：</b><span class="old">'+esc(c.from||'（空）')+'</span> → <span class="new">'+esc(c.to||'（空）')+'</span></div>';
     }).join('');
-    return '<div class="chg-row"><div class="chg-t">🕒 '+esc(h.at||'')+' · 客户自己修改</div>'+rows+'</div>';
+  }
+  function changeBlockHTML(h){
+    return '<div class="chg-row"><div class="chg-t">🕒 '+esc(h.at||'')+' · 客户自己修改</div>'+changesRows(h.changes)+'</div>';
+  }
+  function reviewBlockHTML(rec){
+    var rv=rec.review||{};
+    return '<div class="zba-rev"><div class="rev-hd"><span class="dot"></span>客户提交了修改 · 待复核（'+esc(rv.at||'')+'）</div>'+
+      '<div class="rev-sub">原已核对的内容还保留着，确认后才更新入池；如果改得不对，可以退回原样。</div>'+
+      changesRows(rv.changes)+'</div>';
+  }
+  function mineReviewHTML(rec){
+    var rv=rec.review||{};
+    return '<div class="zba-rev"><div class="rev-hd"><span class="dot"></span>修改已提交 · 等阿飞复核</div>'+
+      '<div class="rev-sub">复核确认后才会更新；这期间如果要再改，可以继续点下方修改。</div>'+
+      changesRows(rv.changes)+'</div>';
   }
   function historyHTML(rec){
     var hs=Array.isArray(rec.history)?rec.history.slice().reverse():[];
     if(!hs.length) return '';
     var lines=hs.map(function(h){
-      var who=h.who==='admin'?'管理员':'客户';
+      var who=h.who==='admin'?(h.action==='accept'?'管理员 · 确认修改':(h.action==='reject'?'管理员 · 退回修改':(h.action==='merge'?'管理员 · 合并重复登记':'管理员'))):'客户';
       var ch=(h.changes||[]).map(function(c){ return c.label+'：'+(c.from||'空')+'→'+(c.to||'空'); }).join('；');
-      return '<div class="hline"><b>'+esc(h.at||'')+' · '+who+'</b><br>'+esc(ch)+'</div>';
+      return '<div class="hline"><b>'+esc(h.at||'')+' · '+esc(who)+'</b><br>'+esc(ch)+'</div>';
     }).join('');
     return '<div class="zba-hist"><button class="htog" data-zba-hist="'+esc(rec.id)+'">▸ 查看全部变更记录（'+hs.length+'）</button>'+
       '<div style="display:none" data-zba-histbox="'+esc(rec.id)+'">'+lines+'</div></div>';
   }
+  function relBoxHTML(rec){
+    var rel=relatedByPhone(rec), d=rec.data||{}, html='';
+    var conf=rel.conf, pendDup=rel.pend.filter(function(x){ return String((x.data||{}).item||'')===String(d.item||''); });
+    if(conf.length){
+      var cands=sortMergeCand(conf,rec);
+      var summary=cands.slice(0,3).map(function(x){ return '「'+((x.data||{}).item||'周边')+'」'; }).join('、');
+      html+='<div class="zba-rel"><div class="rel-l">👤 同手机号已有 '+conf.length+' 条已核对记录'+esc(summary)+(conf.length>3?'等':'')+'</div>'+
+        '<div class="rel-s">本条按「新增登记」处理。若客户其实是改信息，点下面按钮合并到原记录（会转成修改待复核）：</div>'+
+        '<div class="rel-btns">'+cands.slice(0,2).map(function(t){
+          var td=t.data||{};
+          return '<button class="rel-btn" data-zba-merge-src="'+esc(rec.id)+'" data-zba-merge-tgt="'+esc(t.id)+'">🔗 合并到「'+esc(td.item||'周边')+'」 · '+esc(nearText(t,rec))+'</button>';
+        }).join('')+'</div></div>';
+    }
+    if(pendDup.length){
+      html+='<div class="zba-rel warn"><div class="rel-l">⚠️ 同手机号、同周边还有 '+pendDup.length+' 条待核对登记，可能是重复提交。</div>'+
+        '<div class="rel-btns">';
+      if(Z.delAsk===String(rec.id)){
+        html+='<button class="rel-btn danger" data-zba-delok="'+esc(rec.id)+'">确认删除这条</button>'+
+          '<button class="rel-btn" data-zba-cancelask="1">先不删</button>';
+      } else {
+        html+='<button class="rel-btn" data-zba-del="'+esc(rec.id)+'">🗑 删除这条（确认是重复再删）</button>';
+      }
+      html+='</div></div>';
+    }
+    return html;
+  }
   function adminRowHTML(rec){
-    var d=rec.data||{}, unread=unreadChanges(rec);
+    var d=rec.data||{}, rev=inReview(rec);
+    var unread=rev?[]:unreadChanges(rec);
     var chg='';
     if(unread.length){
       chg='<div class="zba-chg"><div class="chg-hd"><span class="dot"></span>该客户修改了信息（'+unread.length+' 处未查看）</div>'+
         unread.map(changeBlockHTML).join('')+
         '<button class="zba-seen" data-zba-seen="'+esc(rec.id)+'">✓ 我已核对以上修改（仅本机）</button></div>';
     }
+    var rel=rev?'':relBoxHTML(rec);
     var editing=Z.editingId===String(rec.id);
     var acts='';
     if(editing){
       acts=editsHTML(rec,ADMIN_EDIT_KEYS);
+    } else if(rev){
+      if(Z.rejAsk===String(rec.id)){
+        acts='<div class="zba-acts"><span class="zba-ask">确认退回原样？客户新填的内容会撤回，保留原已核对信息（记录仍留在变更历史里）。</span>'+
+          '<button class="zba-no" data-zba-rejectok="'+esc(rec.id)+'">确认退回原样</button>'+
+          '<button class="zba-no" data-zba-cancelask="1">先不退</button></div>';
+      } else {
+        acts='<div class="zba-acts">'+
+          '<button class="zba-ok" data-zba-accept="'+esc(rec.id)+'">✓ 确认修改</button>'+
+          '<button class="zba-no" data-zba-reject="'+esc(rec.id)+'">↩ 退回原样</button>'+
+          '<button class="zba-no" data-zba-edit="'+esc(rec.id)+'">✏️ 微调</button></div>';
+      }
     } else if(rec.status==='confirmed'){
       acts='<div class="zba-acts"><button class="zba-no" data-zba-edit="'+esc(rec.id)+'">✏️ 修改信息</button></div>';
     } else {
       acts='<div class="zba-acts"><button class="zba-no" data-zba-edit="'+esc(rec.id)+'">✏️ 核对 / 修改信息</button></div>';
     }
-    return '<div class="zba-row'+(rec.status==='confirmed'?'':' pending')+'">'+
+    return '<div class="zba-row'+(rec.status==='confirmed'&&!rev?'':' pending')+(rev?' review':'')+'">'+
       '<div class="zba-rowtop"><span class="zba-who">🎀 '+esc(d.name||d.douyin||'访客')+'</span>'+
-        '<span class="zba-item">🎁 '+esc(d.item||'周边')+'</span>'+statusBadge(rec.status)+'</div>'+
+        '<span class="zba-item">🎁 '+esc(d.item||'周边')+'</span>'+statusBadge(rec)+'</div>'+
+      (rev?reviewBlockHTML(rec):'')+
       dataGrid(d)+
-      '<div class="zba-time">提交：'+esc(rec.at||'—')+(rec.reviewAt?(' · 核对入池：'+esc(rec.reviewAt)):'')+'</div>'+
-      historyHTML(rec)+chg+acts+'</div>';
+      '<div class="zba-time">提交：'+esc(rec.at||'—')+(rec.reviewAt?(' · 最近核对：'+esc(rec.reviewAt)):'')+'</div>'+
+      historyHTML(rec)+chg+rel+acts+'</div>';
   }
   function adminPanelHTML(){
-    var pend=Z.list.filter(function(x){return x.status!=='confirmed';});
-    var conf=Z.list.filter(function(x){return x.status==='confirmed';});
-    var cur=Z.tab==='confirmed'?conf:pend;
-    cur=cur.slice().sort(function(a,b){ return String(b.at||'').localeCompare(String(a.at||'')); });
-    var unreadN=Z.list.reduce(function(n,x){ return n+unreadChanges(x).length; },0);
+    var newPend=Z.list.filter(function(x){return x.status!=='confirmed';});
+    var revs=Z.list.filter(inReview);
+    var conf=Z.list.filter(function(x){return x.status==='confirmed' && !inReview(x);});
+    var sortDesc=function(arr){ return arr.slice().sort(function(a,b){
+      var ta=inReview(a)?String((a.review||{}).at||a.at||''):String(a.at||'');
+      var tb=inReview(b)?String((b.review||{}).at||b.at||''):String(b.at||'');
+      return tb.localeCompare(ta);
+    }); };
+    var unreadN=newPend.reduce(function(n,x){ return n+unreadChanges(x).length; },0);
+    var attn=revs.length+unreadN;
     var emptyTxt=Z.loading?'正在从云端拉取登记…':(Z.err?'云端连接失败，请点右上角「↻ 刷新」重试。':(Z.tab==='confirmed'?'还没有已入池的记录。':'暂时没有待核对的登记。'));
-    var rows=cur.length?cur.map(adminRowHTML).join(''):
-      '<div class="zba-empty">'+emptyTxt+'</div>';
+    var body='';
+    if(Z.tab==='confirmed'){
+      body=conf.length?sortDesc(conf).map(adminRowHTML).join(''):'<div class="zba-empty">'+emptyTxt+'</div>';
+    } else {
+      if(revs.length){
+        body+='<div class="zba-sec"><span>✏️ 修改待复核</span><em>'+revs.length+' 条</em></div>'+sortDesc(revs).map(adminRowHTML).join('');
+      }
+      if(newPend.length){
+        body+=(revs.length?'<div class="zba-sec"><span>🆕 新登记</span><em>'+newPend.length+' 条</em></div>':'')+sortDesc(newPend).map(adminRowHTML).join('');
+      }
+      if(!revs.length && !newPend.length) body='<div class="zba-empty">'+emptyTxt+'</div>';
+    }
     return '<div class="card zba-card">'+
       '<div class="zba-hd"><span class="zba-ico">🔍</span><div><h3>周边登记核对</h3><p>仅管理员可见 · 访客自助登记</p></div>'+
         '<button class="zba-refresh" id="zbaRefresh">'+(Z.loading?'拉取中…':'↻ 刷新')+'</button></div>'+
-      '<p class="zba-note">逐条核对客户信息，可现场修改；核对无误后点「核对无误 · 入池」，入池后仍可修改。客户自己改了地址/电话，会在<b>那条卡片下方</b>用橙色标出，你点「我已核对」后提醒才消失（'+(unreadN?('<b style="color:#B0561E">当前 '+unreadN+' 处未查看</b>'):'当前无未查看修改')+'）。</p>'+
+      '<p class="zba-note">核对无误点「核对无误 · 入池」。<b>已入池后客户再改信息</b>不会直接覆盖，而是变成「修改待复核」回到待核对，你点确认才更新、也可退回原样；<b>客户新增的周边</b>会作为新登记单独进待核对，不会混进已入池。'+
+        (attn?(' 当前 <b style="color:#B0561E">'+attn+' 项待处理</b>。'):'')+'</p>'+
       '<div class="zba-tabs">'+
-        '<button class="zba-tab'+(Z.tab!=='confirmed'?' on':'')+'" data-zba-tab="pending">待核对<em>'+pend.length+'</em></button>'+
+        '<button class="zba-tab'+(Z.tab!=='confirmed'?' on':'')+'" data-zba-tab="pending">待核对<em>'+(newPend.length+revs.length)+'</em></button>'+
         '<button class="zba-tab'+(Z.tab==='confirmed'?' on':'')+'" data-zba-tab="confirmed">已入池<em>'+conf.length+'</em></button>'+
-      '</div>'+rows+'</div>';
+      '</div>'+body+'</div>';
   }
   function guestPanelHTML(){
     var mine=myApplies();
     var mineHTML='';
     if(mine.length){
       mineHTML=mine.map(function(rec){
-        var d=rec.data||{}, editing=Z.editingId===String(rec.id);
-        var body='<div class="zba-mcard'+(rec.status==='confirmed'?' confirmed':'')+'">'+
-          '<div class="zba-rowtop"><span class="zba-who">🎁 '+esc(d.item||'周边')+'</span>'+statusBadge(rec.status)+'</div>'+
+        var d=rec.data||{}, editing=Z.editingId===String(rec.id), rev=inReview(rec);
+        var body='<div class="zba-mcard'+(rec.status==='confirmed'?' confirmed':'')+(rev?' review':'')+'" id="zbaMine-'+esc(rec.id)+'">'+
+          '<div class="zba-rowtop"><span class="zba-who">🎁 '+esc(d.item||'周边')+'</span>'+statusBadge(rec)+'</div>'+
           dataGrid(d)+
+          (rev?mineReviewHTML(rec):'')+
           '<div class="zba-time">登记于 '+esc(rec.at||'—')+'</div>';
         body+= editing ? editsHTML(rec,USER_EDIT_KEYS)
-          : '<div class="zba-acts"><button class="zba-no" data-zba-edit="'+esc(rec.id)+'">✏️ 修改收件信息</button></div>';
+          : '<div class="zba-acts"><button class="zba-no" data-zba-edit="'+esc(rec.id)+'">✏️ '+(rev?'继续修改':'修改收件信息')+'</button></div>';
         return body+'</div>';
       }).join('');
     } else {
       mineHTML='<div class="zba-empty" style="padding:10px 4px">还没登记过周边。填下面的表提交后，就能在这里看到，并随时修改收件信息。</div>';
     }
-    var form=Z.showForm?formHTML():'<button class="zba-submit" id="zbaOpenForm">✏️ 我要登记周边</button>';
+    var form=Z.showForm?formHTML():
+      '<button class="zba-submit" id="zbaOpenForm">'+(mine.length?'➕ 再登记一件周边（新增）':'✏️ 我要登记周边')+'</button>';
     var findBar='';
     if(Z.showFind){
       findBar='<div class="zba-find">'+
@@ -26492,22 +26973,26 @@ function m3ProgressOf(goals){
       '<div style="margin-top:12px">'+form+'</div></div>';
   }
   function formHTML(){
+    var p=Z.prefill||{};
+    var v=function(k){ return esc(p[k]||''); };
     return '<div class="zba-form">'+
       '<div class="zba-grid">'+
-        '<div class="field"><label>手机号</label><input id="zfa_phone" inputmode="numeric" placeholder="你的手机号"></div>'+
-        '<div class="field"><label>姓名 / 称呼</label><input id="zfa_name" placeholder="如：小圆"></div>'+
-        '<div class="field"><label>抖音名</label><input id="zfa_douyin" placeholder="抖音昵称"></div>'+
-        '<div class="field"><label>抖音 ID</label><input id="zfa_douyinId" placeholder="抖音号"></div>'+
-        '<div class="field"><label>收件号码</label><input id="zfa_recvPhone" inputmode="numeric" placeholder="收货电话"></div>'+
+        '<div class="field"><label>手机号</label><input id="zfa_phone" inputmode="numeric" placeholder="你的手机号" value="'+v('phone')+'"></div>'+
+        '<div class="field"><label>姓名 / 称呼</label><input id="zfa_name" placeholder="如：小圆" value="'+v('name')+'"></div>'+
+        '<div class="field"><label>抖音名</label><input id="zfa_douyin" placeholder="抖音昵称" value="'+v('douyin')+'"></div>'+
+        '<div class="field"><label>抖音 ID</label><input id="zfa_douyinId" placeholder="抖音号" value="'+v('douyinId')+'"></div>'+
+        '<div class="field"><label>收件号码</label><input id="zfa_recvPhone" inputmode="numeric" placeholder="收货电话" value="'+v('recvPhone')+'"></div>'+
         '<div class="field"><label>获得的周边</label><select id="zfa_item">'+
           (function(){
             var opts=(typeof ZB_ITEMS!=='undefined'&&Array.isArray(ZB_ITEMS)&&ZB_ITEMS.length)?ZB_ITEMS.slice():['会员','星守护'];
             return opts.map(function(o){ return '<option>'+esc(o)+'</option>'; }).join('');
           })()+'</select></div>'+
-        '<div class="field full"><label>收件地址</label><input id="zfa_recvAddr" placeholder="详细收货地址"></div>'+
-        '<div class="field full"><label>备注（选填）</label><input id="zfa_note" placeholder="如：这个月开的会员"></div>'+
+        '<div class="field full"><label>收件地址</label><input id="zfa_recvAddr" placeholder="详细收货地址" value="'+v('recvAddr')+'"></div>'+
+        '<div class="field full"><label>备注（选填）</label><input id="zfa_note" placeholder="如：这个月开的会员" value="'+v('note')+'"></div>'+
       '</div>'+
-      '<button class="zba-submit" id="zbaSubmit">📤 提交登记</button></div>';
+      '<div class="zba-formtip">这是<b>新增一条周边登记</b>，会单独进入「待核对」，不会覆盖已核对过的记录。如果只是改地址/电话，请点上方那条的「修改收件信息」。</div>'+
+      '<div id="zbaDupWarn"></div>'+
+      '<button class="zba-submit" id="zbaSubmit">📤 提交新增登记</button></div>';
   }
   function hostHTML(){
     if(!isZb()) return '';
@@ -26525,7 +27010,7 @@ function m3ProgressOf(goals){
     var rf=$('zbaRefresh'); if(rf) rf.onclick=function(){ pull().then(function(){ mount(); }); };
     var al=$('zbaAdminLogin'); if(al) al.onclick=function(){ try{ openPw('解锁管理员，查看全部成员的周边登记'); }catch(e){} };
     Array.prototype.forEach.call(document.querySelectorAll('[data-zba-tab]'),function(b){
-      b.onclick=function(){ Z.tab=b.getAttribute('data-zba-tab'); mount(); };
+      b.onclick=function(){ Z.tab=b.getAttribute('data-zba-tab'); Z.rejAsk=null; Z.delAsk=null; mount(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-zba-hist]'),function(b){
       b.onclick=function(){
@@ -26537,7 +27022,7 @@ function m3ProgressOf(goals){
       b.onclick=function(){ markSeen(b.getAttribute('data-zba-seen')); mount(); toast('已标记核对'); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-zba-edit]'),function(b){
-      b.onclick=function(){ Z.editingId=b.getAttribute('data-zba-edit'); mount(); };
+      b.onclick=function(){ Z.editingId=b.getAttribute('data-zba-edit'); Z.rejAsk=null; Z.delAsk=null; mount(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-zba-cancel]'),function(b){
       b.onclick=function(){ Z.editingId=null; mount(); };
@@ -26548,8 +27033,35 @@ function m3ProgressOf(goals){
     Array.prototype.forEach.call(document.querySelectorAll('[data-zba-confirm]'),function(b){
       b.onclick=function(){ doConfirm(b.getAttribute('data-zba-confirm')); };
     });
-    var open=$('zbaOpenForm'); if(open) open.onclick=function(){ Z.showForm=true; mount(); };
-    var sub=$('zbaSubmit'); if(sub) sub.onclick=doSubmit;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-accept]'),function(b){
+      b.onclick=function(){ doAccept(b.getAttribute('data-zba-accept')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-reject]'),function(b){
+      b.onclick=function(){ Z.rejAsk=b.getAttribute('data-zba-reject'); Z.editingId=null; mount(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-rejectok]'),function(b){
+      b.onclick=function(){ doReject(b.getAttribute('data-zba-rejectok')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-cancelask]'),function(b){
+      b.onclick=function(){ Z.rejAsk=null; Z.delAsk=null; mount(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-merge-src]'),function(b){
+      b.onclick=function(){ doMerge(b.getAttribute('data-zba-merge-tgt'), b.getAttribute('data-zba-merge-src')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-del]'),function(b){
+      b.onclick=function(){ Z.delAsk=b.getAttribute('data-zba-del'); mount(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zba-delok]'),function(b){
+      b.onclick=function(){ doDelete(b.getAttribute('data-zba-delok')); };
+    });
+    var open=$('zbaOpenForm'); if(open) open.onclick=function(){
+      Z.showForm=true; Z.forceNew=false; Z.editingId=null;
+      var m=myApplies()[0];
+      Z.prefill=m?clone(m.data||{}):null;
+      mount();
+      setTimeout(function(){ var f=$('zfa_name')||$('zfa_phone'); if(f && !f.value) f.focus(); },80);
+    };
+    var sub=$('zbaSubmit'); if(sub) sub.onclick=function(){ doSubmit(false); };
     var fOpen=$('zbaFindOpen'); if(fOpen) fOpen.onclick=function(){ Z.showFind=true; mount(); setTimeout(function(){ var i=$('zbaFindInput'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);} },60); };
     var fClose=$('zbaFindClose'); if(fClose) fClose.onclick=function(){ Z.showFind=false; mount(); };
     var fDo=$('zbaFindDo'); if(fDo) fDo.onclick=doFind;
@@ -26581,8 +27093,12 @@ function m3ProgressOf(goals){
   function doSave(id,who){
     var data=collectEdit(id);
     toast('保存中…');
-    editData(id,data,who||'user').then(function(){ Z.editingId=null; return pull(); })
-      .then(function(){ mount(); toast(who==='admin'?'已保存修改':'已保存，阿飞核对时能看到你的修改'); })
+    editData(id,data,who||'user').then(function(r){ Z.editingId=null; return pull().then(function(){ return r; }); })
+      .then(function(){
+        mount();
+        if(who==='admin') toast('已保存修改');
+        else toast(isAdmin()?'已保存修改':'已提交，'+(inReview(findRec(id))?'等阿飞复核确认后更新':'阿飞核对时能看到你的修改'));
+      })
       .catch(function(){ toast('保存失败，请重试'); });
   }
   function doConfirm(id){
@@ -26593,17 +27109,63 @@ function m3ProgressOf(goals){
       .then(function(){ mount(); toast('已核对入池'); })
       .catch(function(){ toast('操作失败，请重试'); });
   }
-  function doSubmit(){
+  function doAccept(id){
+    toast('保存中…');
+    acceptReview(id).then(function(){ return pull(); })
+      .then(function(){ Z.editingId=null; Z.rejAsk=null; mount(); toast('已确认修改，已更新入池'); })
+      .catch(function(){ toast('操作失败，请重试'); });
+  }
+  function doReject(id){
+    toast('处理中…');
+    rejectReview(id).then(function(){ return pull(); })
+      .then(function(){ Z.rejAsk=null; Z.editingId=null; mount(); toast('已退回原样，保留原已核对信息'); })
+      .catch(function(){ toast('操作失败，请重试'); });
+  }
+  function doMerge(tgtId,srcId){
+    toast('合并中…');
+    mergeInto(tgtId,srcId).then(function(){ return pull(); })
+      .then(function(){ Z.tab='pending'; Z.editingId=null; mount(); toast('已合并到原记录，转为修改待复核'); })
+      .catch(function(){ toast('合并失败，请重试'); });
+  }
+  function doDelete(id){
+    toast('删除中…');
+    deleteApply(id).then(function(){ return pull(); })
+      .then(function(){ Z.delAsk=null; mount(); toast('已删除重复登记'); })
+      .catch(function(){ toast('删除失败，请重试'); });
+  }
+  function showDupWarn(dup){
+    var box=$('zbaDupWarn'); if(!box) return;
+    var d=dup.data||{};
+    var st=inReview(dup)?'修改待复核':(dup.status==='confirmed'?'已核对入池':'待核对');
+    box.innerHTML='<div class="zba-dupwarn"><div class="dw-hd">⚠️ 你可能重复登记了</div>'+
+      '<div class="dw-tx">你已经有一条相同的「'+esc(d.item||'周边')+'」记录（'+esc(st)+'），信息几乎一样。</div>'+
+      '<div class="dw-tx">如果只是改地址/电话，直接修改那条就行；如果确实又收到一件相同的，也可以继续新增。</div>'+
+      '<div class="dw-btns"><button class="dw-go" data-zba-goto="'+esc(dup.id)+'">✏️ 去修改那条</button>'+
+      '<button class="dw-new" data-zba-forcenew="1">仍要新增一条</button></div></div>';
+    var go=box.querySelector('[data-zba-goto]');
+    if(go) go.onclick=function(){
+      Z.showForm=false; Z.editingId=go.getAttribute('data-zba-goto'); Z.prefill=null; Z.forceNew=false; mount();
+      var c=$('zbaMine-'+Z.editingId);
+      if(c && c.scrollIntoView){ try{ c.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+    };
+    var fn=box.querySelector('[data-zba-forcenew]');
+    if(fn) fn.onclick=function(){ Z.forceNew=true; doSubmit(true); };
+  }
+  function doSubmit(force){
     var v=function(id){ var e=$(id); return e?String(e.value||'').trim():''; };
     var phone=ph(v('zfa_phone'));
     if(!phone){ toast('请填手机号'); return; }
     var data={phone:phone, name:v('zfa_name'), douyin:v('zfa_douyin'), douyinId:v('zfa_douyinId'),
-      recvPhone:v('zfa_recvPhone'), recvAddr:v('zfa_recvAddr'), item:v('zfa_item')||'周边', note:v('zfa_note')};
+      recvPhone:ph(v('zfa_recvPhone')), recvAddr:v('zfa_recvAddr'), item:v('zfa_item')||'周边', note:v('zfa_note')};
+    if(!force){
+      var dup=findDupForSubmit(data);
+      if(dup){ showDupWarn(dup); return; }
+    }
     var btn=$('zbaSubmit'); if(btn){ btn.disabled=true; btn.textContent='提交中…'; }
     addApply(data).then(function(rec){
-      remember(String(rec.id)); Z.showForm=false; toast('登记成功，等待核对'); return pull();
+      remember(String(rec.id)); Z.showForm=false; Z.prefill=null; Z.forceNew=false; toast('登记成功，等待核对'); return pull();
     }).then(function(){ mount(); }).catch(function(){
-      if(btn){ btn.disabled=false; btn.textContent='📤 提交登记'; }
+      if(btn){ btn.disabled=false; btn.textContent='📤 提交新增登记'; }
       toast('提交失败，请检查网络后重试');
     });
   }
@@ -26638,9 +27200,10 @@ function m3ProgressOf(goals){
   window.__ZBA_TEST__={
     state:function(){ return {isAdmin:isAdmin(), total:Z.list.length, mine:Z.mineIds.slice(), me:Z.me,
       pending:Z.list.filter(function(x){return x.status!=='confirmed';}).length,
-      confirmed:Z.list.filter(function(x){return x.status==='confirmed';}).length,
+      review:Z.list.filter(inReview).length,
+      confirmed:Z.list.filter(function(x){return x.status==='confirmed' && !inReview(x);}).length,
       seen:JSON.parse(JSON.stringify(Z.seen)),
-      list:Z.list.map(function(x){return {id:x.id,status:x.status,data:x.data,history:(x.history||[]).slice()};})}; },
+      list:Z.list.map(function(x){return {id:x.id,status:x.status,data:x.data,review:x.review||null,history:(x.history||[]).slice()};})}; },
     findByPhone:function(p){ return findByPhone(p).then(function(r){ return {r:r,state:window.__ZBA_TEST__.state()}; }); },
     setMe:function(p){ Z.me=ph(p); saveMe(); return window.__ZBA_TEST__.state(); },
     clearMe:function(){ Z.me=''; saveMe(); return window.__ZBA_TEST__.state(); },
@@ -26649,6 +27212,10 @@ function m3ProgressOf(goals){
     userEdit:function(id,data){ return editData(id,data,'user').then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
     adminEdit:function(id,data){ return editData(id,data,'admin').then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
     confirmIn:function(id){ return confirmIn(id).then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
+    acceptReview:function(id){ return acceptReview(id).then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
+    rejectReview:function(id){ return rejectReview(id).then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
+    mergeInto:function(tgt,src){ return mergeInto(tgt,src).then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
+    deleteApply:function(id){ return deleteApply(id).then(function(){ return pull(); }).then(function(){ return window.__ZBA_TEST__.state(); }); },
     markSeen:function(id){ markSeen(id); mount(); return window.__ZBA_TEST__.state(); },
     unread:function(id){ var r=findRec(id); return r?unreadChanges(r).length:-1; },
     pull:function(){ return pull().then(function(){ return window.__ZBA_TEST__.state(); }); },
@@ -28727,12 +29294,20 @@ window.__BGM_SONGS__=[
     window.__BGM__={audio:a, get idx(){return idx;}, get want(){return want;}, next:advance, skip:skipNext, prev:playPrev,
       open:openSheet, close:closeSheet, toggle:toggle, playIndex:playIndex};
   }
-  /* 首屏优先：等页面绘制完成、浏览器空闲后再启动音乐初始化 */
+  /* 首屏优先：5MB 内嵌音乐数据只在用户首次触摸/按键后再解析，
+     避免低配手机一打开网页就因一次性解析大字符串而卡死、白屏或闪退。
+     首次手势已满足浏览器自动播放策略，bootMusic 会直接开始播放。 */
+  var musicBooted=false;
+  function bootOnce(){
+    if(musicBooted) return; musicBooted=true;
+    try{ if(window.__SAFE_GUARD__ && window.__SAFE_GUARD__.lite()) return; }catch(e){}
+    document.removeEventListener('pointerdown',bootOnce,true);
+    document.removeEventListener('keydown',bootOnce,true);
+    try{ bootMusic(); }catch(e){}
+  }
   function scheduleBoot(){
-    try{
-      if(window.requestIdleCallback) requestIdleCallback(bootMusic,{timeout:1500});
-      else setTimeout(bootMusic, 300);
-    }catch(e){ setTimeout(bootMusic, 300); }
+    document.addEventListener('pointerdown',bootOnce,true);
+    document.addEventListener('keydown',bootOnce,true);
   }
   if(document.readyState==='complete') setTimeout(scheduleBoot, 0);
   else window.addEventListener('load', function(){ setTimeout(scheduleBoot, 0); });
@@ -28867,7 +29442,11 @@ window.__BGM_SONGS__=[
   }
   function newer(v){ return !!v && v!==cur && v>cur; }   /* 只升不降，比本页旧的不理 */
   function readTextHead(url){
-    return fetch(url,{cache:'no-store'}).then(function(r){
+    var ctrl=null;
+    try{ ctrl=(typeof AbortController==='function')?new AbortController():null; }catch(e){}
+    var to=setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} },6000);
+    var opt={cache:'no-store'}; if(ctrl) opt.signal=ctrl.signal;
+    return fetch(url,opt).then(function(r){
       if(!r.ok || !r.body) throw 0;
       var rd=r.body.getReader(), dec=new TextDecoder('utf-8'), buf='', bytes=0;
       function step(){
@@ -28883,7 +29462,7 @@ window.__BGM_SONGS__=[
         });
       }
       return step();
-    });
+    }).then(function(v){ clearTimeout(to); return v; },function(e){ clearTimeout(to); throw e; });
   }
   function fromBin(){
     return fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
@@ -28896,7 +29475,11 @@ window.__BGM_SONGS__=[
   function fromPage(){
     return readTextHead(location.pathname+'?__ver='+Date.now()).then(stampOf).then(function(v){ if(!v) throw 0; return v; });
   }
-  function latest(){ return fromBin().catch(fromRaw).catch(fromPage); }
+  function latest(){
+    var p=fromBin().catch(fromRaw).catch(fromPage);
+    var guard=new Promise(function(res,rej){ setTimeout(function(){ rej(0); },12000); });
+    return Promise.race([p,guard]);
+  }
   function reloadTo(v, manual){
     var t=Date.now();
     if(!manual){
@@ -28925,6 +29508,7 @@ window.__BGM_SONGS__=[
   }
   function check(manual){
     if(!manual && (busy || !navigator.onLine || document.hidden)) return;
+    try{ if(window.__MAINT_GUARD__ && window.__MAINT_GUARD__.isOn()) return; }catch(e){}
     var now=Date.now();
     if(!manual && now-last<45000) return;
     if(manual && now-last<1200) return;
@@ -30701,6 +31285,9 @@ body.dhyj-on .lk-full-exit{display:none!important}
   var fsWatching = false;
 
   function decodeSrc(){
+    try{ if(window.__SAFE_GUARD__ && window.__SAFE_GUARD__.lite())
+      return '<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#faf6ee;color:#5a4320;font:15px/1.7 system-ui,sans-serif;text-align:center;padding:24px"><div><div style="font-size:38px">🦋</div><div style="margin-top:10px;font-weight:700">省流模式下暂不加载「蝶语花境」</div><div style="margin-top:6px;opacity:.8">点左下角「恢复完整版」后即可游玩</div></div></body></html>';
+    }catch(e){}
     if(cachedHTML) return cachedHTML;
     var el = document.getElementById('dhyj-src');
     if(!el) return '';
@@ -30865,5 +31452,622 @@ body.dhyj-on .lk-full-exit{display:none!important}
 })();
 </script>
 
+<style id="allrank-css">
+/* ============ 全站统一玩家名片 + 分游戏排行榜 ============ */
+.ar-pop{position:fixed;inset:0;z-index:9100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;font-family:inherit}
+.ar-pop.show{opacity:1;pointer-events:auto}
+.ar-mask{position:absolute;inset:0;background:rgba(10,8,13,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ar-sheet{position:relative;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;gap:10px;
+  padding:18px 18px 14px;border-radius:26px 26px 0 0;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 -18px 50px -20px rgba(20,14,30,.55);transform:translateY(22px);transition:transform .24s cubic-bezier(.2,.9,.3,1);box-sizing:border-box}
+.ar-pop.show .ar-sheet{transform:none}
+@media (min-width:720px){.ar-pop{align-items:center;padding:26px}.ar-sheet{border-radius:26px;border-bottom:1px solid var(--line);padding:22px 22px 16px;transform:translateY(12px) scale(.985)}.ar-pop.show .ar-sheet{transform:none}}
+.ar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ar-kick{font-family:"Playfair Display",Georgia,serif;font-size:8.5px;font-weight:700;letter-spacing:2.6px;color:var(--gold);line-height:1.2}
+.ar-head h3{margin:5px 0 0;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:20px;font-weight:700;letter-spacing:1.4px;color:var(--ink);line-height:1.25}
+.ar-head p{margin:5px 0 0;font-size:10px;line-height:1.55;letter-spacing:.3px;color:var(--muted)}
+.ar-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink2);font-size:19px;line-height:1;cursor:pointer;font-family:inherit}
+.ar-x:active{transform:scale(.92)}
+.ar-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;border:1px solid rgba(195,155,86,.34);
+  background:linear-gradient(135deg,rgba(216,183,122,.12),var(--chip) 72%)}
+.ar-ava{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#D7A64C,#8E641F);box-shadow:0 3px 10px -4px rgba(140,100,30,.6)}
+.ar-cardinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ar-nameline{display:flex;align-items:center;gap:6px}
+.ar-nameline input{flex:1;min-width:0;height:31px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:0 10px;font-family:inherit;font-size:12px;font-weight:700;box-sizing:border-box}
+.ar-nameline input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(195,155,86,.14)}
+.ar-namebtn{flex:0 0 auto;height:31px;padding:0 12px;border-radius:999px;border:1px solid rgba(195,155,86,.42);background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ar-namebtn:active{transform:scale(.96)}
+.ar-nametip{font-size:9.5px;color:var(--muted);line-height:1.45;letter-spacing:.3px}
+.ar-nametip b{color:var(--ink2)}
+.ar-rule{margin:-2px 0 0;padding:6px 10px;border-radius:11px;background:var(--chip);font-size:9.5px;line-height:1.55;color:var(--muted)}
+.ar-rule b{font-weight:700;color:var(--ink2);margin-right:4px}
+.ar-list{flex:1;min-height:120px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding:2px 1px 4px}
+.ar-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;border:1px solid transparent;background:var(--chip);flex:0 0 auto}
+.ar-row.me{border-color:rgba(195,155,86,.4);background:linear-gradient(135deg,rgba(216,183,122,.16),var(--chip) 70%)}
+.ar-row.top{background:linear-gradient(135deg,rgba(216,183,122,.18),var(--card) 72%);border-color:rgba(195,155,86,.26)}
+.ar-row.top1{background:linear-gradient(135deg,rgba(226,182,84,.28),var(--card) 76%);border-color:rgba(195,155,86,.46)}
+.ar-no{flex:0 0 auto;width:24px;text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ar-row.top .ar-no{font-size:15px;color:#A6762A}
+:root[data-theme="dark"] .ar-row.top .ar-no{color:#EBCF97}
+.ar-row .ar-ava{width:30px;height:30px;font-size:12px}
+.ar-row .ar-ava.s1{background:linear-gradient(135deg,#E5BC62,#A87924)}
+.ar-row .ar-ava.s2{background:linear-gradient(135deg,#A9B2BE,#6C7786)}
+.ar-row .ar-ava.s3{background:linear-gradient(135deg,#C48B61,#8A5A38)}
+.ar-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ar-nm b{font-size:12px;font-weight:700;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.ar-nm b em{font-style:normal;font-size:8.5px;font-weight:700;color:#2F7C69;background:rgba(79,160,138,.14);padding:1px 5px;border-radius:999px;margin-left:5px;vertical-align:1px;letter-spacing:.4px}
+.ar-nm small{font-size:9px;line-height:1.35;color:var(--muted);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-sc{flex:0 0 auto;text-align:right;font-family:"Playfair Display",Georgia,serif;font-size:17px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.ar-sc em{font-style:normal;font-family:inherit;font-size:8px;font-weight:600;color:var(--muted);margin-left:2px;letter-spacing:0}
+.ar-empty{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:26px 14px;color:var(--muted);font-size:11px;line-height:1.7;letter-spacing:.4px}
+.ar-empty b{font-family:"Noto Serif SC",Georgia,serif;font-size:14px;color:var(--ink2);letter-spacing:1px}
+.ar-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.ar-sync{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.4px;color:var(--muted);min-width:0}
+.ar-sync i{width:5px;height:5px;border-radius:50%;background:#C7A46B;flex:0 0 auto}
+.ar-sync.on i{background:#4FA08A;box-shadow:0 0 0 3px rgba(79,160,138,.14)}
+.ar-refresh{flex:0 0 auto;height:28px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-family:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.ar-refresh:active{transform:scale(.96)}
+.ar-refresh:disabled{opacity:.5}
+/* 大厅/游戏内入口按钮 */
+.ar-mini{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(195,155,86,.42);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.ar-mini svg{width:12px;height:12px;color:var(--gold)}
+.ar-mini:active{transform:scale(.96)}
+</style>
+<script id="allrank-js">
+(function(){
+  'use strict';
+  /* ============ 云空间（统一分游戏榜单） ============ */
+  var CLOUD={id:'lQlsZGgTcULQ52',key:'Nyci8Itg-722KfA49PaTcauzeAeOcINX',url:'https://jsonstorage.com/lQlsZGgTcULQ52'};
+  var OLD_LINK={id:'1a21_q_Jl0AhTb',url:'https://jsonstorage.com/1a21_q_Jl0AhTb'};
+  var OLD_JUMP={id:'wEHawWlRCH8YyI',url:'https://jsonstorage.com/wEHawWlRCH8YyI'};
+  var KEY_CARD='afei_player_card_v1';      /* 全站统一玩家名片 {id,name,named,at} */
+  var KEY_CACHE='afei_allrank_cache_v1';   /* 本机榜单缓存 {games:{...}} */
+  var KEY_MIGR='afei_allrank_migrated_v1'; /* 老榜迁移标记 */
+  var MAX=80;
+
+  /* 5 款有成绩的游戏：各自独立榜单 */
+  var GAMES={
+    link: {key:'link',name:'消消乐',icon:'🍬',unit:'分',lower:false,
+      rule:'按闯关累计积分排名 · 每关只计最高分，重玩不重复计入',
+      label:'积分',scoreOf:function(e){return e.total||e.score||0;},extraOf:function(e){return e.maxLevel?('第'+e.maxLevel+'关 · ★'+(e.stars||0)):'';}},
+    jump: {key:'jump',name:'跳一跳',icon:'🦘',unit:'分',lower:false,
+      rule:'按单局最高分排名 · 跳得越远分越高',
+      label:'最高分',scoreOf:function(e){return e.score||0;},extraOf:function(){return '';}},
+    merge:{key:'merge',name:'合成小阿飞',icon:'🍉',unit:'分',lower:false,
+      rule:'按历史最高分排名 · 合成等级越高分越多',
+      label:'最高分',scoreOf:function(e){return e.score||0;},extraOf:function(){return '';}},
+    memo: {key:'memo',name:'翻翻乐',icon:'🃏',unit:'',lower:true,
+      rule:'按「标准」难度最佳用时排名 · 用时越短越靠前，同用时比步数',
+      label:'用时',scoreOf:function(e){return e.sec||0;},extraOf:function(e){return e.steps?(e.steps+' 步'):'';}},
+    dhyj: {key:'dhyj',name:'蝶语花境',icon:'🦋',unit:'波',lower:false,
+      rule:'按「无尽花境」最高波次排名 · 波次越高越靠前',
+      label:'无尽波次',scoreOf:function(e){return e.wave||e.score||0;},extraOf:function(e){return e.cleared?('通关 '+e.cleared+'/24 档'):'';}}
+  };
+  var ORDER=['link','jump','merge','memo','dhyj'];
+
+  function $(id){return document.getElementById(id);}
+  function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function esc(v){try{if(typeof window.esc==='function')return window.esc(String(v==null?'':v));}catch(e){}
+    return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toast(t){try{if(typeof window.toast==='function')window.toast(t);}catch(e){}}
+  function nowStamp(){try{return _nowStamp();}catch(e){return new Date().toLocaleString('zh-CN');}}
+  function fmtNum(n){n=Math.max(0,Math.floor(Number(n)||0));return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function fmtSec(s){s=Math.max(0,Math.floor(Number(s)||0));var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  function fmtScore(g,e){var v=Number(g.scoreOf(e))||0;return g.key==='memo'?fmtSec(v):fmtNum(v);}
+  function randId(p){return p+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);}
+  function cleanName(n){return String(n==null?'':n).replace(/\s+/g,' ').trim().slice(0,12);}
+
+  /* ============ 全站统一玩家名片 ============ */
+  var nameCbs=[];
+  function ensureCard(){
+    var c=lsGet(KEY_CARD,null);
+    if(c && typeof c==='object' && c.id && c.name){ return c; }
+    var oldId='', base='';
+    try{
+      var x=lsGet('afei_xxl_player_v1',null);
+      var j=lsGet('afei_jump_player_v1',null);
+      var isDefault=function(n){return /^小蝴蝶\d{3}$/.test(n||'') || /^小跳跳\d{3}$/.test(n||'');};
+      var pick=null;
+      if(x && x.name && !isDefault(x.name)) pick=x;
+      else if(j && j.name && !isDefault(j.name)) pick=j;
+      if(pick){ oldId=String(pick.id||''); base=cleanName(pick.name); }
+      else { var any=x||j; if(any) oldId=String(any.id||''); }
+    }catch(e){}
+    if(!base){ try{ var u=(typeof dyUser==='function')?dyUser():null; if(u) base=cleanName(u.name||u.dy); }catch(e){} }
+    c={id:oldId||randId('pc'), name:base||('小阿飞'+String(100+Math.floor(Math.random()*900))), named:!!base, at:Date.now()};
+    lsSet(KEY_CARD,c);
+    syncLegacyName(c);
+    return c;
+  }
+  /* 同步名字到老两榜的本机玩家档案，保证老弹窗显示同一个名字 */
+  function syncLegacyName(c){
+    ['afei_xxl_player_v1','afei_jump_player_v1'].forEach(function(k){
+      var p=lsGet(k,null);
+      if(p && typeof p==='object'){ p.name=c.name; if(!p.id)p.id=c.id; lsSet(k,p); }
+      else lsSet(k,{id:c.id,name:c.name,at:Date.now()});
+    });
+  }
+  function setName(n){
+    n=cleanName(n);
+    if(!n) return {ok:false,err:'名字不能为空'};
+    var c=ensureCard();
+    c.name=n; c.named=true; c.at=Date.now();
+    lsSet(KEY_CARD,c);
+    syncLegacyName(c);
+    /* 老两榜若开着：同步它们输入框 & 本地榜单里的名字 */
+    try{
+      var li=$('lkRankName'), ji=$('jpRankName');
+      if(li) li.value=n; if(ji) ji.value=n;
+    }catch(e){}
+    try{
+      var lk=lsGet('afei_xxl_rankcache_v1',null);
+      if(lk && Array.isArray(lk.list)){ lk.list.forEach(function(x){ if(x&&x.id===c.id) x.name=n; }); lsSet('afei_xxl_rankcache_v1',lk); }
+      var jc=lsGet('afei_jump_rankcache_v1',null);
+      if(jc && Array.isArray(jc.list)){ jc.list.forEach(function(x){ if(x&&x.id===c.id) x.name=n; }); lsSet('afei_jump_rankcache_v1',jc); }
+    }catch(e){}
+    /* 统一榜本地缓存里的名字也更新 */
+    var cache=loadCache();
+    ORDER.forEach(function(k){
+      (cache.games[k]||[]).forEach(function(x){ if(x&&x.id===c.id) x.name=n; });
+    });
+    saveCache(cache);
+    try{ var g=$('arNameGuide'); if(g) g.classList.remove('show'); }catch(e){}
+    nameCbs.forEach(function(cb){try{cb(c);}catch(e){}});
+    syncNow(true);
+    return {ok:true,name:n};
+  }
+  function onChange(cb){ if(typeof cb==='function') nameCbs.push(cb); }
+
+  /* ============ 本机成绩采集 ============ */
+  function localScores(){
+    var out={};
+    /* 消消乐：累计积分 */
+    try{
+      var p=lsGet('afei_xxl_progress_v1',null);
+      if(p && p.total>0) out.link={id:ensureCard().id,name:ensureCard().name,total:Number(p.total)||0,maxLevel:Number(p.maxLevel)||0,stars:Number(p.stars)||0,at:Date.now()};
+    }catch(e){}
+    /* 跳一跳：本机最高分 */
+    try{
+      var j=parseInt(localStorage.getItem('afei_jump_best_v1')||'0',10);
+      if(j>0) out.jump={id:ensureCard().id,name:ensureCard().name,score:j,at:Date.now()};
+    }catch(e){}
+    /* 合成小阿飞：本机最高分 */
+    try{
+      var m=Number(lsGet('afei_merge_best_v1',0))||0;
+      if(m>0) out.merge={id:ensureCard().id,name:ensureCard().name,score:m,at:Date.now()};
+    }catch(e){}
+    /* 翻翻乐：标准难度最佳用时 */
+    try{
+      var mm=lsGet('afei_memo_best_v1',null);
+      if(mm && mm.normal && typeof mm.normal.sec==='number' && mm.normal.sec>0)
+        out.memo={id:ensureCard().id,name:ensureCard().name,sec:Number(mm.normal.sec)||0,steps:Number(mm.normal.steps)||0,at:Date.now()};
+    }catch(e){}
+    /* 蝶语花境：无尽最高波次 + 通关档数 */
+    try{
+      var d=lsGet('dhyj_save_v1',null);
+      if(d){
+        var wave=Number(d.endlessBest)||0, cleared=0;
+        if(d.tiers && typeof d.tiers==='object') for(var k in d.tiers) if(d.tiers.hasOwnProperty(k) && Number(d.tiers[k])>0) cleared++;
+        if(wave>0 || cleared>0) out.dhyj={id:ensureCard().id,name:ensureCard().name,wave:wave,score:wave,cleared:cleared,at:Date.now()};
+      }
+    }catch(e){}
+    return out;
+  }
+
+  /* ============ 云端读写 ============ */
+  function cloudGet(){return fetch(CLOUD.url+'?_='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('http-'+r.status);return r.json();})
+    .then(function(d){return (d&&d.games&&typeof d.games==='object')?d.games:null;});}
+  function cloudPut(games){return fetch(CLOUD.url,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':CLOUD.key},
+    body:JSON.stringify({games:games,updated:new Date().toISOString()})})
+    .then(function(r){if(!r.ok)throw new Error('http-'+r.status);return true;});}
+  function loadCache(){var d=lsGet(KEY_CACHE,null);if(d&&d.games&&typeof d.games==='object')return d;return {games:{}};}
+  function saveCache(games){lsSet(KEY_CACHE,{games:games,updated:Date.now()});}
+  function better(a,b,lower){
+    if(!a)return b; if(!b)return a;
+    var x=Number(a.score)||0, y=Number(b.score)||0;
+    if(lower) { if(y!==x) return y<x?b:a; return (Number(b.steps)||99999)<(Number(a.steps)||99999)?b:a; }
+    if(y!==x) return y>x?b:a;
+    return (Number(b.at)||0)>(Number(a.at)||0)?b:a;
+  }
+  function normEntry(e,g){
+    if(!e||!e.id)return null;
+    var sc=Number(g.scoreOf(e))||0;
+    if(sc<=0)return null;
+    return {id:String(e.id),name:cleanName(e.name)||'玩家',score:sc,total:Number(e.total)||0,
+      maxLevel:Number(e.maxLevel)||0,stars:Number(e.stars)||0,sec:Number(e.sec)||0,steps:Number(e.steps)||0,
+      wave:Number(e.wave)||0,cleared:Number(e.cleared)||0,at:Number(e.at)||Date.now()};
+  }
+  function mergeList(list,entry,g,forceName){
+    var out=[],hit=false;
+    for(var i=0;i<list.length;i++){
+      var x=list[i]; if(!x||!x.id)continue;
+      if(String(x.id)===String(entry.id)){
+        hit=true;
+        var pick=better(normEntry(x,g),entry,g.lower);
+        if(!pick)pick=entry;
+        if(forceName) pick.name=entry.name;
+        else pick.name=entry.name||pick.name;
+        out.push(pick);
+      }else out.push(x);
+    }
+    if(!hit)out.push(entry);
+    out.sort(function(a,b){return better(b,a,g.lower)===b?1:-1;});
+    return out.slice(0,MAX);
+  }
+  function mergeAll(base,extra,g,forceName){
+    var list=(Array.isArray(base)?base:[]).slice();
+    for(var i=0;i<(extra||[]).length;i++){
+      var e=normEntry(extra[i],g);
+      if(!e)continue;
+      list=mergeList(list,e,g,forceName);
+    }
+    list.sort(function(a,b){return better(b,a,g.lower)===b?1:-1;});
+    return list.slice(0,MAX);
+  }
+
+  /* 老榜历史数据一次性迁移 */
+  function fetchOld(url){return fetch(url+'?_='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('http-'+r.status);return r.json();})
+    .then(function(d){return (d&&Array.isArray(d.scores))?d.scores:[];});}
+  function migrateOld(games){
+    return Promise.all([
+      fetchOld(OLD_LINK.url).catch(function(){return [];}),
+      fetchOld(OLD_JUMP.url).catch(function(){return [];})
+    ]).then(function(res){
+      var linkOld=(res[0]||[]).map(function(e){return {id:e.id,name:e.name,total:e.total,maxLevel:e.maxLevel,stars:e.stars,score:e.total,at:e.at};});
+      var jumpOld=(res[1]||[]).map(function(e){return {id:e.id,name:e.name,score:e.score,at:e.at};});
+      games.link=mergeAll(games.link||[],linkOld,GAMES.link,false);
+      games.jump=mergeAll(games.jump||[],jumpOld,GAMES.jump,false);
+      lsSet(KEY_MIGR,1);
+      return games;
+    });
+  }
+
+  var sync={busy:false,state:'idle',at:0,timer:0,then:null,pending:false};
+  function paintSync(){
+    var el=$('arSync'); if(!el)return;
+    var tx=el.querySelector('span'), cls=el.className;
+    if(sync.state==='syncing'){ el.className='ar-sync'; if(tx)tx.textContent='同步中…'; }
+    else if(sync.state==='ok'){ el.className='ar-sync on'; if(tx)tx.textContent='已同步'; }
+    else { el.className='ar-sync'; if(tx)tx.textContent='离线 · 本机成绩已保存'; }
+  }
+  function syncNow(forceName){
+    if(sync.busy){
+      if(typeof forceName==='function')sync.then=forceName;
+      if(forceName===true) sync.pending=true;
+      return Promise.resolve();
+    }
+    var cb=(typeof forceName==='function')?forceName:null, fn=!!(forceName===true);
+    sync.busy=true; sync.state='syncing'; paintSync();
+    var mine=localScores(), card=ensureCard();
+    return cloudGet().catch(function(){return null;}).then(function(cloud){
+      var games={};
+      ORDER.forEach(function(k){games[k]=[];});
+      if(cloud) ORDER.forEach(function(k){games[k]=(Array.isArray(cloud[k])?cloud[k]:[]).slice();});
+      else { var cache=loadCache(); ORDER.forEach(function(k){games[k]=(cache.games[k]||[]).slice();}); }
+      var needMigr=!lsGet(KEY_MIGR,0);
+      var chain=needMigr?migrateOld(games):Promise.resolve(games);
+      return chain.then(function(gs){
+        games=gs;
+        var needPut=false;
+        ORDER.forEach(function(k){
+          var g=GAMES[k];
+          /* 合并本机缓存（可能含其它设备读来的成绩） */
+          var cache=loadCache();
+          games[k]=mergeAll(games[k]||[],cache.games[k]||[],g,false);
+          /* 合并本机成绩 */
+          if(mine[k]){
+            var before=(games[k]||[]).filter(function(x){return x&&x.id===mine[k].id;})[0];
+            var after=mergeList(games[k]||[],mine[k],g,fn||true);
+            var me=after.filter(function(x){return x&&x.id===mine[k].id;})[0];
+            games[k]=after;
+            if(!before || better(me,before,g.lower)===me || String(before.name)!==String(me.name)) needPut=true;
+          }
+          /* 若改过名：把云里同 id 的名字统一改 */
+          if(fn){
+            (games[k]||[]).forEach(function(x){ if(x&&x.id===card.id && x.name!==card.name){x.name=card.name;needPut=true;} });
+          }
+        });
+        saveCache(games);
+        sync.state='ok'; sync.at=Date.now();
+        if(needPut || needMigr) return cloudPut(games).catch(function(){sync.state='off';});
+      });
+    }).catch(function(){
+      /* 云端不可用：把本机成绩合进本地缓存 */
+      var cache=loadCache();
+      ORDER.forEach(function(k){
+        if(mine[k]) cache.games[k]=mergeList(cache.games[k]||[],mine[k],GAMES[k],true);
+      });
+      saveCache(cache.games);
+      sync.state='off';
+    }).then(function(){
+      sync.busy=false; paintSync();
+      if(open) renderList();
+      var t=sync.then; sync.then=null; if(t){try{t();}catch(e){}}
+      if(cb){try{cb();}catch(e){}}
+      if(sync.pending){sync.pending=false; setTimeout(function(){syncNow(true);},50);}
+    });
+  }
+  function syncSoon(delay){
+    clearTimeout(sync.timer);
+    sync.timer=setTimeout(function(){sync.timer=0;syncNow();},delay==null?900:delay);
+  }
+
+  /* ============ 单游戏弹窗渲染（无跨游戏标签） ============ */
+  var open=false, cur='link';
+  function rowsOf(g){
+    var list=(loadCache().games[g.key]||[]).slice();
+    list.sort(function(a,b){return better(b,a,g.lower)===b?1:-1;});
+    return list.filter(function(x){return x && (Number(g.scoreOf(x))||0)>0;});
+  }
+  function listHTML(){
+    var g=GAMES[cur], list=rowsOf(g), card=ensureCard();
+    if(!list.length) return '<div class="ar-empty"><b>还没有成绩</b>玩一局「'+esc(g.name)+'」，就能上榜啦</div>';
+    return list.map(function(e,i){
+      var rank=i+1, me=String(e.id)===String(card.id);
+      var avaCls=rank===1?' s1':(rank===2?' s2':(rank===3?' s3':''));
+      var extra=g.extraOf(e);
+      return '<div class="ar-row'+(me?' me':'')+(rank<=3?' top':'')+(rank===1?' top1':'')+'">'+
+        '<span class="ar-no">'+(rank<=3?['🥇','🥈','🥉'][rank-1]:rank)+'</span>'+
+        '<span class="ar-ava'+avaCls+'">'+esc((e.name||'玩').slice(0,1))+'</span>'+
+        '<div class="ar-nm"><b>'+esc(e.name)+(me?'<em>我</em>':'')+'</b>'+(extra?'<small>'+esc(extra)+'</small>':'')+'</div>'+
+        '<div class="ar-sc">'+fmtScore(g,e)+(g.unit?'<em>'+g.unit+'</em>':'')+'</div>'+
+      '</div>';
+    }).join('');
+  }
+  function renderList(){
+    var el=$('arList'); if(el) el.innerHTML=listHTML();
+    var rule=$('arRule'); var g=GAMES[cur]; if(rule) rule.innerHTML='<b>计分规则</b>'+g.rule;
+    var me=$('arMeStat'), card=ensureCard();
+    if(me){
+      var list=rowsOf(g), rank=0;
+      for(var i=0;i<list.length;i++) if(String(list[i].id)===String(card.id)){rank=i+1;break;}
+      me.innerHTML='<b>'+esc(g.name)+'</b> · '+(rank?('你排第 <b>'+rank+'</b> 名'):'暂无成绩，玩一局就能上榜');
+    }
+    paintSync();
+  }
+  function popHTML(){
+    var card=ensureCard(), g=GAMES[cur]||GAMES.link;
+    return '<div class="ar-mask" data-arclose="1"></div>'+
+      '<div class="ar-sheet" role="dialog" aria-modal="true" aria-label="'+esc(g.name)+'排行榜">'+
+        '<div class="ar-head"><div><div class="ar-kick">GAME RANKING</div><h3>'+g.icon+' '+esc(g.name)+'排行榜</h3>'+
+          '<p>看看自己和别人的成绩 · 玩得越好，排名越靠前</p></div>'+
+          '<button type="button" class="ar-x" data-arclose="1" aria-label="关闭">×</button></div>'+
+        '<div class="ar-card"><span class="ar-ava" id="arAva">'+esc((card.name||'我').slice(0,1))+'</span>'+
+          '<div class="ar-cardinfo"><div class="ar-nameline">'+
+            '<input id="arName" maxlength="12" autocomplete="off" placeholder="给自己起个名字" value="'+esc(card.name||'')+'">'+
+            '<button type="button" class="ar-namebtn" id="arNameSave">保存名字</button></div>'+
+            '<div class="ar-nametip" id="arMeStat"></div></div></div>'+
+        '<div class="ar-rule" id="arRule"><b>计分规则</b>'+g.rule+'</div>'+
+        '<div class="ar-list" id="arList"></div>'+
+        '<div class="ar-foot"><span class="ar-sync" id="arSync"><i></i><span>还没同步</span></span>'+
+          '<button type="button" class="ar-refresh" id="arRefresh">刷新榜单</button></div>'+
+      '</div>';
+  }
+  function openPop(game){
+    if(game && GAMES[game]) cur=game;
+    ensureCard();
+    open=true;
+    var pop=$('arPop');
+    if(!pop){pop=document.createElement('div');pop.id='arPop';pop.className='ar-pop';document.body.appendChild(pop);}
+    pop.innerHTML=popHTML();
+    bindPop(pop);
+    pop.classList.add('show');
+    document.documentElement.classList.add('lkrank-lock');
+    renderList();
+    syncNow();
+  }
+  function closePop(){
+    open=false;
+    var pop=$('arPop'); if(pop)pop.classList.remove('show');
+    document.documentElement.classList.remove('lkrank-lock');
+  }
+  function bindPop(pop){
+    if(pop.dataset.arBound)return;
+    pop.dataset.arBound='1';
+    pop.addEventListener('click',function(e){
+      var t=e.target;
+      if(t&&t.closest&&t.closest('[data-arclose]')){closePop();return;}
+      if(t&&t.closest&&t.closest('#arNameSave')){saveName();return;}
+      var rb=t&&t.closest?t.closest('#arRefresh'):null;
+      if(rb){if(rb.disabled)return;rb.disabled=true;syncNow(function(){rb.disabled=false;});return;}
+    });
+    var inp=pop.querySelector('#arName');
+    if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveName();}});
+  }
+  function saveName(){
+    var inp=$('arName'); if(!inp)return;
+    var r=setName(inp.value);
+    if(!r.ok){toast(r.err||'名字不能为空');return;}
+    inp.value=r.name;
+    var ava=$('arAva'); if(ava)ava.textContent=r.name.slice(0,1);
+    toast('名字已保存：'+r.name);
+    renderList();
+  }
+
+  /* ============ 入口注入 ============ */
+  var TROPHY='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.6h6v3.2a3 3 0 0 1-6 0V2.6Z"/><path d="M5 3.4H3.2v1a2 2 0 0 0 1.9 2M11 3.4h1.8v1a2 2 0 0 1-1.9 2M8 8.8v2.4M5.6 13.4h4.8M6.6 11.2h2.8v2.2H6.6z"/></svg>';
+  function bindGlobal(){
+    document.addEventListener('click',function(e){
+      var t=e.target;
+      if(!t||!t.closest)return;
+      /* 游戏内右上角排行榜入口 */
+      var ent=t.closest('[data-ar-entry]');
+      if(ent){e.preventDefault();e.stopPropagation();var g=ent.getAttribute('data-ar-entry');openPop(GAMES[g]?g:null);return;}
+      /* 接管消消乐、跳一跳原有的「排行榜」按钮 → 打开本游戏单榜 */
+      var lk=t.closest('[data-lkact="rank"]');
+      if(lk){e.preventDefault();e.stopPropagation();openPop('link');return;}
+      var jp=t.closest('[data-jpact="rank"]');
+      if(jp){e.preventDefault();e.stopPropagation();openPop('jump');return;}
+      /* 老弹窗改名时同步统一名片 */
+      if(t.closest('#lkRankNameSave')||t.closest('#jpRankNameSave')){
+        setTimeout(function(){
+          var inp=$('lkRankName')||$('jpRankName');
+          if(inp && cleanName(inp.value) && cleanName(inp.value)!==ensureCard().name) setName(inp.value);
+        },60);
+      }
+    },true);
+  }
+  var lastFingerprint='';
+  function watchLocal(){
+    var scores=localScores(), fp=ORDER.map(function(k){var e=scores[k];return k+':'+(e?gScore(GAMES[k],e):0)+':'+(e?e.name:'');}).join('|');
+    if(fp!==lastFingerprint){
+      var first=!lastFingerprint;
+      lastFingerprint=fp;
+      if(!first) syncSoon(700);
+    }
+  }
+  function gScore(g,e){return Number(g.scoreOf(e))||0;}
+  function tick(){
+    try{
+      watchLocal();
+    }catch(e){}
+  }
+
+  /* ============ 接入各游戏内的排行榜入口 ============ */
+  function injectGameEntries(){
+    /* 消消乐、跳一跳已有排行榜按钮（由全局接管） */
+    /* 合成小阿飞：.mg-actions 加图标按钮 */
+    try{
+      var mg=document.querySelector('.mg-actions');
+      if(mg && !mg.querySelector('[data-ar-entry]')){
+        var b=document.createElement('button');b.type='button';b.className='mg-ico';b.setAttribute('data-ar-entry','merge');
+        b.title='排行榜';b.innerHTML=TROPHY;mg.insertBefore(b,mg.firstChild);
+      }
+    }catch(e){}
+    /* 翻翻乐：.mm-actions 加图标按钮 */
+    try{
+      var mm=document.querySelector('.mm-actions');
+      if(mm && !mm.querySelector('[data-ar-entry]')){
+        var b2=document.createElement('button');b2.type='button';b2.className='mm-ico';b2.setAttribute('data-ar-entry','memo');
+        b2.title='排行榜';b2.innerHTML=TROPHY;mm.insertBefore(b2,mm.firstChild);
+      }
+    }catch(e){}
+    /* 蝶语花境：退出按钮旁加入口 */
+    try{
+      var ex=$('dhyjExit');
+      if(ex && ex.parentNode && !ex.parentNode.querySelector('[data-ar-entry]')){
+        var b3=document.createElement('button');b3.type='button';b3.className='ar-mini';b3.setAttribute('data-ar-entry','dhyj');
+        b3.style.cssText='position:absolute;right:96px;top:calc(10px + env(safe-area-inset-top));height:34px;z-index:5';
+        b3.innerHTML=TROPHY+'排行榜';
+        ex.parentNode.insertBefore(b3,ex);
+      }
+    }catch(e){}
+  }
+
+  function boot(){
+    ensureCard();
+    bindGlobal();
+    onChange(function(c){
+      if(open){var inp=$('arName');if(inp)inp.value=c.name;var ava=$('arAva');if(ava)ava.textContent=(c.name||'我').slice(0,1);}
+    });
+    setInterval(function(){tick();injectGameEntries();},3000);
+    setTimeout(function(){tick();injectGameEntries();},400);
+    window.addEventListener('hashchange',function(){setTimeout(function(){tick();injectGameEntries();},300);});
+    /* 游戏界面重绘后立即补上排行榜入口，不等待定时器 */
+    try{
+      var moTimer=0;
+      var mo=new MutationObserver(function(){
+        clearTimeout(moTimer);
+        moTimer=setTimeout(function(){ try{ injectGameEntries(); }catch(e){} },80);
+      });
+      var view=$('view');
+      if(view) mo.observe(view,{childList:true,subtree:true});
+    }catch(e){}
+    setTimeout(function(){syncNow();},1500);
+  }
+
+  /* ============ 测试钩子 ============ */
+  window.PlayerCard={get:ensureCard,name:function(){return ensureCard().name;},id:function(){return ensureCard().id;},
+    setName:setName,onChange:onChange,syncNow:syncNow,open:openPop,close:closePop};
+  window.__ALLRANK_TEST__={
+    state:function(){return {card:ensureCard(),cur:cur,open:open,local:localScores(),
+      cache:loadCache().games,rows:rowsOf(GAMES[cur]).length,sync:sync.state};},
+    setName:setName,open:openPop,close:closePop,syncNow:syncNow,
+    setLocal:function(key,obj){
+      if(key==='link')lsSet('afei_xxl_progress_v1',obj);
+      else if(key==='jump')localStorage.setItem('afei_jump_best_v1',String(obj));
+      else if(key==='merge')lsSet('afei_merge_best_v1',obj);
+      else if(key==='memo')lsSet('afei_memo_best_v1',obj);
+      else if(key==='dhyj')lsSet('dhyj_save_v1',obj);
+      return localScores();
+    }
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+</script>
+
+<script id="maint-admin">
+/* ===== 更新中提示（管理员侧一键开关，仅管理员设备可见）===== */
+(function(){
+  var G=window.__MAINT_GUARD__; if(!G) return;
+  var KEY="3li4rOPdOW-aVasnFsC9KH3AAXqbk5sG";
+  var isOwner=false;
+  function checkOwner(){ try{ isOwner=!!(typeof ownerDeviceOK==="function" && ownerDeviceOK()); }catch(e){ isOwner=false; } }
+  function refreshOwner(){ checkOwner(); if(isOwner) fab.classList.add('show'); else fab.classList.remove('show'); }
+  var fab=document.createElement('button');
+  fab.type='button'; fab.className='mtn-fab'; fab.id='mtnFab';
+  fab.innerHTML='🛠 <span id="mtnFabTxt">更新模式</span>';
+  document.body.appendChild(fab);
+  var panel=document.createElement('div');
+  panel.className='mtn-panel'; panel.id='mtnPanel';
+  panel.innerHTML=
+    '<h4>🛠 更新中提示 <span>仅管理员可见</span></h4>'+
+    '<div class="mtn-pstate" id="mtnPState"><i></i><span>当前：正常开放</span></div>'+
+    '<button type="button" class="mtn-pbtn" id="mtnToggle">开启「更新中」提示</button>'+
+    '<label class="mtn-plabel" for="mtnMsg">自定义提示语（可留空）</label>'+
+    '<input class="mtn-pinput" id="mtnMsg" maxlength="60" placeholder="留空则自动轮换俏皮文案">'+
+    '<div class="mtn-pmini"><button type="button" id="mtnPreview">预览访客看到的画面</button>'+
+    '<button type="button" id="mtnClose">收起</button></div>'+
+    '<p class="mtn-ptip">更新顺序：① 点上方开启 → ② 上传新 index.html 到 GitHub → ③ 手机打开确认新版正常 → ④ 回来点关闭，正在等待的访客会自动刷新到新版。</p>';
+  document.body.appendChild(panel);
+  var pState=document.getElementById('mtnPState'),
+      toggle=document.getElementById('mtnToggle'),
+      msgEl=document.getElementById('mtnMsg'),
+      fabTxt=document.getElementById('mtnFabTxt');
+  function paint(){
+    var on=!!G.state().on;
+    pState.className='mtn-pstate'+(on?' on':'');
+    pState.querySelector('span').textContent=on?'当前：更新中（访客看到提示）':'当前：正常开放';
+    toggle.className='mtn-pbtn'+(on?' off':'');
+    toggle.textContent=on?'✓ 关闭提示，放行大家':'开启「更新中」提示';
+    fab.classList.toggle('on',on);
+    fabTxt.textContent=on?'更新中':'更新模式';
+  }
+  function set(on){
+    var msg=((msgEl&&msgEl.value)||'').trim();
+    toggle.disabled=true;
+    var body={on:!!on,msg:on?msg:'',since:on?Date.now():0,upd:'2026-12-23'};
+    fetch(G.bin,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':KEY},body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error('http-'+r.status); return G.poll(); })
+      .then(function(){ paint(); })
+      .catch(function(){ try{ if(typeof toast==='function') toast('设置失败，请检查网络后重试'); }catch(e){} })
+      .then(function(){ toggle.disabled=false; });
+  }
+  fab.onclick=function(){
+    refreshOwner(); if(!isOwner) return;
+    panel.classList.toggle('show');
+    if(panel.classList.contains('show')) G.poll().then(paint,function(){ paint(); });
+  };
+  toggle.onclick=function(){ if(!isOwner) return; set(!G.state().on); };
+  document.getElementById('mtnPreview').onclick=function(){ G.showPreview(); };
+  document.getElementById('mtnClose').onclick=function(){ panel.classList.remove('show'); };
+  /* 管理员在更新中设备上解锁后：隐藏访客遮罩，显示开关 */
+  setInterval(function(){
+    refreshOwner();
+    var wasOwner=isOwner;
+    if(wasOwner && G.state().shown && !G.state().preview) G.dismiss();
+  },1000);
+  refreshOwner();
+  G.poll().then(paint,function(){ paint(); });
+})();
+</script>
 </body>
 </html>
