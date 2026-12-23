@@ -44,7 +44,7 @@
   window.__SAFE_GUARD__={lite:lite,rescue:rescue};
 })();
 </script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 11:30"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 11:35"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -8199,7 +8199,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-23 11:30";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-23 11:35";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -28845,11 +28845,11 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#FBF6F1,#EDE7E
 </script>
 <script type="text/plain" id="bgm-data">
 window.__BGM_SONGS__=[
-  {n:"云长", s:"music/01.m4a"},
-  {n:"佳人", s:"music/02.m4a"},
-  {n:"灯光", s:"music/03.m4a"},
-  {n:"与你无关", s:"music/04.m4a"},
-  {n:"银河爱情故事", s:"music/05.m4a"}
+  {n:"云长", s:"01.m4a"},
+  {n:"佳人", s:"02.m4a"},
+  {n:"灯光", s:"03.m4a"},
+  {n:"与你无关", s:"04.m4a"},
+  {n:"银河爱情故事", s:"05.m4a"}
 ];
 </script>
 <script id="bgm-player">
@@ -28869,8 +28869,8 @@ window.__BGM_SONGS__=[
   /* 云端歌单：管理员加歌写这里，所有访客刷新即同步 */
   var BGM_BIN='https://jsonstorage.com/o9dEQ3tj5nzJ5s';
   var BGM_KEY='Y4ov8qFS5vlwDB2ZbzEbAwyHv0w-t6ba';
-  /* GitHub 仓库 music/ 目录：管理员打开音乐盒自动同步，粉丝端不碰此接口 */
-  var GH_MUSIC_API='https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/contents/music';
+  /* GitHub 仓库根目录：管理员打开音乐盒自动同步音频，粉丝端不碰此接口；兼容根目录与 music/ 两种放法 */
+  var GH_MUSIC_API='https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/contents/';
   var SYNC_AT_KEY='afei_bgm_sync_at_v1';
   var QUALITY_MIN_KBPS=96;                 /* 新歌音质合格线：低于 96kbps 提示并拦下 */
   var QUALITY_CACHE_KEY='afei_bgm_q_v1';
@@ -28892,13 +28892,18 @@ window.__BGM_SONGS__=[
         resolve(ok?kbps:null);
       }
       t.preload='metadata';
+      var tryMusic=false;
       t.addEventListener('loadedmetadata', function(){
         var d=t.duration;
         if(isFinite(d)&&d>1) finish(Math.round(size*8/d/1000));
         else finish(null);
       });
-      t.addEventListener('error', function(){ finish(null); });
-      try{ t.src='music/'+encodeURIComponent(name); }catch(e){ finish(null); }
+      t.addEventListener('error', function(){
+        if(!tryMusic){ tryMusic=true; try{ t.src='music/'+encodeURIComponent(name); }catch(e){ finish(null); } }
+        else finish(null);
+      });
+      /* 优先根目录，兼容旧的 music/ 放法 */
+      try{ t.src=encodeURIComponent(name); }catch(e){ finish(null); }
     });
   }
   function cloudGet(){
@@ -28918,7 +28923,7 @@ window.__BGM_SONGS__=[
       var x=arr[i];
       if(!x||typeof x.n!=='string'||typeof x.s!=='string') continue;
       var u=x.s.trim();
-      if(!/^(https?:\/\/|data:audio\/|music\/|\.?\/)/i.test(u)) continue;
+      if(!/^(https?:\/\/|data:audio\/|music\/|\.?\/)/i.test(u) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(u)) continue;
       out.push({n:x.n.trim().slice(0,80)||('第'+(out.length+1)+'首'), s:u});
     }
     return out.length?out:null;
@@ -29214,7 +29219,7 @@ window.__BGM_SONGS__=[
       paint();
     }
 
-    /* ---------- 自动同步 GitHub music/ 文件夹：管理员打开音乐盒即自动收录，歌名=文件名 ---------- */
+    /* ---------- 自动同步 GitHub 仓库根目录音频：管理员打开音乐盒即自动收录，歌名=文件名 ---------- */
     function syncFromGitHub(force){
       if(!isAdmin()) return Promise.resolve(null);
       var now=Date.now(), last=0;
@@ -29261,14 +29266,15 @@ window.__BGM_SONGS__=[
               }
               var ghSet={}, merged=[];
               for(var j=0;j<gh.length;j++){
-                var name=gh[j].name, rel='music/'+name;
+                var name=gh[j].name, rel=name;   /* 根目录音频：文件名即路径 */
                 ghSet[rel]=1;
                 if(blocked[name]) continue;   /* 音质偏低：不收录，交给提示 */
                 merged.push({ n: nameMap[name]||String(name).replace(/\.[^.]+$/,''), s: rel });
               }
               for(var k=0;k<base.length;k++){
                 var bs=String(base[k].s||'');
-                if(!ghSet[bs] && !/^music\//i.test(bs)) merged.push(base[k]);
+                /* 保留手动外链（http/https/data），剔除旧的 music/ 目录路径与仓库内音频文件 */
+                if(/^(https?:\/\/|data:audio\/)/i.test(bs) && !ghSet[bs]) merged.push(base[k]);
               }
               var clean=cleanSongs(merged)||merged;
               try{ localStorage.setItem(SYNC_AT_KEY,String(now)); }catch(e){}
@@ -29368,15 +29374,15 @@ window.__BGM_SONGS__=[
           '<div class="bgm-listhd"><span>歌单</span><em id="bgmListhdNote">共 '+list.length+' 首</em></div>'+
           '<div class="bgm-list" id="bgmList">'+rowsHTML()+'</div>'+
           '<div class="bgm-addwrap" id="bgmAddWrap" style="display:none">'+
-            '<button class="bgm-addbtn" id="bgmSyncBtn" type="button">↻ 同步 music 文件夹里的歌</button>'+
-            '<div class="bgm-addtip" id="bgmSyncTip">把高音质音频传进仓库 music/ 文件夹，打开音乐盒会自动收录，歌名就是文件名；音质低于 96kbps 会自动拦下并提示</div>'+
+            '<button class="bgm-addbtn" id="bgmSyncBtn" type="button">↻ 同步仓库里的歌</button>'+
+            '<div class="bgm-addtip" id="bgmSyncTip">把高音质音频传进仓库根目录（和 index.html 放一起），打开音乐盒会自动收录，歌名就是文件名；音质低于 96kbps 会自动拦下并提示</div>'+
             '<div class="bgm-qwarn" id="bgmQWarn" style="display:none"></div>'+
             '<button class="bgm-addbtn sub" id="bgmAddBtn" type="button">＋ 手动添加外链歌曲（选填）</button>'+
             '<div class="bgm-addform" id="bgmAddForm" style="display:none">'+
               '<input class="bgm-input" id="bgmAddName" type="text" placeholder="歌名" maxlength="60">'+
               '<input class="bgm-input" id="bgmAddUrl" type="text" placeholder="音频直链 https://…" maxlength="500">'+
               '<div class="bgm-addrow"><button class="bgm-addok" id="bgmAddOk" type="button">保存并同步给所有人</button><button class="bgm-addcancel" id="bgmAddCancel" type="button">取消</button></div>'+
-              '<div class="bgm-addtip">备用：可添加不在 music 文件夹里的外部音频链接</div>'+
+              '<div class="bgm-addtip">备用：可添加外部音频直链（https://…）</div>'+
             '</div>'+
           '</div>'+
           '<div class="bgm-hint">♪ 网页最小化或切到别的 App 也会继续播放，锁屏可切歌</div>'+
@@ -29419,12 +29425,12 @@ window.__BGM_SONGS__=[
       ui.track.addEventListener('pointercancel', endDrag);
       document.addEventListener('keydown', function(e){ if(e.key==='Escape' && sheetOpen) closeSheet(); });
 
-      /* 管理员：一键同步 music 文件夹 + 手动添加外链备用 */
+      /* 管理员：一键同步仓库音频 + 手动添加外链备用 */
       $('bgmSyncBtn').addEventListener('click', function(){
         var b=$('bgmSyncBtn'), old=b.textContent;
-        b.disabled=true; b.textContent='↻ 正在读取 music 文件夹…';
+        b.disabled=true; b.textContent='↻ 正在读取仓库音频…';
         syncFromGitHub(true).then(function(res){
-          if(!res){ try{ toast('暂时读不到 music 文件夹，稍后再试'); }catch(e){} return; }
+          if(!res){ try{ toast('暂时读不到仓库音频，稍后再试'); }catch(e){} return; }
           showQualityWarn(res.low);
           var parts=[];
           if(res.changed) parts.push('已收录 '+res.added+' 首，同步给所有访客');
@@ -29442,7 +29448,7 @@ window.__BGM_SONGS__=[
       $('bgmAddOk').addEventListener('click', function(){
         var n=(ui.addName.value||'').trim(), u=(ui.addUrl.value||'').trim();
         if(!n){ try{ toast('请先填歌名'); }catch(e){} ui.addName.focus(); return; }
-        if(!/^(https?:\/\/|music\/|\.?\/)/i.test(u)){ try{ toast('请填有效的音频链接'); }catch(e){} ui.addUrl.focus(); return; }
+        if(!/^(https?:\/\/|music\/|\.?\/)/i.test(u) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(u)){ try{ toast('请填有效的音频链接'); }catch(e){} ui.addUrl.focus(); return; }
         var btn=$('bgmAddOk'); btn.disabled=true; btn.textContent='保存中…';
         cloudGet().catch(function(){ return []; }).then(function(cur){
           var arr=(Array.isArray(cur)&&cur.length)?cur.slice():list.map(function(x){ return {n:x.n,s:x.s}; });
@@ -29562,7 +29568,7 @@ window.__BGM_SONGS__=[
       if(!want) return;
       if(failIdx!==idx){ failIdx=idx; failN=1; } else { failN++; }
       if(failN===list.length && isAdmin()){
-        try{ toast('♪ 音频文件没读到：请把 music 文件夹一起上传到网站根目录'); }catch(e){}
+        try{ toast('♪ 音频文件没读到：请把音频文件传到仓库根目录（和 index.html 放一起）'); }catch(e){}
       }
       if(failN>list.length) return;
       var gone=idx;
