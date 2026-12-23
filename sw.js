@@ -1,11 +1,14 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-23-2332';
+const VERSION = '2026-12-23-2340';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 const CORE = [
   './manifest.json',
   './icon.png',
   './apple-touch-icon.png',
+  './apple-touch-icon-167.png',
+  './apple-touch-icon-152.png',
+  './apple-touch-icon-120.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
