@@ -1,18 +1,12 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-23-2340';
+const VERSION = '2026-12-23-2345';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
+/* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
 const CORE = [
   './manifest.json',
-  './icon.png',
   './apple-touch-icon.png',
-  './apple-touch-icon-167.png',
-  './apple-touch-icon-152.png',
-  './apple-touch-icon-120.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon-180.png'
+  './icons/icon-192.png'
 ];
 
 self.addEventListener('install', event => {
@@ -21,13 +15,13 @@ self.addEventListener('install', event => {
     /* 小文件先缓存，任何一个失败都不影响安装 */
     await Promise.all(CORE.map(async url => {
       try {
-        const res = await fetch(new Request(url, { cache: 'reload' }));
+        const res = await fetch(new Request(url, { cache: 'no-cache' }));
         if (res && res.ok) await cache.put(url, res);
       } catch (e) {}
     }));
     /* 页面本体较大，单独缓存；失败也不阻塞安装 */
     try {
-      const res = await fetch(new Request(INDEX, { cache: 'reload' }));
+      const res = await fetch(new Request(INDEX, { cache: 'no-cache' }));
       if (res && res.ok) await cache.put(INDEX, res);
     } catch (e) {}
   })());
