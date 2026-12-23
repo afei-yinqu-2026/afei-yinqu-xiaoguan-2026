@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-23-2101';
+const VERSION = '2026-12-23-2132';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 const CORE = [
