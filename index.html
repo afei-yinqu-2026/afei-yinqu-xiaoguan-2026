@@ -44,7 +44,7 @@
   window.__SAFE_GUARD__={lite:lite,rescue:rescue};
 })();
 </script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 13:22"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 13:30"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -6344,6 +6344,7 @@ body.lk-full .lk-fx{z-index:8}
       <button class="iconbtn" id="btnSkin" type="button" aria-label="换肤" title="换一套皮肤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.7-3l-.2-.3a1.8 1.8 0 0 1 1.5-2.8h1.1A4.7 4.7 0 0 0 21 10.3 9 9 0 0 0 12 3z"/><circle cx="7.8" cy="10.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="10.6" cy="7.3" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.5" cy="6.9" r="1.05" fill="currentColor" stroke="none"/><circle cx="17.1" cy="9.8" r="1.05" fill="currentColor" stroke="none"/></svg></button>
       <button class="iconbtn" id="btnBgm" type="button" aria-label="背景音乐" aria-pressed="true" title="背景音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3.2L12 5.4v13.2l-4.8-4H4z"/><path class="bgm-w1" d="M15.2 8.9a4.5 4.5 0 0 1 0 6.2"/><path class="bgm-w2" d="M17.8 6.4a8.2 8.2 0 0 1 0 11.2"/><path class="bgm-slash" d="M15.6 9.3l4.9 5.4M20.5 9.3l-4.9 5.4"/></svg></button>
       <button class="iconbtn" id="btnBgmNext" type="button" aria-label="切换下一首" title="切换下一首背景音乐"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 5.2v13.6c0 .8.9 1.3 1.6.9l10.2-6.8a1.1 1.1 0 0 0 0-1.8L7.6 4.3c-.7-.4-1.6.1-1.6.9Z"/><rect x="19" y="4.6" width="2.4" height="14.8" rx="1.1"/></svg></button>
+      <button class="iconbtn" id="btnNotice" type="button" aria-label="成员改动提醒" title="成员改动提醒" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.4a6 6 0 1 0-12 0c0 6.3-2.4 7.8-2.4 7.8h16.8S18 14.7 18 8.4Z"/><path d="M13.7 19.6a2 2 0 0 1-3.4 0"/></svg><span class="notice-badge" id="noticeBadge">0</span></button>
       <button class="iconbtn" id="btnAdminGear" aria-label="管理后台" title="管理后台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
       <div class="top-more-wrap">
         <button class="iconbtn" id="btnTopMore" type="button" aria-label="更多设置" title="更多设置" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
@@ -8199,7 +8200,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-23 13:22";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-23 13:30";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -9134,7 +9135,7 @@ var RBAC={
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(d){
         if(!d||typeof d!=='object') throw 0;
-        RBAC._cache={staff:Array.isArray(d.staff)?d.staff:[],queue:Array.isArray(d.queue)?d.queue:[],log:Array.isArray(d.log)?d.log:[]};
+        RBAC._cache={staff:Array.isArray(d.staff)?d.staff:[],queue:Array.isArray(d.queue)?d.queue:[],log:Array.isArray(d.log)?d.log:[],notices:Array.isArray(d.notices)?d.notices:[],notifyDev:d.notifyDev||''};
         RBAC._loaded=true;
         try{ localStorage.setItem(RBAC._key,JSON.stringify(RBAC._cache)); }catch(e){}
         return RBAC._cache;
@@ -9176,7 +9177,7 @@ var RBAC={
   gate:function(perm,key,payload,desc,doFn){
     var lv=RBAC.level(perm);
     if(lv===0){ toast('这项内容你没有操作权限'); return 'deny'; }
-    if(lv===1){ if(doFn) doFn(RBAC.actor()); return 'ok'; }
+    if(lv===1){ if(doFn) doFn(RBAC.actor()); try{ RBAC.notify(desc); }catch(e){} return 'ok'; }
     RBAC.submitQueue(perm,key,payload,desc);
     toast('已提交，等待总管理员核实后生效');
     return 'queue';
@@ -9211,13 +9212,139 @@ var RBAC={
     RBAC.addLog('核实退回：'+it.desc+'（'+it.by+' 提交）');
     RBAC.save().then(function(){ toast('已退回'); });
   },
+  /* ===== 成员改动提醒：只发给「提醒本机」那一台手机 ===== */
+  deviceId:function(){
+    try{
+      var k='afei_device_id_v1', v=localStorage.getItem(k);
+      if(!v){ v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); localStorage.setItem(k,v); }
+      return v;
+    }catch(e){ return ''; }
+  },
+  isNotifyDevice:function(){
+    try{ var b=RBAC._cache.notifyDev||''; return !!b && b===RBAC.deviceId(); }catch(e){ return false; }
+  },
+  claimDevice:function(force){
+    try{
+      var cur=RBAC._cache.notifyDev||'';
+      if(!force && cur) return false;
+      var id=RBAC.deviceId(); if(!id || cur===id) return false;
+      RBAC._cache.notifyDev=id;
+      RBAC.save();
+      return true;
+    }catch(e){ return false; }
+  },
+  notify:function(desc){
+    try{
+      if(!(Admin && Admin.isStaff && Admin.isStaff())) return;
+      if(!desc) return;
+      var n=RBAC._cache.notices||(RBAC._cache.notices=[]);
+      n.unshift({id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),by:RBAC.actor(),desc:String(desc),at:_nowStamp(),ts:Date.now()});
+      if(n.length>50) n.length=50;
+      RBAC.save();
+    }catch(e){}
+  },
+  _seenKey:'afei_notice_seen_v1',
+  seenTs:function(){
+    try{
+      var v=localStorage.getItem(RBAC._seenKey);
+      if(v===null){ var now=Date.now(); localStorage.setItem(RBAC._seenKey,String(now)); return now; }
+      return Number(v)||0;
+    }catch(e){ return 0; }
+  },
+  markSeen:function(){
+    try{ localStorage.setItem(RBAC._seenKey,String(Date.now())); }catch(e){}
+    RBAC.syncBell();
+  },
+  unreadCount:function(){
+    try{
+      var seen=RBAC.seenTs(), arr=RBAC._cache.notices||[];
+      return arr.filter(function(x){ return x && Number(x.ts||0)>seen && x.by!=='总管理员'; }).length;
+    }catch(e){ return 0; }
+  },
+  syncBell:function(){
+    try{
+      var b=$('btnNotice'), bd=$('noticeBadge'); if(!b) return;
+      var show=RBAC.isNotifyDevice();
+      b.style.display=show?'inline-flex':'none';
+      var n=show?RBAC.unreadCount():0;
+      if(bd){ bd.textContent=n>99?'99+':String(n); bd.className='notice-badge'+(n>0?' on':''); }
+    }catch(e){}
+  },
+  panelHTML:function(){
+    if($('noticeMask')) return;
+    var d=document.createElement('div'); d.className='notice-mask'; d.id='noticeMask';
+    d.innerHTML='<div class="notice-sheet"><div class="notice-hd"><b>🔔 成员改动提醒</b><button type="button" id="noticeClose" aria-label="关闭">✕</button></div>'+
+      '<div class="notice-sub">子管理员「直接生效」的改动会出现在这里；只在绑定为提醒本机的那台手机上显示。</div>'+
+      '<div class="notice-list" id="noticeList"></div>'+
+      '<div class="notice-foot"><button type="button" class="btn primary" id="noticeReadAll">全部标为已读</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d) RBAC.closePanel(); });
+    $('noticeClose').onclick=function(){ RBAC.closePanel(); };
+    $('noticeReadAll').onclick=function(){ RBAC.markSeen(); RBAC.renderPanel(); toast('已全部标为已读'); };
+  },
+  renderPanel:function(){
+    var box=$('noticeList'); if(!box) return;
+    var seen=RBAC.seenTs(), arr=(RBAC._cache.notices||[]).filter(function(x){return x&&x.by!=='总管理员';});
+    if(!arr.length){ box.innerHTML='<div class="notice-empty">还没有成员改动提醒。<br>子管理员直接生效的操作会出现在这里。</div>'; return; }
+    box.innerHTML=arr.map(function(x){
+      var isNew=Number(x.ts||0)>seen;
+      return '<div class="notice-item">'+(isNew?'<span class="nw">新</span>':'')+'<b>'+esc(x.by||'成员')+'</b> · '+esc(x.desc||'')+
+        '<small>'+esc(x.at||'')+'</small></div>';
+    }).join('');
+  },
+  openPanel:function(){
+    RBAC.panelHTML();
+    var m=$('noticeMask'); if(!m) return;
+    RBAC.renderPanel();
+    m.classList.add('show');
+    try{ localStorage.setItem(RBAC._seenKey, String(Date.now())); }catch(e){}
+    RBAC.syncBell();
+  },
+  closePanel:function(){ var m=$('noticeMask'); if(m) m.classList.remove('show'); },
+  pollNotify:function(){
+    if(!RBAC.isNotifyDevice()) return;
+    var before=RBAC._lastNoticeTs||0;
+    RBAC.load().then(function(){
+      if(!RBAC.isNotifyDevice()){ RBAC.syncBell(); return; }
+      var arr=(RBAC._cache.notices||[]).filter(function(x){return x&&x.by!=='总管理员';});
+      var maxTs=arr.reduce(function(a,x){return Math.max(a,Number(x.ts||0));},0);
+      RBAC.syncBell();
+      if(before && maxTs>before){
+        var fresh=arr.filter(function(x){return Number(x.ts||0)>before;})[0];
+        if(fresh){ try{ toast('🔔 '+(fresh.by||'成员')+' 刚改了：'+(fresh.desc||'')); }catch(e){} }
+      }
+      RBAC._lastNoticeTs=maxTs;
+    }).catch(function(){});
+  },
+  initNotify:function(){
+    try{
+      RBAC.panelHTML();
+      var b=$('btnNotice');
+      if(b) b.onclick=function(){ RBAC.openPanel(); };
+      RBAC.load().then(function(){
+        if(Admin.isOwner() && !RBAC._cache.notifyDev){ RBAC.claimDevice(false); }
+        if(RBAC.isNotifyDevice()){
+          var arr=(RBAC._cache.notices||[]);
+          RBAC._lastNoticeTs=arr.reduce(function(a,x){return Math.max(a,Number(x&&x.ts||0));},0);
+        }
+        RBAC.syncBell();
+      }).catch(function(){ RBAC.syncBell(); });
+      if(RBAC._notifyTimer) clearInterval(RBAC._notifyTimer);
+      RBAC._notifyTimer=setInterval(function(){
+        try{ if(!document.hidden) RBAC.pollNotify(); }catch(e){}
+      },22000);
+      document.addEventListener('visibilitychange',function(){
+        try{ if(!document.hidden) RBAC.pollNotify(); }catch(e){}
+      });
+    }catch(e){}
+  },
   pendingCount:function(){ return (RBAC._cache.queue||[]).filter(function(x){return x&&x.status==='pending';}).length; },
   /* 身份条：总管理员 / 成员权限一览 */
   identityHTML:function(){
     if(Admin.isOwner()){
-      var pend=RBAC.pendingCount();
+      var pend=RBAC.pendingCount(), un=(RBAC.isNotifyDevice()?RBAC.unreadCount():0);
       return '<div class="rbac-id rbac-owner"><span class="rbac-id-badge">👑</span><div><b>总管理员 · 全部权限</b>'+
-        '<small>可授权子账号、核实敏感操作、修改维护开关与系统设置'+(pend?(' · <b style="color:var(--gold)">'+pend+' 条待你核实</b>'):'')+'</small></div></div>';
+        '<small>可授权子账号、核实敏感操作、修改维护开关与系统设置'+(pend?(' · <b style="color:var(--gold)">'+pend+' 条待你核实</b>'):'')+(un?(' · <b style="color:#D9534F">🔔 '+un+' 条成员改动未读</b>'):'')+'</small></div></div>';
     }
     var s=Admin._staff||{}, got=RBAC_PERMS.filter(function(p){return RBAC.level(p.k)>0;});
     var tags=got.map(function(p){return p.n.split(' · ')[0].replace(' / 寄语 / 公告文案','').replace(' / 确认修改 / 合并 / 删除','').replace(' / 驳回 / 标重','').replace(' / 查看与回复','').replace(' / 同步','');});
@@ -9235,6 +9362,8 @@ var RBAC={
         '<option value="1"'+(Number(sel)===1?' selected':'')+'>直接生效</option>'+
         '<option value="2"'+(Number(sel)===2?' selected':'')+'>需核实</option>';
     };
+    var devId=RBAC.deviceId(), boundDev=RBAC._cache.notifyDev||'', curDev=!!(boundDev&&boundDev===devId);
+    var notifyTip=curDev?'已绑定本机：子管理员直接生效的改动，会在这台手机上提醒你':(boundDev?'已绑定到另一台手机（那台之外的手机不会收到提醒）':'尚未绑定提醒手机；绑定后成员改动只提醒本机');
     var staffRows=staff.length?staff.map(function(s){
       var on=s.on!==false;
       var tags=RBAC_PERMS.filter(function(p){return Number((s.perm||{})[p.k])>0;}).map(function(p){
@@ -9258,6 +9387,8 @@ var RBAC={
     return '<div class="card" id="rbac-card">'+
       '<h3><span>👥 权限管理</span><small>仅总管理员可见</small></h3>'+
       '<div class="field-hint" style="margin:-4px 0 12px">你用管理密码登录，拥有全部权限。可给帮忙的人各建一个独立账号：权限分<b>禁止</b>（入口不显示）、<b>直接生效</b>、<b>需核实</b>（提交后要你点通过才生效）三档。把<b>登录密码</b>发给他，他在自己手机打开后台输入密码即可登录（昵称只用于署名区分）。</div>'+
+      '<div class="notice-bind" id="rbacNotifyBind"><div><b>🔔 成员改动提醒</b><small>'+esc(notifyTip)+'</small></div>'+
+      '<button type="button" class="miniAct" id="rbacBindDev">'+(curDev?'重新绑定本机':'绑定这台手机')+'</button></div>'+
       '<div class="rbac-sec">待我核实 <em>'+pend.length+'</em></div>'+pendRows+
       '<div class="rbac-sec">受邀成员 <em>'+staff.length+'</em></div>'+staffRows+
       '<details class="zb-morebox adm-fold" style="margin-top:10px"><summary><span>＋ 新增 / 编辑子账号</span><span class="mb-caret">▾</span></summary><div class="mb-body">'+
@@ -9345,6 +9476,12 @@ var RBAC={
       RBAC.addLog('删除成员：'+s.name);
       RBAC.save().then(function(){ renderAdmin(); toast('已删除'); });
     };});
+    var nb=$('rbacBindDev'); if(nb) nb.onclick=function(){
+      var id=RBAC.deviceId();
+      if((RBAC._cache.notifyDev||'')===id){ toast('这台手机已经是提醒本机啦'); return; }
+      RBAC._cache.notifyDev=id;
+      RBAC.save().then(function(){ RBAC.syncBell(); toast('已绑定：成员改动只提醒这台手机'); renderAdmin(); });
+    };
     root.querySelectorAll('[data-rbac-ok]').forEach(function(b){ b.onclick=function(){ RBAC.approve(b.getAttribute('data-rbac-ok')); setTimeout(function(){ renderAdmin(); },260); };});
     root.querySelectorAll('[data-rbac-no]').forEach(function(b){ b.onclick=function(){ RBAC.reject(b.getAttribute('data-rbac-no')); setTimeout(function(){ renderAdmin(); },260); };});
   },
@@ -9414,7 +9551,7 @@ Admin.isStaff=function(){ return Admin._ok===true && Admin._role==='staff'; };
 /* 会话恢复（在 RBAC 包装完成后，确保子账号不会被误判为主人设备） */
 try{ Admin.restore(); }catch(e){}
 /* 页面打开即刷新云端授权名单（不阻塞首屏） */
-setTimeout(function(){ try{ RBAC.load(); }catch(e){} },900);
+setTimeout(function(){ try{ RBAC.initNotify(); }catch(e){} },900);
 
 /* ---------------- 管理页编辑界面记忆（切页 / 5 分钟内回到原处） ---------------- */
 var _adminUIQ={t:0};
@@ -9569,7 +9706,9 @@ function openPw(tip){
     RBAC.load().then(function(){ return Admin.unlock(v); }).then(function(ok){
       if(_btn) _btn.disabled=false;
       if(ok){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=true; zbPF={}; zbSearch=""; zbItemFilter=""; zbDetailKey=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){}
-        toast(Admin.isStaff()?("已以成员「"+Admin._staff.name+"」身份进入"):"已解锁"); try{ paint(); }catch(e){}
+        toast(Admin.isStaff()?("已以成员「"+Admin._staff.name+"」身份进入"):"已解锁");
+        try{ if(Admin.isOwner()) RBAC.claimDevice(false); RBAC.syncBell(); }catch(e){}
+        try{ paint(); }catch(e){}
         /* 之前没同步成功的本机管理员内容：仅总管理员解锁时自动补传云端，绝不丢 */
         try{ var _pend=String(loadJSON(KEY_ADMIN_DIRTY,"")||""); if(_validStamp(_pend) && Admin.isOwner()) setTimeout(function(){ try{ autoPublishNow("unlock"); }catch(e){} },700); }catch(e){}
       }
@@ -12012,6 +12151,7 @@ function bdSubmit(){
     return bdCloudPut(list).then(function(){ return {list:list,rec:rec,token:token,isNew:isNew,adminOther:!!(adm && !isMineRec)}; });
   }).then(function(res){
     BD.list=res.list; BD.loaded=true; BD.err=false; bdCacheSave(res.list);
+    try{ if(res.adminOther && typeof RBAC!=='undefined') RBAC.notify('生日名录 · '+(res.isNew?'新增':'修改')+'：'+res.rec.name); }catch(e){}
     bdWallPaint();
     if(!res.adminOther){
       bdMineSave({id:res.rec.id,name:res.rec.name,m:res.rec.m,d:res.rec.d,cal:res.rec.cal,leap:res.rec.leap,wish:res.rec.wish,dy:res.rec.dy,token:res.token});
@@ -12052,6 +12192,7 @@ function bdDelete(id,btn){
     return bdCloudPut(list).then(function(){ return {list:list,gone:false}; });
   }).then(function(res){
     BD.list=res.list; BD.loaded=true; BD.err=false; bdCacheSave(res.list);
+    try{ if(adm && !removingMine && !res.gone && typeof RBAC!=='undefined') RBAC.notify('生日名录 · 删除'); }catch(e){}
     if(removingMine) bdMineSave({});
     if(BD.editId && String(BD.editId)===id) BD.editId=null;
     bdPaint(); bdWallPaint();
@@ -18765,6 +18906,7 @@ function renderAdmin(){
       if(!cur) return;
       var rec=msgUpdateInbox(id,{approved:!cur.approved});
       msgSyncWall(rec);
+      try{ if(typeof RBAC!=='undefined') RBAC.notify('留言 · '+(rec.approved?'设为公开':'撤回公开')+(cur.name?('：'+cur.name):'')); }catch(e){}
       msgEditId=null; renderAdmin();
       toast(rec.approved?"已设为公开，发布 飞.json 后访客可见":"已撤回公开");
     };
@@ -18783,6 +18925,7 @@ function renderAdmin(){
       var rp=($("msgEditReply").value||"").trim();
       var rec=msgUpdateInbox(id,{text:t,reply:rp});
       if(!rec) return;
+      try{ if(typeof RBAC!=='undefined') RBAC.notify('留言 · 编辑 / 回复'+(rec.name?('：'+rec.name):'')); }catch(e){}
       if(rec.approved) msgSyncWall(rec);
       msgEditId=null; renderAdmin(); toast("已保存修改");
     };
@@ -18794,6 +18937,7 @@ function renderAdmin(){
       if(!cur) return;
       var rec=msgUpdateInbox(id,{pinned:!cur.pinned});
       msgSyncWall(rec);
+      try{ if(typeof RBAC!=='undefined') RBAC.notify('留言 · '+(rec.pinned?'置顶':'取消置顶')+(cur.name?('：'+cur.name):'')); }catch(e){}
       renderAdmin(); toast(rec.pinned?"已置顶":"已取消置顶");
     };
   });
@@ -18805,6 +18949,7 @@ function renderAdmin(){
       askConfirm("删除这条留言？", (cur.name||"匿名小蝴蝶")+"："+(cur.text||"").slice(0,80), function(){
         trashAdd("msg",(cur.name||"匿名小蝴蝶")+"："+(cur.text||"").slice(0,24),cur);
         msgDropInbox(id);
+        try{ if(typeof RBAC!=='undefined') RBAC.notify('留言 · 删除'+(cur.name?('：'+cur.name):'')); }catch(e){}
         msgCloudRemove(id).catch(function(){});
         if(cur.approved){ msgsPub=msgsPub.filter(function(x){ return String(x.id)!==String(id); }); saveMsgsPub(); }
         msgEditId=null; renderAdmin(); toast("已删除，可在「最近删除」里恢复");
@@ -27612,6 +27757,7 @@ function m3ProgressOf(goals){
     }
     var btn=$('zbaSubmit'); if(btn){ btn.disabled=true; btn.textContent='提交中…'; }
     addApply(data).then(function(rec){
+      try{ if(typeof RBAC!=='undefined') RBAC.notify('周边 · 代客新增登记'+(data.name?('：'+data.name):'')); }catch(e){}
       remember(String(rec.id)); Z.showForm=false; Z.prefill=null; Z.forceNew=false; toast('登记成功，等待核对'); return pull();
     }).then(function(){ mount(); }).catch(function(){
       if(btn){ btn.disabled=false; btn.textContent='📤 提交新增登记'; }
@@ -32213,6 +32359,29 @@ body.dhyj-on .lk-full-exit{display:none!important}
 .rbac-log div{border-bottom:1px solid var(--line);padding:2px 0}
 .rbac-log span{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
 .rbac-log b{color:var(--ink2)}
+#btnNotice{position:relative}
+.notice-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#D9534F;color:#fff;font-size:9px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg);display:none;box-sizing:border-box}
+.notice-badge.on{display:block}
+.notice-mask{position:fixed;inset:0;z-index:9800;background:rgba(10,8,13,.46);display:none;align-items:center;justify-content:center;padding:20px}
+.notice-mask.show{display:flex}
+.notice-sheet{width:100%;max-width:400px;max-height:82vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px 14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);box-sizing:border-box}
+.notice-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notice-hd b{font-size:14px;color:var(--ink)}
+.notice-hd button{border:0;background:var(--chip);color:var(--muted);width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer}
+.notice-sub{font-size:10px;color:var(--muted);margin:3px 0 10px;line-height:1.5}
+.notice-list{overflow:auto;flex:1;min-height:60px}
+.notice-item{padding:9px 2px;border-bottom:1px solid var(--line)}
+.notice-item b{font-size:11.5px;color:var(--ink)}
+.notice-item .nw{display:inline-block;font-size:8.5px;font-weight:800;color:#D9534F;background:rgba(217,83,79,.13);border-radius:999px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.notice-item small{display:block;font-size:9.5px;color:var(--muted);margin-top:3px}
+.notice-empty{font-size:11px;color:var(--muted);text-align:center;padding:26px 8px;line-height:1.7}
+.notice-foot{margin-top:10px;display:flex;gap:8px}
+.notice-foot .btn{flex:1;margin:0;padding:10px;font-size:12px}
+.notice-bind{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--chip);margin-bottom:10px}
+.notice-bind div{flex:1;min-width:0}
+.notice-bind b{display:block;font-size:11.5px;color:var(--ink)}
+.notice-bind small{display:block;font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.notice-bind .miniAct{flex:0 0 auto}
 </style>
 <style id="allrank-css">
 /* ============ 全站统一玩家名片 + 分游戏排行榜 ============ */
