@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-23-2210';
+const VERSION = '2026-12-23-2244';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 const CORE = [
@@ -74,19 +74,37 @@ self.addEventListener('fetch', event => {
   if (req.headers.has('range') || req.destination === 'audio' || req.destination === 'video') return;
   if (/\.(mp3|m4a|aac|ogg|wav|flac|mp4|webm)$/i.test(url.pathname)) return;
 
-  /* 打开页面：优先联网拿最新版，断网时用缓存兜底 */
+  /* 独立游戏页：首次联网后缓存，之后秒开 */
+  if (/\/(dhyj|dr-page)\.html$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) { try { await cache.put(req, res.clone()); } catch (e) {} }
+        return res;
+      } catch (e) {
+        return new Response('<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;font:13px system-ui;color:#666">现在没有网络，打开后即可离线玩</body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
+  /* 打开页面：先用缓存秒开（新版由 sw.js 版本更新 + 提示按钮触达），没缓存时才联网 */
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const cached = (await cache.match(INDEX)) || (await cache.match('./'));
+      if (cached) return cached;
       try {
-        const fresh = await fetch(req, { cache: 'no-cache' });
+        const fresh = await fetch(req);
         if (fresh && fresh.ok) {
           try { await cache.put(INDEX, fresh.clone()); } catch (e) {}
         }
         return fresh;
       } catch (e) {
-        const cached = (await cache.match(INDEX)) || (await cache.match('./'));
-        return cached || offlinePage();
+        return offlinePage();
       }
     })());
     return;
