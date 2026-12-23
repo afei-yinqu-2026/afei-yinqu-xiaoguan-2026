@@ -1,17 +1,67 @@
 {
-  "name": "阿飞音趣小馆",
+  "id": "./",
+  "name": "音趣小馆 · 阿飞",
   "short_name": "音趣小馆",
+  "description": "点歌 · 趣玩 · 排挡 · 纪事，属于阿飞的音趣小馆",
+  "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#EAF8FF",
-  "theme_color": "#BFE9FB",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F2EAD8",
+  "theme_color": "#F7F2FA",
+  "categories": ["music", "entertainment", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icon.png",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "去点歌",
+      "short_name": "点歌",
+      "description": "打开歌单点一首想听的歌",
+      "url": "./index.html#picker",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "音乐盒",
+      "short_name": "音乐盒",
+      "description": "打开音乐盒继续听歌",
+      "url": "./index.html#wheel",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "留言花墙",
+      "short_name": "留言",
+      "description": "去花墙看看大家的留言",
+      "url": "./index.html#messages",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "演出排挡",
+      "short_name": "排挡",
+      "description": "查看最近的演唱排挡",
+      "url": "./index.html#setlist",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
