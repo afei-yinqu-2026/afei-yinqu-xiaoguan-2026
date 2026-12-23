@@ -44,7 +44,7 @@
   window.__SAFE_GUARD__={lite:lite,rescue:rescue};
 })();
 </script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 12:55"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 13:22"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -8199,7 +8199,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-23 12:55";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-23 13:22";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -8398,7 +8398,7 @@ function ownerDeviceMark(){ try{ localStorage.setItem(KEY_OWNER_DEV,"1"); }catch
 function ownerDeviceOK(){
   try{
     if(localStorage.getItem(KEY_OWNER_DEV)==="1") return true;
-    if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()){ ownerDeviceMark(); return true; }
+    if(typeof Admin!=="undefined" && Admin.isOwner && Admin.isOwner()){ ownerDeviceMark(); return true; }
   }catch(e){}
   return false;
 }
@@ -8474,7 +8474,7 @@ function snapRescueCheck(){
   /* 只提示「合并找回」：当前内容全部保留，只补回快照里缺少的转盘/条目；不再做整份回滚。
      审查规则：账本里记过的“手动删除/改动”条目一律不算；快照必须比当前内容更新（说明是更新/同步后无故消失的）。 */
   try{
-    if(typeof Admin!=="undefined" && Admin.isAdmin()){ ownerDeviceMark(); return false; }
+    if(typeof Admin!=="undefined" && Admin.isOwner && Admin.isOwner()){ ownerDeviceMark(); return false; }
     /* 只给主人自己的手机提示：其他访客、电脑都不弹 */
     if(!ownerDeviceOK() || !isPhoneUA()) return false;
     var cur=loadJSON(KEY_GAMES,null)||{};
@@ -9097,11 +9097,324 @@ var Admin={
     zbMe=""; zbMeFull=false; zbMeOpen=false; zbMeTab="";
     zbDetailKey=""; zbItemFilter=""; }catch(e){} }
 };
-/* 清掉旧版本留在本机的管理员登录记录；5 分钟内切回的管理员状态用新记录恢复 */
+/* 清掉旧版本留在本机的管理员登录记录；5 分钟内切回的管理员状态用新记录恢复（恢复在 RBAC 包装后执行） */
 (function(){
   try{ sessionStorage.removeItem(KEY_OK); localStorage.removeItem(KEY_OK); }catch(e){}
-  try{ Admin.restore(); }catch(e){}
 })();
+
+/* ============================================================
+   分级权限（RBAC）：总管理员 + 受邀子管理员 + 待核实队列
+   - 总管理员：原有管理密码解锁，全部权限，唯独他能授权/核实/改系统
+   - 子管理员：由总管理员在后台建号发密码，自己手机登录，按勾选权限操作
+   - 权限三档：0 禁止（入口不显示） / 1 直接生效 / 2 需总管理员核实
+   - 授权名单 + 待核实队列存云端独立空间，所有设备共享
+   ============================================================ */
+var RBAC_CLOUD={id:'Nm0RMAsmyV2BM6',key:'M0bv1KXXE8aMo-Z4Q1jowp_eIU5256vh',url:'https://jsonstorage.com/Nm0RMAsmyV2BM6'};
+var RBAC_PERMS=[
+  {k:'zbaAdd',   n:'周边 · 代客新增登记',             d:1, tip:'帮粉丝代录新周边，直接进待核对'},
+  {k:'zbaAudit', n:'周边 · 核对入池 / 确认修改 / 合并 / 删除', d:2, tip:'核心资料，默认需总管理员核实'},
+  {k:'msg',      n:'留言 · 查看与回复',               d:1, tip:'查看收件箱并回复公开留言'},
+  {k:'audit',    n:'截图审核 · 通过 / 驳回 / 标重',   d:2, tip:'审核结果影响统计，默认需核实'},
+  {k:'bless',    n:'生日名录 / 寄语 / 公告文案',      d:1, tip:'编辑生日与公告内容'},
+  {k:'music',    n:'音乐歌单上传 / 同步',             d:0, tip:'涉及外链与仓库，仅总管理员'},
+  {k:'maint',    n:'「更新中」维护开关 / 版本发布',   d:0, tip:'影响全站访客，仅总管理员'},
+  {k:'staff',    n:'授权子账号 / 改总密码 / 系统设置', d:0, tip:'最高权限，仅总管理员'}
+];
+var RBAC={
+  _cache:{staff:[],queue:[],log:[]},
+  _loaded:false,
+  _key:'afei_rbac_cache_v1',
+  actions:{},
+  perms:RBAC_PERMS,
+  init:function(){
+    try{ var c=JSON.parse(localStorage.getItem(RBAC._key)||'null'); if(c&&typeof c==='object') RBAC._cache=c; }catch(e){}
+  },
+  load:function(){
+    return fetch(RBAC_CLOUD.url+'?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){
+        if(!d||typeof d!=='object') throw 0;
+        RBAC._cache={staff:Array.isArray(d.staff)?d.staff:[],queue:Array.isArray(d.queue)?d.queue:[],log:Array.isArray(d.log)?d.log:[]};
+        RBAC._loaded=true;
+        try{ localStorage.setItem(RBAC._key,JSON.stringify(RBAC._cache)); }catch(e){}
+        return RBAC._cache;
+      }).catch(function(){
+        try{ var c=JSON.parse(localStorage.getItem(RBAC._key)||'null'); if(c) RBAC._cache=c; }catch(e){}
+        return RBAC._cache;
+      });
+  },
+  save:function(){
+    return fetch(RBAC_CLOUD.url,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':RBAC_CLOUD.key},body:JSON.stringify(RBAC._cache)})
+      .then(function(r){ if(!r.ok) throw 0; try{ localStorage.setItem(RBAC._key,JSON.stringify(RBAC._cache)); }catch(e){} return true; })
+      .catch(function(){ try{ toast('权限云端保存失败，请检查网络'); }catch(e){} return false; });
+  },
+  /* 权限等级：owner 恒 1（直接、不过队列）；staff 按勾选；访客 0 */
+  level:function(k){
+    if(Admin.isOwner()) return 1;
+    if(Admin.isStaff()){
+      var s=Admin._staff, p=(s&&s.perm)?Number(s.perm[k]):0;
+      return (p===1||p===2)?p:0;
+    }
+    return 0;
+  },
+  can:function(k){ return RBAC.level(k)===1; },
+  needReview:function(k){ return RBAC.level(k)===2; },
+  allow:function(k){ return RBAC.level(k)>0; },
+  actor:function(){ return Admin.isOwner()?'总管理员':(Admin.isStaff()?(Admin._staff.name||'成员'):'访客'); },
+  loginStaff:function(v){
+    var h=hashPw(v), found=null;
+    (RBAC._cache.staff||[]).forEach(function(s){ if(s&&s.on!==false&&s.p===h) found=s; });
+    return found;
+  },
+  addLog:function(t){
+    var l=RBAC._cache.log||(RBAC._cache.log=[]);
+    l.unshift({t:t,by:RBAC.actor(),at:_nowStamp()});
+    if(l.length>120) l.length=120;
+  },
+  registerAction:function(k,fn){ RBAC.actions[k]=fn; },
+  /* 门控：0 拒绝 / 1 直接执行 doFn / 2 入队待总管理员核实（不执行 doFn） */
+  gate:function(perm,key,payload,desc,doFn){
+    var lv=RBAC.level(perm);
+    if(lv===0){ toast('这项内容你没有操作权限'); return 'deny'; }
+    if(lv===1){ if(doFn) doFn(RBAC.actor()); return 'ok'; }
+    RBAC.submitQueue(perm,key,payload,desc);
+    toast('已提交，等待总管理员核实后生效');
+    return 'queue';
+  },
+  submitQueue:function(perm,key,payload,desc){
+    var q=RBAC._cache.queue||(RBAC._cache.queue=[]);
+    q.unshift({id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),
+      perm:perm,key:key,payload:payload||{},desc:desc||'',by:RBAC.actor(),at:_nowStamp(),status:'pending'});
+    RBAC.addLog('提交核实：'+(desc||key));
+    RBAC.save();
+  },
+  approve:function(id){
+    var q=RBAC._cache.queue||[],it=null;
+    q.forEach(function(x){ if(x&&x.id===id) it=x; });
+    if(!it||it.status!=='pending') return;
+    var fn=RBAC.actions[it.key];
+    if(!fn){ toast('该操作已失效，无法执行'); return; }
+    var r;
+    try{ r=fn(it.payload||{},it.by); }
+    catch(e){ toast('执行失败：'+((e&&e.message)||'未知')); return; }
+    it.status='approved'; it.doneAt=_nowStamp(); it.doneBy=RBAC.actor();
+    RBAC.addLog('核实通过：'+it.desc+'（'+it.by+' 提交）');
+    RBAC.save().then(function(){
+      if(r&&r.then) r.then(function(){ toast('已核实通过并生效'); }); else toast('已核实通过并生效');
+    });
+  },
+  reject:function(id){
+    var q=RBAC._cache.queue||[],it=null;
+    q.forEach(function(x){ if(x&&x.id===id) it=x; });
+    if(!it||it.status!=='pending') return;
+    it.status='rejected'; it.doneAt=_nowStamp(); it.doneBy=RBAC.actor();
+    RBAC.addLog('核实退回：'+it.desc+'（'+it.by+' 提交）');
+    RBAC.save().then(function(){ toast('已退回'); });
+  },
+  pendingCount:function(){ return (RBAC._cache.queue||[]).filter(function(x){return x&&x.status==='pending';}).length; },
+  /* 身份条：总管理员 / 成员权限一览 */
+  identityHTML:function(){
+    if(Admin.isOwner()){
+      var pend=RBAC.pendingCount();
+      return '<div class="rbac-id rbac-owner"><span class="rbac-id-badge">👑</span><div><b>总管理员 · 全部权限</b>'+
+        '<small>可授权子账号、核实敏感操作、修改维护开关与系统设置'+(pend?(' · <b style="color:var(--gold)">'+pend+' 条待你核实</b>'):'')+'</small></div></div>';
+    }
+    var s=Admin._staff||{}, got=RBAC_PERMS.filter(function(p){return RBAC.level(p.k)>0;});
+    var tags=got.map(function(p){return p.n.split(' · ')[0].replace(' / 寄语 / 公告文案','').replace(' / 确认修改 / 合并 / 删除','').replace(' / 驳回 / 标重','').replace(' / 查看与回复','').replace(' / 同步','');});
+    var uniq=[]; tags.forEach(function(t){ if(uniq.indexOf(t)<0) uniq.push(t); });
+    return '<div class="rbac-id rbac-staff"><span class="rbac-id-badge">🛠</span><div><b>成员登录：'+esc(s.name||'成员')+'</b>'+
+      '<small>已开放 '+got.length+' 项：'+esc(uniq.join('、')||'无')+' · 敏感操作需总管理员核实</small></div></div>';
+  },
+  /* 总管理员专属：权限管理面板 */
+  adminCardHTML:function(){
+    if(!Admin.isOwner()) return '';
+    var staff=RBAC._cache.staff||[], queue=RBAC._cache.queue||[], logs=RBAC._cache.log||[];
+    var pend=queue.filter(function(x){return x&&x.status==='pending';});
+    var permOpts=function(sel){
+      return '<option value="0"'+(Number(sel)===0?' selected':'')+'>禁止</option>'+
+        '<option value="1"'+(Number(sel)===1?' selected':'')+'>直接生效</option>'+
+        '<option value="2"'+(Number(sel)===2?' selected':'')+'>需核实</option>';
+    };
+    var staffRows=staff.length?staff.map(function(s){
+      var on=s.on!==false;
+      var tags=RBAC_PERMS.filter(function(p){return Number((s.perm||{})[p.k])>0;}).map(function(p){
+        var lv=Number((s.perm||{})[p.k]);
+        return '<span class="rbac-tag '+(lv===2?'rev':'dir')+'">'+esc(p.n.split(' · ')[0])+(lv===2?'·核实':'')+'</span>';
+      }).join('');
+      return '<div class="rbac-row'+(on?'':' off')+'">'+
+        '<div class="rbac-row-hd"><b>'+esc(s.name)+'</b><span class="rbac-pill '+(on?'on':'')+'">'+(on?'启用中':'已停用')+'</span>'+
+        '<span class="rbac-row-acts"><button type="button" class="miniAct" data-rbac-edit="'+esc(s.id)+'">改权限</button>'+
+        '<button type="button" class="miniAct" data-rbac-toggle="'+esc(s.id)+'">'+(on?'停用':'启用')+'</button>'+
+        '<button type="button" class="miniAct" data-rbac-del="'+esc(s.id)+'">删除</button></span></div>'+
+        '<div class="rbac-tags">'+(tags||'<span class="rbac-tag no">未开放任何权限</span>')+'</div></div>';
+    }).join(''):'<div class="field-hint">还没有子账号。在下方建一个，把账号密码发给他，就能在他自己手机登录。</div>';
+    var pendRows=pend.length?pend.map(function(q){
+      var pn=(RBAC_PERMS.filter(function(p){return p.k===q.perm;})[0]||{}).n||q.perm;
+      return '<div class="rbac-q"><div class="rbac-q-hd"><b>'+esc(q.desc||pn)+'</b><small>'+esc(q.at||'')+'</small></div>'+
+        '<div class="rbac-q-meta">提交人：<b>'+esc(q.by||'成员')+'</b> · 权限：'+esc(pn)+'</div>'+
+        '<div class="rbac-q-acts"><button type="button" class="btn primary" data-rbac-ok="'+esc(q.id)+'">核实通过 · 生效</button>'+
+        '<button type="button" class="btn ghost" data-rbac-no="'+esc(q.id)+'">退回</button></div></div>';
+    }).join(''):'<div class="field-hint">暂无待核实操作。子管理员被设为「需核实」的操作会先到这里，你点通过才生效。</div>';
+    return '<div class="card" id="rbac-card">'+
+      '<h3><span>👥 权限管理</span><small>仅总管理员可见</small></h3>'+
+      '<div class="field-hint" style="margin:-4px 0 12px">你用管理密码登录，拥有全部权限。可给帮忙的人各建一个独立账号：权限分<b>禁止</b>（入口不显示）、<b>直接生效</b>、<b>需核实</b>（提交后要你点通过才生效）三档。把<b>登录密码</b>发给他，他在自己手机打开后台输入密码即可登录（昵称只用于署名区分）。</div>'+
+      '<div class="rbac-sec">待我核实 <em>'+pend.length+'</em></div>'+pendRows+
+      '<div class="rbac-sec">受邀成员 <em>'+staff.length+'</em></div>'+staffRows+
+      '<details class="zb-morebox adm-fold" style="margin-top:10px"><summary><span>＋ 新增 / 编辑子账号</span><span class="mb-caret">▾</span></summary><div class="mb-body">'+
+        '<div class="field"><label>成员昵称（用于署名和识别）</label><input id="rbacName" maxlength="12" placeholder="如：小助手 / 阿琳" autocomplete="off"></div>'+
+        '<div class="field"><label>登录密码（4-20 位，发给他本人；他登录时只输这个密码）</label><input id="rbacPass" maxlength="20" placeholder="给他设一个好记的密码" autocomplete="off"></div>'+
+        '<div class="rbac-sec">勾选权限</div>'+
+        RBAC_PERMS.map(function(p){
+          return '<div class="rbac-perm"><div><b>'+esc(p.n)+'</b><small>'+esc(p.tip)+'</small></div>'+
+            '<select class="rbac-sel" data-rbac-perm="'+p.k+'">'+permOpts(p.d)+'</select></div>';
+        }).join('')+
+        '<div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="rbacSave" style="flex:1">保存子账号</button>'+
+        '<button type="button" class="btn ghost" id="rbacReset">清空重填</button></div>'+
+      '</div></details>'+
+      (logs.length?'<details class="zb-morebox adm-fold"><summary><span>📜 权限操作记录</span><span class="mb-caret">▾</span></summary><div class="mb-body">'+
+        '<div class="rbac-log">'+logs.slice(0,40).map(function(l){return '<div><span>'+esc(l.at||'')+'</span><b>'+esc(l.by||'')+'</b> '+esc(l.t)+'</div>';}).join('')+'</div></div></details>':'')+
+    '</div>';
+  },
+  bindAdminCard:function(){
+    if(!Admin.isOwner()) return;
+    var root=$('rbac-card'); if(!root) return;
+    var editId='';
+    function formFill(s){
+      editId=s?s.id:'';
+      var n=$('rbacName'), p=$('rbacPass');
+      if(n) n.value=s?(s.name||''):'';
+      if(p) p.value='';
+      root.querySelectorAll('[data-rbac-perm]').forEach(function(sel){
+        var k=sel.getAttribute('data-rbac-perm');
+        sel.value=String(s?Number((s.perm||{})[k]||0):(RBAC_PERMS.filter(function(x){return x.k===k;})[0]||{}).d||0);
+      });
+      var sv=$('rbacSave'); if(sv) sv.textContent=s?'保存修改':'保存子账号';
+    }
+    var sv=$('rbacSave'); if(sv) sv.onclick=function(){
+      var name=(($('rbacName')||{}).value||'').trim();
+      var pass=(($('rbacPass')||{}).value||'').trim();
+      var exists=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==editId&&x.name===name;})[0];
+      if(!name){ toast('请填成员昵称'); return; }
+      if(exists){ toast('已有同名成员，换个昵称'); return; }
+      if(pass){
+        var ph2=hashPw(pass);
+        var dupP=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==editId&&x.p===ph2;})[0];
+        if(dupP){ toast('这个密码已被「'+dupP.name+'」用了，请换一个'); return; }
+      }
+      if(editId){
+        var cur=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===editId;})[0];
+        if(!cur){ toast('成员不存在'); return; }
+        if(pass && pass.length<4){ toast('新密码至少 4 位'); return; }
+        if(pass) cur.p=hashPw(pass);
+        cur.name=name;
+      }else{
+        if(pass.length<4){ toast('请设置 4-20 位登录密码'); return; }
+        var obj={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:name,p:hashPw(pass),perm:{},on:true,at:_nowStamp()};
+        root.querySelectorAll('[data-rbac-perm]').forEach(function(sel){ obj.perm[sel.getAttribute('data-rbac-perm')]=Number(sel.value)||0; });
+        if(!RBAC._cache.staff) RBAC._cache.staff=[];
+        RBAC._cache.staff.push(obj);
+        editId='';
+      }
+      if(editId){
+        var cur2=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===editId;})[0];
+        root.querySelectorAll('[data-rbac-perm]').forEach(function(sel){ cur2.perm[sel.getAttribute('data-rbac-perm')]=Number(sel.value)||0; });
+        RBAC.addLog('修改成员权限：'+name);
+      } else RBAC.addLog('新增成员：'+name);
+      RBAC.save().then(function(){ toast('已保存，把登录密码发给他即可登录'); renderAdmin(); });
+    };
+    var rs=$('rbacReset'); if(rs) rs.onclick=function(){ formFill(null); };
+    root.querySelectorAll('[data-rbac-edit]').forEach(function(b){ b.onclick=function(){
+      var s=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===b.getAttribute('data-rbac-edit');})[0];
+      if(!s) return; formFill(s);
+      var d=root.querySelector('details.adm-fold'); if(d) d.open=true;
+      var nm=$('rbacName'); if(nm) nm.scrollIntoView({block:'center'});
+      toast('正在编辑「'+s.name+'」，改好点保存');
+    };});
+    root.querySelectorAll('[data-rbac-toggle]').forEach(function(b){ b.onclick=function(){
+      var s=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===b.getAttribute('data-rbac-toggle');})[0];
+      if(!s) return; s.on=(s.on===false);
+      RBAC.addLog((s.on?'启用':'停用')+'成员：'+s.name);
+      RBAC.save().then(function(){ renderAdmin(); toast(s.on?'已启用':'已停用，他将无法登录'); });
+    };});
+    root.querySelectorAll('[data-rbac-del]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-rbac-del');
+      var s=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===id;})[0];
+      if(!s) return;
+      if(!confirm('确定删除成员「'+s.name+'」吗？删除后他无法再登录。')) return;
+      RBAC._cache.staff=(RBAC._cache.staff||[]).filter(function(x){return !(x&&x.id===id);});
+      RBAC.addLog('删除成员：'+s.name);
+      RBAC.save().then(function(){ renderAdmin(); toast('已删除'); });
+    };});
+    root.querySelectorAll('[data-rbac-ok]').forEach(function(b){ b.onclick=function(){ RBAC.approve(b.getAttribute('data-rbac-ok')); setTimeout(function(){ renderAdmin(); },260); };});
+    root.querySelectorAll('[data-rbac-no]').forEach(function(b){ b.onclick=function(){ RBAC.reject(b.getAttribute('data-rbac-no')); setTimeout(function(){ renderAdmin(); },260); };});
+  },
+  /* 子管理员：按其权限隐藏禁止入口（总管理员不受影响） */
+  applyAdminGates:function(){
+    var v=$('view'); if(!v) return;
+    if(Admin.isOwner()){ v.querySelectorAll('[data-rbac-hide]').forEach(function(x){ x.style.removeProperty('display'); }); return; }
+    /* 权限=0 的区块直接隐藏 */
+    Array.prototype.forEach.call(v.querySelectorAll('[data-rbac-hide]'),function(el){
+      var k=el.getAttribute('data-rbac-hide');
+      el.style.display=RBAC.allow(k)?'':'none';
+    });
+    /* 系统级区块（云端同步、换网址搬家、数据与恢复、系统设置、改密码、重建云端）仅总管理员可见 */
+    ['publish-card','migrate-card','pubBanner'].forEach(function(id){ var e=$(id); if(e) e.style.display='none'; });
+    Array.prototype.forEach.call(v.querySelectorAll('details.adm-fold'),function(d){
+      var t=d.querySelector('summary')&&d.querySelector('summary').textContent||'';
+      if(/数据与恢复|系统设置/.test(t)) d.style.display='none';
+    });
+    /* 留言/生日卡片按授权隐藏 */
+    if(!RBAC.allow('msg')){ Array.prototype.forEach.call(v.querySelectorAll('#msg-admin-card'),function(e){ e.style.display='none'; }); }
+    if(!RBAC.allow('bless')){ Array.prototype.forEach.call(v.querySelectorAll('#bd-admin-card'),function(e){ e.style.display='none'; }); }
+  }
+};
+RBAC.init();
+/* 扩展 Admin 角色字段并包装 unlock / lock / saveKeep / restore */
+Admin._role=''; Admin._staff=null;
+Admin.isOwner=function(){ return Admin._ok===true && Admin._role==='owner'; };
+Admin.isStaff=function(){ return Admin._ok===true && Admin._role==='staff'; };
+(function(){
+  var _unlock=Admin.unlock, _lock=Admin.lock, _saveKeep=Admin.saveKeep, _restore=Admin.restore;
+  Admin.unlock=function(v){
+    if(_unlock.call(Admin,v)){ Admin._role='owner'; Admin._staff=null; return true; }
+    var s=RBAC.loginStaff(v);
+    if(s){
+      Admin._ok=true; Admin._role='staff'; Admin._staff=s;
+      Admin._last=Date.now(); Admin.saveKeep(false);
+      return true;
+    }
+    return false;
+  };
+  Admin.lock=function(){ Admin._role=''; Admin._staff=null; return _lock.apply(Admin,arguments); };
+  Admin.saveKeep=function(hidden){
+    _saveKeep.apply(Admin,arguments);
+    if(Admin.isStaff()){
+      try{
+        var o=JSON.parse(sessionStorage.getItem(KEY_ADMIN_KEEP)||'{}');
+        o.role='staff'; o.sid=Admin._staff.id;
+        sessionStorage.setItem(KEY_ADMIN_KEEP,JSON.stringify(o));
+      }catch(e){}
+    }
+  };
+  Admin.restore=function(){
+    try{
+      var o=JSON.parse(sessionStorage.getItem(KEY_ADMIN_KEEP)||'null');
+      if(o&&o.ok===1&&o.role==='staff'&&Date.now()-Number(o.at||0)<ADMIN_IDLE_MS){
+        var s=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===o.sid&&x.on!==false;})[0];
+        if(s){ Admin._ok=true; Admin._last=Date.now(); Admin._role='staff'; Admin._staff=s; return true; }
+        sessionStorage.removeItem(KEY_ADMIN_KEEP);
+        return false;
+      }
+    }catch(e){}
+    var r=_restore.apply(Admin,arguments);
+    if(r) Admin._role='owner';
+    return r;
+  };
+})();
+/* 会话恢复（在 RBAC 包装完成后，确保子账号不会被误判为主人设备） */
+try{ Admin.restore(); }catch(e){}
+/* 页面打开即刷新云端授权名单（不阻塞首屏） */
+setTimeout(function(){ try{ RBAC.load(); }catch(e){} },900);
 
 /* ---------------- 管理页编辑界面记忆（切页 / 5 分钟内回到原处） ---------------- */
 var _adminUIQ={t:0};
@@ -9240,22 +9553,28 @@ function pwSecretArm(el){
   el.addEventListener("click",arm);
 }
 function openPw(tip){
-  $("pwTip").textContent=tip||"输入管理员密码，解锁后才能添加歌曲。";
+  $("pwTip").textContent=tip||"输入管理员密码解锁；受邀成员请输入自己的账号密码。";
   $("pwErr").style.display="none";
   var _pi=$("pwInput");
   _pi.value="";
-  _pi.setAttribute("readonly","");
-  _pi.setAttribute("name","afei_code_"+Math.random().toString(36).slice(2,8));
+  _pi.removeAttribute("inputmode");
+  _pi.placeholder="管理密码 / 成员密码";
   pwSecretArm(_pi);
+  _pi.removeAttribute("readonly");
   $("pwMask").classList.add("show");
   /* 打开时不自动聚焦密码框，避免浏览器/密码管理器弹出之前输入过的内容 */
   function submit(){
     var v=($("pwInput").value||"").trim(); if(!v) return;
-    if(Admin.unlock(v)){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=true; zbPF={}; zbSearch=""; zbItemFilter=""; zbDetailKey=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){} toast("已解锁"); paint();
-      /* 之前没同步成功的本机管理员内容：一解锁就自动补传云端，绝不丢 */
-      try{ var _pend=String(loadJSON(KEY_ADMIN_DIRTY,"")||""); if(_validStamp(_pend)) setTimeout(function(){ try{ autoPublishNow("unlock"); }catch(e){} },700); }catch(e){}
-    }
-    else{ $("pwErr").style.display="block"; $("pwInput").value=""; $("pwInput").focus(); }
+    var _btn=$("pwOk"); if(_btn) _btn.disabled=true;
+    RBAC.load().then(function(){ return Admin.unlock(v); }).then(function(ok){
+      if(_btn) _btn.disabled=false;
+      if(ok){ $("pwMask").classList.remove("show"); try{ zbFilter="wait"; zbAdminExpanded=true; zbPF={}; zbSearch=""; zbItemFilter=""; zbDetailKey=""; zbAddingFor=null; zbProfEdit=null; zbEditing=null; zbSentEdit=null; zbOpenPerson=""; }catch(e){}
+        toast(Admin.isStaff()?("已以成员「"+Admin._staff.name+"」身份进入"):"已解锁"); try{ paint(); }catch(e){}
+        /* 之前没同步成功的本机管理员内容：仅总管理员解锁时自动补传云端，绝不丢 */
+        try{ var _pend=String(loadJSON(KEY_ADMIN_DIRTY,"")||""); if(_validStamp(_pend) && Admin.isOwner()) setTimeout(function(){ try{ autoPublishNow("unlock"); }catch(e){} },700); }catch(e){}
+      }
+      else{ $("pwErr").style.display="block"; $("pwInput").value=""; $("pwInput").focus(); }
+    }).catch(function(){ if(_btn) _btn.disabled=false; $("pwErr").style.display="block"; $("pwInput").value=""; });
   }
   $("pwOk").onclick=submit;
   $("pwCancel").onclick=function(){ $("pwMask").classList.remove("show"); };
@@ -17462,10 +17781,10 @@ function renderAdmin(){
     '<div class="card lockbox">'+
       '<div class="ico">🔒</div>'+
       '<h3 style="justify-content:center">管理后台</h3>'+
-      '<p class="tip" style="margin:6px 0 18px">访客可以转盘、建自己的本机转盘；添加歌曲、改曲风需要管理员密码。</p>'+
-      '<button class="btn primary block" id="btnUnlock">输入管理员密码解锁</button>'+
+      '<p class="tip" style="margin:6px 0 18px">总管理员输入管理密码解锁；受邀成员输入自己的账号密码即可登录对应权限。</p>'+
+      '<button class="btn primary block" id="btnUnlock">输入密码解锁</button>'+
     '</div>';
-    $("btnUnlock").onclick=function(){ openPw("添加歌曲需要管理员密码"); };
+    $("btnUnlock").onclick=function(){ openPw("总管理员输管理密码；受邀成员输自己的账号密码"); };
     return;
   }
   var extraList=extra.slice().reverse();
@@ -17497,6 +17816,8 @@ function renderAdmin(){
   '</div>';
   $("view").innerHTML=
   versionCardHTML()+
+  RBAC.identityHTML()+
+  RBAC.adminCardHTML()+
   pubBanner+
   '<div class="statline" style="margin-bottom:14px">'+
     '<div class="ms"><b>'+SONGS.length+'</b><small>曲库总数</small></div>'+
@@ -18507,6 +18828,8 @@ function renderAdmin(){
     },300);
   }
   try{ adminUIRestoreFields(); }catch(e){}
+  try{ RBAC.bindAdminCard(); }catch(e){}
+  try{ RBAC.applyAdminGates(); }catch(e){}
 
 }
 
@@ -26621,8 +26944,10 @@ function m3ProgressOf(goals){
   function addApply(data){
     return cloudGet().then(function(list){
       var all=Array.isArray(list)?list:[];
+      var by='';
+      try{ if(typeof Admin!=='undefined' && Admin.isStaff && Admin.isStaff()) by=(Admin._staff&&Admin._staff.name)||'成员'; }catch(e){}
       var rec={kind:KIND, id:'za'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),
-        data:data, status:'pending', at:now(), reviewAt:'', history:[]};
+        data:data, status:'pending', at:now(), reviewAt:'', history:[], by:by};
       all.push(rec);
       return cloudPutAll(all).then(function(){ return rec; });
     });
@@ -27141,6 +27466,18 @@ function m3ProgressOf(goals){
     var fClose=$('zbaFindClose'); if(fClose) fClose.onclick=function(){ Z.showFind=false; mount(); };
     var fDo=$('zbaFindDo'); if(fDo) fDo.onclick=doFind;
     var fInput=$('zbaFindInput'); if(fInput) fInput.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); doFind(); } };
+    /* 子管理员权限可见性：禁止项不显示入口 */
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      if(!RBAC.allow('zbaAudit')){
+        ['[data-zba-confirm]','[data-zba-accept]','[data-zba-reject]','[data-zba-merge-src]','[data-zba-del]','[data-zba-seen]'].forEach(function(sel){
+          Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){ b.style.display='none'; });
+        });
+      }
+      if(!RBAC.allow('zbaAdd')){
+        var sb2=$('zbaSubmit'); if(sb2) sb2.style.display='none';
+        var of=$('zbaOpenForm'); if(of) of.style.display='none';
+      }
+    }
   }
   function doFind(){
     var inp=$('zbaFindInput'), p=ph(inp?inp.value:'');
@@ -27176,7 +27513,7 @@ function m3ProgressOf(goals){
       })
       .catch(function(){ toast('保存失败，请重试'); });
   }
-  function doConfirm(id){
+  function _doConfirm(id){
     var data=collectEdit(id);
     toast('核对中…');
     editData(id,data,'admin').then(function(){ return confirmIn(id); })
@@ -27184,29 +27521,66 @@ function m3ProgressOf(goals){
       .then(function(){ mount(); toast('已核对入池'); })
       .catch(function(){ toast('操作失败，请重试'); });
   }
-  function doAccept(id){
+  function doConfirm(id){
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      return RBAC.gate('zbaAudit','zba.confirm',{id:id},'周边核对入池',function(){ _doConfirm(id); });
+    }
+    _doConfirm(id);
+  }
+  function _doAccept(id){
     toast('保存中…');
     acceptReview(id).then(function(){ return pull(); })
       .then(function(){ Z.editingId=null; Z.rejAsk=null; mount(); toast('已确认修改，已更新入池'); })
       .catch(function(){ toast('操作失败，请重试'); });
   }
-  function doReject(id){
+  function doAccept(id){
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      return RBAC.gate('zbaAudit','zba.accept',{id:id},'周边确认修改待复核',function(){ _doAccept(id); });
+    }
+    _doAccept(id);
+  }
+  function _doReject(id){
     toast('处理中…');
     rejectReview(id).then(function(){ return pull(); })
       .then(function(){ Z.rejAsk=null; Z.editingId=null; mount(); toast('已退回原样，保留原已核对信息'); })
       .catch(function(){ toast('操作失败，请重试'); });
   }
-  function doMerge(tgtId,srcId){
+  function doReject(id){
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      return RBAC.gate('zbaAudit','zba.reject',{id:id},'周边退回修改',function(){ _doReject(id); });
+    }
+    _doReject(id);
+  }
+  function _doMerge(tgtId,srcId){
     toast('合并中…');
     mergeInto(tgtId,srcId).then(function(){ return pull(); })
       .then(function(){ Z.tab='pending'; Z.editingId=null; mount(); toast('已合并到原记录，转为修改待复核'); })
       .catch(function(){ toast('合并失败，请重试'); });
   }
-  function doDelete(id){
+  function doMerge(tgtId,srcId){
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      return RBAC.gate('zbaAudit','zba.merge',{tgt:tgtId,src:srcId},'周边合并重复登记',function(){ _doMerge(tgtId,srcId); });
+    }
+    _doMerge(tgtId,srcId);
+  }
+  function _doDelete(id){
     toast('删除中…');
     deleteApply(id).then(function(){ return pull(); })
       .then(function(){ Z.delAsk=null; mount(); toast('已删除重复登记'); })
       .catch(function(){ toast('删除失败，请重试'); });
+  }
+  function doDelete(id){
+    if(typeof RBAC!=='undefined' && Admin.isStaff()){
+      return RBAC.gate('zbaAudit','zba.delete',{id:id},'周边删除待核对登记',function(){ _doDelete(id); });
+    }
+    _doDelete(id);
+  }
+  if(typeof RBAC!=='undefined'){
+    RBAC.registerAction('zba.confirm',function(p){ return _doConfirm(p.id); });
+    RBAC.registerAction('zba.accept',function(p){ return _doAccept(p.id); });
+    RBAC.registerAction('zba.reject',function(p){ return _doReject(p.id); });
+    RBAC.registerAction('zba.merge',function(p){ return _doMerge(p.tgt,p.src); });
+    RBAC.registerAction('zba.delete',function(p){ return _doDelete(p.id); });
   }
   function showDupWarn(dup){
     var box=$('zbaDupWarn'); if(!box) return;
@@ -29222,6 +29596,7 @@ window.__BGM_SONGS__=[
     /* ---------- 自动同步 GitHub 仓库根目录音频：管理员打开音乐盒即自动收录，歌名=文件名 ---------- */
     function syncFromGitHub(force){
       if(!isAdmin()) return Promise.resolve(null);
+      try{ if(typeof RBAC!=='undefined' && !RBAC.allow('music')) return Promise.resolve(null); }catch(e){}
       var now=Date.now(), last=0;
       try{ last=parseInt(localStorage.getItem(SYNC_AT_KEY)||'0',10)||0; }catch(e){}
       if(!force && now-last < 10*60*1000) return Promise.resolve(null);
@@ -29427,6 +29802,7 @@ window.__BGM_SONGS__=[
 
       /* 管理员：一键同步仓库音频 + 手动添加外链备用 */
       $('bgmSyncBtn').addEventListener('click', function(){
+        if(typeof RBAC!=='undefined' && !RBAC.allow('music')){ try{ toast('没有音乐管理权限'); }catch(e){} return; }
         var b=$('bgmSyncBtn'), old=b.textContent;
         b.disabled=true; b.textContent='↻ 正在读取仓库音频…';
         syncFromGitHub(true).then(function(res){
@@ -29440,6 +29816,7 @@ window.__BGM_SONGS__=[
         }).finally(function(){ b.disabled=false; b.textContent=old; });
       });
       $('bgmAddBtn').addEventListener('click', function(){
+        if(typeof RBAC!=='undefined' && !RBAC.allow('music')){ try{ toast('没有音乐管理权限'); }catch(e){} return; }
         var open=ui.addForm.style.display!=='none';
         ui.addForm.style.display=open?'none':'block';
         if(!open){ ui.addName.value=''; ui.addUrl.value=''; setTimeout(function(){ ui.addName.focus(); },60); }
@@ -29469,9 +29846,9 @@ window.__BGM_SONGS__=[
       ui.mask.classList.add('show');
       ui.mask.setAttribute('aria-hidden','false');
       document.body.classList.add('bgm-open');
-      if(ui.addWrap) ui.addWrap.style.display=isAdmin()?'block':'none';
+      if(ui.addWrap) ui.addWrap.style.display=(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music')))?'block':'none';
       if(!probed){ probed=true; setTimeout(probeDurations, 300); }
-      if(isAdmin()) syncFromGitHub(false).then(function(res){ if(res) showQualityWarn(res.low); });
+      if(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music'))) syncFromGitHub(false).then(function(res){ if(res) showQualityWarn(res.low); });
       paint();
       paintProgress(true);
     }
@@ -30673,6 +31050,7 @@ function batchCount(x){ if(!x||!x.batch) return 1; return arr(D.subs).filter(fun
 
 function renderAdminPanel(){
   if(!isAdmin()){ renderStats(); return; }
+  try{ if(typeof RBAC!=='undefined' && Admin.isStaff() && !RBAC.allow('audit')){ toast('当前账号没有截图审核权限'); renderStats(); return; } }catch(e){}
   var v=$("view"); if(!v) return;
   _stView="admin";
   _dupIdx=null;
@@ -31171,11 +31549,17 @@ function bindAdmin(){
     var d=normDigits(dEl?dEl.value:0), t=normDigits(tEl?tEl.value:0);
     var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets});
     function apply(){
-      commit(function(){
-        s.status="通过"; s.diamonds=d; s.tickets=t; s.rejectReason="";
-        s.reviewAt=now(); s.reviewer="管理员"; s.applyModify=""; s.applyAt=""; s.upd=Date.now();
-        logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"通过并计入",before:before,after:JSON.stringify({status:"通过",diamonds:d,tickets:t,no:s.no||subNo(s.id)})});
-      },"通过审核").then(function(){ toast("已通过并计入汇总"); renderAdminPanel(); });
+      var doApply=function(who){
+        commit(function(){
+          s.status="通过"; s.diamonds=d; s.tickets=t; s.rejectReason="";
+          s.reviewAt=now(); s.reviewer=who||"管理员"; s.applyModify=""; s.applyAt=""; s.upd=Date.now();
+          logIt({actor:who||"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"通过并计入",before:before,after:JSON.stringify({status:"通过",diamonds:d,tickets:t,no:s.no||subNo(s.id)})});
+        },"通过审核").then(function(){ toast("已通过并计入汇总"); renderAdminPanel(); });
+      };
+      if(typeof RBAC!=="undefined" && Admin.isStaff()){
+        return RBAC.gate('audit','st.apv',{sid:sid,d:d,t:t},'截图审核 · 通过并计入',doApply);
+      }
+      doApply("管理员");
     }
     if(d===0&&t===0){
       dialog({title:"确认通过",text:"钻石与票数均为 0，确认通过这条记录吗？",ok:"确认通过",onOk:apply});
@@ -31434,13 +31818,44 @@ function bindAct(prefix,title,fn,needReason,danger){
     var sid=this.getAttribute("data-"+prefix); var s=findSub(sid); if(!s) return;
     var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason});
     function apply(reason){
-      commit(function(){ fn(s,reason); s.upd=Date.now(); logIt({actor:"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:title,before:before,after:JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason}),reason:reason||""}); },title)
-        .then(function(){ toast(title+"成功"); renderAdminPanel(); });
+      var doApply=function(who){
+        commit(function(){ fn(s,reason); s.upd=Date.now(); logIt({actor:who||"管理员",actId:s.actId,userId:s.userId,subId:s.id,action:title,before:before,after:JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason}),reason:reason||""}); },title)
+          .then(function(){ toast(title+"成功"); renderAdminPanel(); });
+      };
+      if(typeof RBAC!=="undefined" && Admin.isStaff()){
+        return RBAC.gate('audit','st.'+prefix,{sid:sid,reason:reason},'截图审核 · '+title,doApply);
+      }
+      doApply("管理员");
     }
     if(needReason) dialog({title:title,input:true,inputLabel:needReason,inputPlaceholder:"请填写"+needReason,ok:"确认",danger:!!danger,onOk:apply});
     else dialog({title:title,text:"确认执行「"+title+"」？",ok:"确认",onOk:function(){apply("");}});
   };});
 }
+/* 截图审核：待核实队列的回放动作（总管理员点通过后执行） */
+(function(){
+  if(typeof RBAC==='undefined') return;
+  RBAC.registerAction('st.apv',function(p){
+    var s=findSub(p.sid); if(!s) return Promise.resolve();
+    var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets});
+    return commit(function(){
+      s.status="通过"; s.diamonds=Number(p.d)||0; s.tickets=Number(p.t)||0; s.rejectReason="";
+      s.reviewAt=now(); s.reviewer="总管理员"; s.applyModify=""; s.applyAt=""; s.upd=Date.now();
+      logIt({actor:"总管理员",actId:s.actId,userId:s.userId,subId:s.id,action:"通过并计入（核实通过）",before:before,after:JSON.stringify({status:"通过",diamonds:s.diamonds,tickets:s.tickets,no:s.no||subNo(s.id)})});
+    },"通过审核").then(function(){ if(typeof renderAdminPanel==='function') renderAdminPanel(); });
+  });
+  var ACTS={rj:["驳回",function(s,r){s.status="驳回";s.rejectReason=r;s.reviewAt=now();s.reviewer="总管理员";}],
+    mk:["要求补图",function(s,r){s.status="待补图";s.rejectReason=r;s.reviewAt=now();s.reviewer="总管理员";}],
+    dp:["标记疑似重复",function(s,r){s.status="疑似重复";s.rejectReason=r;s.reviewAt=now();s.reviewer="总管理员";}]};
+  Object.keys(ACTS).forEach(function(k){
+    RBAC.registerAction('st.'+k,function(p){
+      var s=findSub(p.sid); if(!s) return Promise.resolve();
+      var before=JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason});
+      return commit(function(){ ACTS[k][1](s,p.reason||""); s.upd=Date.now();
+        logIt({actor:"总管理员",actId:s.actId,userId:s.userId,subId:s.id,action:ACTS[k][0]+"（核实通过）",before:before,after:JSON.stringify({status:s.status,diamonds:s.diamonds,tickets:s.tickets,rejectReason:s.rejectReason}),reason:p.reason||""});
+      },ACTS[k][0]).then(function(){ if(typeof renderAdminPanel==='function') renderAdminPanel(); });
+    });
+  });
+})();
 function makeDataDialog(s){
   var mask=document.createElement("div"); mask.className="st-mask show";
   mask.innerHTML='<div class="st-dialog"><h4>调整统计数据</h4>'+
@@ -31760,6 +32175,45 @@ body.dhyj-on .lk-full-exit{display:none!important}
 })();
 </script>
 
+<style id="rbac-css">
+/* ============ 分级权限：身份条 + 权限管理面板 ============ */
+.rbac-id{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:16px;margin-bottom:12px;
+  border:1px solid rgba(195,155,86,.34);background:linear-gradient(135deg,rgba(216,183,122,.12),var(--chip) 78%)}
+.rbac-id-badge{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:linear-gradient(135deg,#E5BC62,#A87924);color:#fff}
+.rbac-id b{display:block;font-size:12.5px;color:var(--ink);letter-spacing:.2px}
+.rbac-id small{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:3px}
+.rbac-staff{border-color:var(--line);background:var(--chip)}
+.rbac-staff .rbac-id-badge{background:linear-gradient(135deg,#8FB6C4,#5C8191)}
+.rbac-sec{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.4px;margin:12px 0 8px}
+.rbac-sec em{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--gold-soft,rgba(195,155,86,.18));color:var(--gold)}
+.rbac-row{padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--card);margin-bottom:7px}
+.rbac-row.off{opacity:.6}
+.rbac-row-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rbac-row-hd b{font-size:12px;color:var(--ink)}
+.rbac-pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.rbac-pill.on{background:rgba(79,160,138,.16);color:#2F7C69}
+.rbac-row-acts{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.rbac-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.rbac-tag{font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(79,160,138,.14);color:#2F7C69}
+.rbac-tag.rev{background:rgba(195,155,86,.18);color:#A6762A}
+.rbac-tag.no{background:var(--chip);color:var(--muted)}
+.rbac-q{padding:11px 12px;border-radius:13px;border:1px solid rgba(217,138,100,.4);background:linear-gradient(135deg,rgba(217,138,100,.1),var(--card) 72%);margin-bottom:8px}
+.rbac-q-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rbac-q-hd b{font-size:12px;color:var(--ink)}
+.rbac-q-hd small{font-size:9px;color:var(--muted)}
+.rbac-q-meta{font-size:10px;color:var(--muted);margin-top:4px}
+.rbac-q-acts{display:flex;gap:7px;margin-top:9px}
+.rbac-q-acts .btn{flex:1;margin:0;padding:8px 6px;font-size:11px}
+.rbac-perm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.rbac-perm b{display:block;font-size:11px;color:var(--ink)}
+.rbac-perm small{display:block;font-size:9px;color:var(--muted);margin-top:2px;line-height:1.4}
+.rbac-sel{flex:0 0 auto;height:30px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:10.5px;font-weight:700}
+.rbac-log{max-height:180px;overflow:auto;font-size:10px;line-height:1.9;color:var(--muted)}
+.rbac-log div{border-bottom:1px solid var(--line);padding:2px 0}
+.rbac-log span{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+.rbac-log b{color:var(--ink2)}
+</style>
 <style id="allrank-css">
 /* ============ 全站统一玩家名片 + 分游戏排行榜 ============ */
 .ar-pop{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;font-family:inherit}
