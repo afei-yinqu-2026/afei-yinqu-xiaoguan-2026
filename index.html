@@ -44,7 +44,7 @@
   window.__SAFE_GUARD__={lite:lite,rescue:rescue};
 })();
 </script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 11:35"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-23 12:55"><link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png?v=2">
 <link rel="shortcut icon" type="image/png" href="./icon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
@@ -8199,7 +8199,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-23 11:35";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-23 12:55";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -31544,22 +31544,38 @@ boot();
 </script>
 
 <style id="dhyj-css">
-/* ============ 蝶语花境：打开即大屏横屏 ============ */
-.dhyj-panel{position:fixed;inset:0;z-index:9400;margin:0;padding:0;background:#050b09;overflow:hidden}
+/* ============ 蝶语花境：打开即大屏横屏（独立控制条，绝不遮挡游戏按钮） ============ */
+.dhyj-panel{position:fixed;inset:0;z-index:9400;margin:0;padding:0;background:#050b09;overflow:hidden;
+  display:flex;flex-direction:column}
 body.dhyj-on #view{padding:0!important;background:#050b09!important}
 body.dhyj-on .lk-full-exit{display:none!important}
-.dhyj-wrap{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#050b09}
+.dhyj-bar{flex:0 0 auto;position:relative;z-index:6;box-sizing:border-box;
+  min-height:calc(40px + env(safe-area-inset-top));
+  padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#07110e;border-bottom:1px solid rgba(232,201,135,.18)}
+.dhyj-wrap{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#050b09}
 .dhyj-frame{display:block;width:100%;height:100%;border:0;background:#0b1412}
-.dhyj-exit{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;
-  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.5px;padding:8px 14px;border-radius:999px;
+.dhyj-exit{font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.5px;padding:8px 14px;border-radius:999px;
   border:1px solid rgba(232,201,135,.5);background:rgba(12,24,20,.78);color:#ffe4a8;cursor:pointer;
   backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:5px}
 .dhyj-exit:active{transform:scale(.95)}
-/* 竖屏下自动把横版画面旋转 90° 铺满：不依赖系统旋转，打开就是横屏 */
+.dhyj-bar .ar-mini{height:34px;padding:0 12px;font-size:11px;border-color:rgba(232,201,135,.45);
+  background:rgba(12,24,20,.78);color:#ffe4a8;backdrop-filter:blur(6px)}
+.dhyj-bar .ar-mini svg{color:#ffe4a8}
+.dhyj-bar .ar-mini:active{transform:scale(.95)}
+/* 竖屏下自动把横版画面旋转 90° 铺满；控制条固定在底部不旋转，退出键/排行榜与游戏按钮彻底分离 */
 @media (orientation:portrait){
+  body.dhyj-on .dhyj-panel{flex-direction:column-reverse}
+  body.dhyj-on .dhyj-bar{min-height:calc(44px + env(safe-area-inset-bottom));
+    padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+    border-bottom:0;border-top:1px solid rgba(232,201,135,.18)}
   body.dhyj-on .dhyj-wrap{
-    position:fixed;left:50%;top:50%;
-    width:100vh;width:100dvh;height:100vw;
+    position:fixed;left:50%;top:calc((100vh - 44px - env(safe-area-inset-bottom)) / 2);
+    top:calc((100dvh - 44px - env(safe-area-inset-bottom)) / 2);
+    width:calc(100vh - 44px - env(safe-area-inset-bottom));
+    width:calc(100dvh - 44px - env(safe-area-inset-bottom));
+    height:100vw;
     transform:translate(-50%,-50%) rotate(90deg);
     transform-origin:50% 50%;
   }
@@ -31593,9 +31609,11 @@ body.dhyj-on .lk-full-exit{display:none!important}
 
   function stageHTML(){
     return '<div class="dhyj-panel" id="dhyjPanel">'+
+      '<div class="dhyj-bar" id="dhyjBar">'+
+        '<button type="button" class="dhyj-exit" id="dhyjExit" aria-label="退出蝶语花境">✕ 退出</button>'+
+      '</div>'+
       '<div class="dhyj-wrap" id="dhyjWrap">'+
         '<iframe id="dhyjFrame" class="dhyj-frame" title="蝶语花境" allowfullscreen allow="fullscreen; autoplay; orientation-lock"></iframe>'+
-        '<button type="button" class="dhyj-exit" id="dhyjExit" aria-label="退出蝶语花境">✕ 退出</button>'+
       '</div>'+
     '</div>';
   }
@@ -31744,8 +31762,10 @@ body.dhyj-on .lk-full-exit{display:none!important}
 
 <style id="allrank-css">
 /* ============ 全站统一玩家名片 + 分游戏排行榜 ============ */
-.ar-pop{position:fixed;inset:0;z-index:9100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;font-family:inherit}
+.ar-pop{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;font-family:inherit}
 .ar-pop.show{opacity:1;pointer-events:auto}
+/* 排行榜打开时隐藏全屏游戏的高层浮标，避免盖住弹窗或误点退出 */
+html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dhyj-bar{display:none!important}
 .ar-mask{position:absolute;inset:0;background:rgba(10,8,13,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ar-sheet{position:relative;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;gap:10px;
   padding:18px 18px 14px;border-radius:26px 26px 0 0;background:var(--card);border:1px solid var(--line);
@@ -32239,14 +32259,13 @@ body.dhyj-on .lk-full-exit{display:none!important}
         b2.title='排行榜';b2.innerHTML=TROPHY;mm.insertBefore(b2,mm.firstChild);
       }
     }catch(e){}
-    /* 蝶语花境：退出按钮旁加入口 */
+    /* 蝶语花境：独立控制条右侧放入口（与退出键分列两端，不遮游戏按钮） */
     try{
-      var ex=$('dhyjExit');
-      if(ex && ex.parentNode && !ex.parentNode.querySelector('[data-ar-entry]')){
+      var bar=$('dhyjBar');
+      if(bar && !bar.querySelector('[data-ar-entry]')){
         var b3=document.createElement('button');b3.type='button';b3.className='ar-mini';b3.setAttribute('data-ar-entry','dhyj');
-        b3.style.cssText='position:absolute;right:96px;top:calc(10px + env(safe-area-inset-top));height:34px;z-index:5';
-        b3.innerHTML=TROPHY+'排行榜';
-        ex.parentNode.insertBefore(b3,ex);
+        b3.title='蝶语花境排行榜';b3.innerHTML=TROPHY+'排行榜';
+        bar.appendChild(b3);
       }
     }catch(e){}
   }
