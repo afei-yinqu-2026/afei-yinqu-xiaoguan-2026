@@ -142,18 +142,63 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
     }).join('');
     paint();
   }
+  /* 音量平滑淡入淡出：缓冲完真正出声才渐入，避免卡几秒后突然满音量；带兜底防后台节流 */
+  var fadeId=0, fadeTimer=null, fadeGuard=null, armed=false;
+  function stopFade(){
+    fadeId++;
+    if(fadeTimer){ clearInterval(fadeTimer); fadeTimer=null; }
+    if(fadeGuard){ clearTimeout(fadeGuard); fadeGuard=null; }
+  }
+  function fade(to,ms,done){
+    stopFade(); var id=fadeId;
+    if(document.hidden||!ms||ms<=0){ try{ au.volume=to; }catch(e){} if(done) done(); return; }
+    var from=au.volume, t0=Date.now();
+    fadeGuard=setTimeout(function(){
+      if(id!==fadeId) return;
+      if(fadeTimer){ clearInterval(fadeTimer); fadeTimer=null; }
+      fadeGuard=null; try{ au.volume=to; }catch(e){} if(done) done();
+    },ms+220);
+    fadeTimer=setInterval(function(){
+      if(id!==fadeId){ clearInterval(fadeTimer); fadeTimer=null; return; }
+      var k=Math.min(1,(Date.now()-t0)/Math.max(1,ms));
+      try{ au.volume=Math.max(0,Math.min(1,from+(to-from)*k)); }catch(e){}
+      if(k>=1){
+        clearInterval(fadeTimer); fadeTimer=null;
+        if(fadeGuard){ clearTimeout(fadeGuard); fadeGuard=null; }
+        if(done) done();
+      }
+    },40);
+  }
+  function armIn(){ if(!armed||au.paused) return; armed=false; fade(1,900); }
+  function setPausedUI(){
+    icoPlay.style.display=''; icoPause.style.display='none'; hero.classList.remove('playing'); paint();
+  }
   function load(i,auto){
-    idx=(i+SONGS.length)%SONGS.length;
-    au.src=SONGS[idx].s;
-    au.load();
-    paint();
-    if(auto) play();
+    var doIt=function(){
+      idx=(i+SONGS.length)%SONGS.length;
+      au.src=SONGS[idx].s;
+      au.load();
+      paint();
+      if(auto){ try{ au.volume=0; }catch(e){} armed=true; play(); }
+    };
+    if(!au.paused && au.volume>0.02){ fade(0,180,doIt); } else { doIt(); }
   }
   function play(){
+    stopFade();
+    /* 从暂停/初始态起播：先静音，真正出声后再渐入，避免突然满音量 */
+    if(au.paused){ try{ au.volume=0; }catch(e){} armed=true; }
     var p=au.play();
-    if(p&&p.catch) p.catch(function(){ toast('轻点播放键开始收听'); });
+    if(p&&p.then){
+      p.then(armIn).catch(function(){ armed=false; toast('轻点播放键开始收听'); });
+    }else{ armIn(); }
   }
-  function toggle(){ if(au.paused) play(); else au.pause(); }
+  function toggle(){
+    if(au.paused){ play(); }
+    else {
+      stopFade(); armed=false; setPausedUI();
+      fade(0,280,function(){ try{ au.pause(); }catch(e){} });
+    }
+  }
   function next(){ if(shuffle && SONGS.length>1){ var j=idx; while(j===idx) j=Math.floor(Math.random()*SONGS.length); load(j,true); } else load(idx+1,true); }
   function prev(){ if(au.currentTime>3){ au.currentTime=0; return; } load(idx-1,true); }
 
@@ -184,7 +229,11 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
     var du=list.querySelectorAll('.du'); if(du[idx]) du[idx].textContent=fmt(au.duration);
   });
   au.addEventListener('play',function(){ icoPlay.style.display='none'; icoPause.style.display=''; hero.classList.add('playing'); paint(); });
-  au.addEventListener('pause',function(){ icoPlay.style.display=''; icoPause.style.display='none'; hero.classList.remove('playing'); paint(); });
+  au.addEventListener('playing',armIn);
+  au.addEventListener('pause',function(){ setPausedUI(); });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ stopFade(); armed=false; if(!au.paused){ try{ au.volume=1; }catch(e){} } }
+  });
   au.addEventListener('ended',next);
   au.addEventListener('error',function(){ toast('音频暂时加载失败，请检查网络后重试'); });
 
