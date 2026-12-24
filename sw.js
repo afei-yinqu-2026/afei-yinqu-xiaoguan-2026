@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-1704';
+const VERSION = '2026-12-24-1715';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
@@ -22,17 +22,39 @@ self.addEventListener('install', event => {
   })());
 });
 
+function verOf(txt){
+  const m = /<meta name="app-ver" content="([^"]+)"/.exec(txt || '');
+  return m ? m[1] : '';
+}
+function validHtml(txt){
+  return txt && txt.length > 50000 && /<\/html>/i.test(txt);
+}
+async function notifyNew(v){
+  try {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of cs) { try { c.postMessage({ type: 'SW_READY', v: v }); } catch (e) {} }
+  } catch (e) {}
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     try { await self.clients.claim(); } catch (e) {}
     const keys = await caches.keys();
-    await Promise.all(keys.map(k => {
-      if (k.indexOf('afei-shell-') === 0 && k !== CACHE) return caches.delete(k);
-      return null;
-    }));
-    /* 通知所有已打开的页面自动切到新版，不要求任何人手动更新 */
-    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of cs) { try { c.postMessage({ type: 'SW_READY', v: VERSION }); } catch (e) {} }
+    let seed = null;
+    /* 升级时把上一版已验证过的页面迁过来，保证切版后仍然秒开，不用重新下载 */
+    for (const k of keys) {
+      if (k.indexOf('afei-shell-') === 0 && k !== CACHE) {
+        try {
+          const oc = await caches.open(k);
+          if (!seed) seed = (await oc.match(INDEX)) || (await oc.match('./'));
+        } catch (e) {}
+        try { await caches.delete(k); } catch (e) {}
+      }
+    }
+    if (seed) {
+      try { const nc = await caches.open(CACHE); await nc.put(INDEX, seed.clone()); } catch (e) {}
+    }
+    await notifyNew(VERSION);
   })());
 });
 
@@ -56,6 +78,22 @@ function offlinePage() {
     '<button onclick="location.reload()">重新加载</button></div></body></html>',
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
+}
+
+/* 后台静默拉取最新页面并自愈缓存；版本变化才通知页面切版，避免反复刷新 */
+function refreshIndex(req, cache, cached){
+  return (async () => {
+    try {
+      const fresh = await fetch(req);
+      if (!fresh || !fresh.ok || fresh.type !== 'basic') return;
+      const txt = await fresh.text();
+      if (!validHtml(txt)) return;
+      const oldTxt = cached ? await cached.clone().text() : '';
+      const nv = verOf(txt), ov = verOf(oldTxt);
+      await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
+      if (nv && nv !== ov) await notifyNew(nv);
+    } catch (e) {}
+  })();
 }
 
 self.addEventListener('fetch', event => {
@@ -86,9 +124,23 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 打开页面：联网优先，立刻把页面交给浏览器渲染；写缓存一律放到后台，绝不阻塞首屏 */
+  /* 打开页面：已验证过的本地页面立刻交给浏览器渲染（系统启动页秒退），
+     联网更新完全放到后台，检测到新版再自动通知页面切过去。 */
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      let cached = (await cache.match(INDEX)) || (await cache.match('./'));
+      if (cached) {
+        try {
+          const txt = await cached.clone().text();
+          if (!validHtml(txt)) cached = null;
+        } catch (e) { cached = null; }
+      }
+      if (cached) {
+        event.waitUntil(refreshIndex(req, cache, cached));
+        return cached;
+      }
+      /* 首次打开还没有缓存：联网取，取到就先渲染、再后台写缓存 */
       try {
         const fresh = await fetch(req);
         if (fresh && fresh.ok && fresh.type === 'basic') {
@@ -96,18 +148,13 @@ self.addEventListener('fetch', event => {
           event.waitUntil((async () => {
             try {
               const txt = await cp.text();
-              if (txt.length > 50000 && /<\/html>/i.test(txt)) {
-                const cache = await caches.open(CACHE);
-                await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
-              }
+              if (validHtml(txt)) await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
             } catch (e) {}
           })());
         }
         return fresh;
       } catch (e) {
-        const cache = await caches.open(CACHE);
-        const cached = (await cache.match(INDEX)) || (await cache.match('./'));
-        return cached || offlinePage();
+        return offlinePage();
       }
     })());
     return;
