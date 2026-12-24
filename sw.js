@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-2315';
+const VERSION = '2026-12-25-0710';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
@@ -51,15 +51,43 @@ async function pullFresh(targetUrl){
   } catch (e) { return false; }
 }
 
+/* 旧缓存清理：同一路径只留最新一份；空响应 / 误存成 HTML 的图片缓存直接丢掉，避免坏缓存一直复用 */
+async function cleanCache(){
+  try{
+    const cache = await caches.open(CACHE);
+    const keys = await cache.keys();
+    const keep = new Set();
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const req = keys[i];
+      let u; try { u = new URL(req.url); } catch (e) { continue; }
+      if (u.origin !== self.location.origin) { try { await cache.delete(req); } catch (e) {} continue; }
+      const path = u.pathname;
+      if (keep.has(path)) { try { await cache.delete(req); } catch (e) {} continue; }
+      let bad = false;
+      try {
+        const res = await cache.match(req);
+        if (!res || !res.ok) bad = true;
+        else if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(path)) {
+          const ct = String(res.headers.get('content-type') || '').toLowerCase();
+          if (ct.indexOf('image/') !== 0) bad = true;
+        }
+      } catch (e) { bad = true; }
+      if (bad) { try { await cache.delete(req); } catch (e) {} continue; }
+      keep.add(path);
+    }
+  } catch (e) {}
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     try { await self.clients.claim(); } catch (e) {}
     const keys = await caches.keys();
     for (const k of keys) {
-      if (k.indexOf('afei-shell-') === 0 && k !== CACHE) {
+      if (k !== CACHE && (k.indexOf('afei-shell-') === 0 || k.indexOf('afei-') === 0)) {
         try { await caches.delete(k); } catch (e) {}
       }
     }
+    await cleanCache();
     /* 关键：激活即主动联网把缓存首页刷成最新版，不沿用旧 seed，
        避免「缓存里一直是旧页 → 点更新还是旧页 → 反复弹新版本」的死循环 */
     await pullFresh(INDEX);
@@ -208,6 +236,24 @@ self.addEventListener('fetch', event => {
 
   /* 其余静态资源：先用缓存，同时后台更新 */
   if (/\.(png|jpe?g|webp|svg|ico|json|css|js|woff2?)$/i.test(url.pathname)) {
+    /* 页面图片重试（带 __r）：说明本机缓存可能坏了，绕开缓存直连网络，成功后回写标准地址 */
+    if (url.searchParams.has('__r')) {
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE);
+        const canon = url.origin + url.pathname;
+        try {
+          const res = await fetch(new Request(canon, { cache: 'no-cache' }));
+          if (res && res.ok && res.type === 'basic') {
+            try { await cache.put(canon, res.clone()); } catch (e) {}
+          }
+          return res;
+        } catch (e) {
+          try { return (await cache.match(new Request(canon))) || new Response('', { status: 504 }); }
+          catch (e2) { return new Response('', { status: 504 }); }
+        }
+      })());
+      return;
+    }
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req, { ignoreSearch: true });
