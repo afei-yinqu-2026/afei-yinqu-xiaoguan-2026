@@ -1093,6 +1093,12 @@
 
   var D = global.DHYJ, DR = global.DRAW;
   var W = D.W, H = D.H, G = D.GRID;
+  /* 手机大字模式：手机横屏画布会被缩到约 0.43 倍，单独放大字号/卡片/按钮，护眼不费劲 */
+  var PHONE_BIG = (function(){
+    try{ return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 500; }
+    catch(e){ return false; }
+  })();
+  var FS = PHONE_BIG ? 1.32 : 1;   /* 正文字号放大系数 */
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
   var rotateEl = document.getElementById('rotate');
@@ -1652,6 +1658,14 @@
     perPage: 10, cardCols: 10,
     btn: {}
   };
+  /* 手机大字布局：加高卡带、把战场略下移，卡片放大到 6 张一页，字号/按钮全部加大 */
+  if (PHONE_BIG) {
+    L.top = 86;
+    L.cardX = 60; L.cardY = 94; L.cardW = 196; L.cardH = 152; L.cardGX = 12;
+    L.perPage = 6;
+    G.y = 248;
+    G.ch = (H - G.y) / G.rows;
+  }
 
   function rect(x, y, w, h) { return { x:x, y:y, w:w, h:h }; }
   function inside(p, r) { return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
@@ -1672,16 +1686,30 @@
 
   function uiButtons() {
     var b = {};
-    // 顶部极简：提前召唤 / 速度 / 暂停 / 菜单
-    b.next  = rect(1020, 12, 192, 52);
-    b.speed = rect(1222, 12, 100, 52);
-    b.pause = rect(1332, 12, 100, 52);
-    b.menu  = rect(1442, 12, 138, 52);
-    // 卡槽两端翻页 + 右侧两个工具
-    b.prev   = rect(14, 110, 44, 66);
-    b.nextPg = rect(1286, 110, 44, 66);
-    b.shovel = rect(1344, 84, 236, 56);
-    b.merge  = rect(1344, 148, 236, 56);
+    if (PHONE_BIG) {
+      /* 手机大字：顶栏常驻「图鉴」，按钮加宽加高，卡槽 6 张一页 + 大按钮翻页 */
+      b.next  = rect(936, 10, 174, 62);
+      b.speed = rect(1118, 10, 88, 62);
+      b.pause = rect(1214, 10, 88, 62);
+      b.codex = rect(1310, 10, 122, 62);
+      b.menu  = rect(1440, 10, 142, 62);
+      b.prev   = rect(10, 126, 40, 88);
+      b.nextPg = rect(1256, 126, 40, 88);
+      b.shovel = rect(1304, 96, 280, 68);
+      b.merge  = rect(1304, 172, 280, 68);
+    } else {
+      // 顶部极简：提前召唤 / 速度 / 暂停 / 图鉴 / 菜单
+      b.next  = rect(956, 12, 170, 52);
+      b.speed = rect(1134, 12, 84, 52);
+      b.pause = rect(1226, 12, 84, 52);
+      b.codex = rect(1318, 12, 118, 52);
+      b.menu  = rect(1444, 12, 136, 52);
+      // 卡槽两端翻页 + 右侧两个工具
+      b.prev   = rect(14, 110, 44, 66);
+      b.nextPg = rect(1286, 110, 44, 66);
+      b.shovel = rect(1344, 84, 236, 56);
+      b.merge  = rect(1344, 148, 236, 56);
+    }
     return b;
   }
 
@@ -2572,7 +2600,8 @@
 
   /* ---------------- 绘制工具 ---------------- */
   function text(c, s, x, y, size, color, align, weight, family) {
-    c.font = (weight || '400') + ' ' + size + 'px ' + (family || '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif');
+    var sz = PHONE_BIG ? size * (size >= 26 ? 1.06 : FS) : size;
+    c.font = (weight || '400') + ' ' + sz + 'px ' + (family || '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif');
     c.fillStyle = color || '#f4efe4';
     c.textAlign = align || 'left';
     c.textBaseline = 'middle';
@@ -2599,8 +2628,23 @@
     c.lineWidth = active ? 1.8 : 1.1;
     c.stroke();
     var fs = small ? 13 : (r.h >= 54 ? 21 : 15);
-    text(c, label, r.x + r.w / 2, r.y + r.h / 2, fs,
-      disabled ? 'rgba(244,239,228,.35)' : active ? '#ffe4a8' : '#e9e2d2', 'center', active ? '600' : '400');
+    var fam = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    var col = disabled ? 'rgba(244,239,228,.35)' : active ? '#ffe4a8' : '#e9e2d2';
+    if (PHONE_BIG) {
+      fs = small ? 16 : (r.h >= 54 ? 25 : 20);
+      /* 按按钮宽度自适应收敛，字大又绝不溢出 */
+      var maxW = r.w - 12;
+      c.font = '400 ' + fs + 'px ' + fam;
+      while (c.measureText(label).width > maxW && fs > 12) {
+        fs -= 1;
+        c.font = '400 ' + fs + 'px ' + fam;
+      }
+      c.font = (active ? '600' : '400') + ' ' + fs + 'px ' + fam;
+      c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(label, r.x + r.w / 2, r.y + r.h / 2);
+      return;
+    }
+    text(c, label, r.x + r.w / 2, r.y + r.h / 2, fs, col, 'center', active ? '600' : '400');
   }
 
   /* ---------------- 绘制：顶部信息栏 / 横向卡槽 ---------------- */
@@ -2642,12 +2686,13 @@
     } else if (st.shovel) {
       tip = '铲除：点花灵移除'; tipColor = '#e8a79d';
     }
-    text(c, tip, 815, 38, 19, tipColor, 'center');
+    text(c, tip, PHONE_BIG ? 720 : 815, 38, PHONE_BIG ? 15 : 19, tipColor, 'center');
 
     var b = uiButtons();
     button(c, b.next, st.waveActive ? '交战中' : '提前召唤 +25', st.waveActive, false, false);
     button(c, b.speed, st.speed + '×', st.speed > 1, false, false);
     button(c, b.pause, st.paused ? '继续' : '暂停', st.paused, false, false);
+    button(c, b.codex, '图鉴', st.panel === 'codex', false, false);
     button(c, b.menu, '菜单', st.panel === 'menu', false, false);
   }
 
@@ -2676,12 +2721,32 @@
       c.lineWidth = sel ? 2.4 : 1.1;
       c.stroke();
 
-      c.save();
-      if (cool > 0 || !afford) c.globalAlpha = 0.76;
-      DR.drawFlower(c, f, r.x + r.w / 2, r.y + 40, 64, st.time + i * 0.3);
-      c.restore();
-      text(c, f.name, r.x + r.w / 2, r.y + 86, f.name.length >= 4 ? 16.5 : 18, '#f4efe4', 'center', '600');
-      text(c, '✦ ' + f.cost, r.x + r.w / 2, r.y + 108, 19, afford ? '#ffe6a3' : '#d98a7e', 'center', '600');
+      if (PHONE_BIG) {
+        /* 手机大字卡：图标 + 名字 + 一眼看懂的作用短标 + 星光 */
+        c.save();
+        if (cool > 0 || !afford) c.globalAlpha = 0.76;
+        DR.drawFlower(c, f, r.x + r.w / 2, r.y + 42, 70, st.time + i * 0.3);
+        c.restore();
+        var cx = r.x + r.w / 2, fam = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '600 24px ' + fam; c.fillStyle = '#f4efe4';
+        c.fillText(f.name, cx, r.y + 94);
+        var role = f.role || (f.tags && f.tags[0]) || '', rfs = 20;
+        c.font = '400 ' + rfs + 'px ' + fam;
+        while (c.measureText(role).width > r.w - 16 && rfs > 14) {
+          rfs -= 1; c.font = '400 ' + rfs + 'px ' + fam;
+        }
+        c.fillStyle = '#e8c987'; c.fillText(role, cx, r.y + 120);
+        c.font = '600 22px ' + fam; c.fillStyle = afford ? '#ffe6a3' : '#d98a7e';
+        c.fillText('✦ ' + f.cost, cx, r.y + 142);
+      } else {
+        c.save();
+        if (cool > 0 || !afford) c.globalAlpha = 0.76;
+        DR.drawFlower(c, f, r.x + r.w / 2, r.y + 40, 64, st.time + i * 0.3);
+        c.restore();
+        text(c, f.name, r.x + r.w / 2, r.y + 86, f.name.length >= 4 ? 16.5 : 18, '#f4efe4', 'center', '600');
+        text(c, '✦ ' + f.cost, r.x + r.w / 2, r.y + 108, 19, afford ? '#ffe6a3' : '#d98a7e', 'center', '600');
+      }
       if (cool > 0) {
         c.fillStyle = 'rgba(8,14,12,.74)';
         DR.rr(c, r.x, r.y, r.w, r.h, 10); c.fill();
@@ -2693,12 +2758,37 @@
       var b = uiButtons();
       button(c, b.prev, '‹', false, st.cardPage === 0, false);
       button(c, b.nextPg, '›', false, st.cardPage === pages - 1, false);
-      text(c, (st.cardPage + 1) + '/' + pages, 1308, 143, 15, '#e8c987', 'center', '600');
+      if (!PHONE_BIG) text(c, (st.cardPage + 1) + '/' + pages, 1308, 143, 15, '#e8c987', 'center', '600');
     }
 
     var b2 = uiButtons();
     button(c, b2.shovel, st.shovel ? '✓ 铲除中' : '铲除', st.shovel, false, false);
     button(c, b2.merge, st.mergeMode ? '✓ 合成中' : '合成', st.mergeMode, false, false);
+  }
+
+  /* ---------- 点卡片弹出的角色详情卡：作用 / 说明 / 用法一眼看懂，点花畦即可种下 ---------- */
+  function infoRect() { return rect(300, 326, 1000, 328); }
+  function infoCloseRect() { var r = infoRect(); return rect(r.x + r.w - 78, r.y + 16, 58, 58); }
+  function drawFlowerInfo(c) {
+    if (!st.infoFlower) return;
+    var f = D.FLOWER_MAP[st.infoFlower];
+    if (!f) return;
+    var r = infoRect();
+    c.fillStyle = 'rgba(5,11,9,.58)'; c.fillRect(0, 0, W, H);
+    panelBox(c, r.x, r.y, r.w, r.h, 18, 'rgba(14,28,23,.98)', 'rgba(232,201,135,.68)');
+    DR.drawFlower(c, f, r.x + 112, r.y + 156, 92, st.time);
+    var tx = r.x + 212, maxChars = PHONE_BIG ? 27 : 34;
+    text(c, f.name, tx, r.y + 56, 28, '#f4efe4', 'left', '600');
+    text(c, '作用：' + (f.role || (f.tags && f.tags[0]) || ''), tx, r.y + 98, 21, '#e8c987', 'left', '600');
+    text(c, '✦ ' + f.cost + ' 星光' + (f.tags && f.tags.length ? '   ·   ' + f.tags.join(' / ') : ''), tx, r.y + 132, 17, '#ffe6a3');
+    var lines = wrapCn(f.desc || '', maxChars);
+    lines.forEach(function (ln, j) { text(c, ln, tx, r.y + 168 + j * 27, 17, 'rgba(244,239,228,.92)'); });
+    var tipY = r.y + 168 + Math.min(2, lines.length) * 27 + 4;
+    if (f.tip) wrapCn('小贴士：' + f.tip, maxChars).forEach(function (ln, j) {
+      text(c, ln, tx, tipY + j * 25, 15, '#9fd9bd');
+    });
+    text(c, '点花畦即可种下 · 点 ✕ 收起', r.x + r.w / 2, r.y + r.h - 24, 15, 'rgba(232,201,135,.82)', 'center');
+    button(c, infoCloseRect(), '✕', false, false);
   }
 
   function sceneAct() {
@@ -3164,7 +3254,8 @@
       if (st.codexTab === 'flower') DR.drawFlower(c, f, x + 42, y + 56, 62, st.time + i);
       else DR.drawFoe(c, f, x + 42, y + 56, 62, st.time + i);
       text(c, f.name, x + 82, y + 44, 14, '#f4efe4', 'left', '600');
-      text(c, f.role.length > 8 ? f.role.slice(0, 8) : f.role, x + 82, y + 70, 11, 'rgba(244,239,228,.62)');
+      var rl = PHONE_BIG ? 6 : 8;
+      text(c, f.role.length > rl ? f.role.slice(0, rl) : f.role, x + 82, y + 70, 11, 'rgba(244,239,228,.62)');
       text(c, st.codexTab === 'flower' ? ('✦' + f.cost + ' · HP' + f.hp) : ('HP ' + f.hp),
         x + 82, y + 94, 10.5, '#e8c987');
     });
@@ -3366,6 +3457,7 @@
     drawField(ctx);
     drawCards(ctx);
     drawTop(ctx);
+    if (!st.panel) drawFlowerInfo(ctx);
     drawToast(ctx);
     if (st.panel === 'acts') drawActs(ctx);
     else if (st.panel === 'codex') drawCodex(ctx);
@@ -3542,26 +3634,35 @@
       return;
     }
 
+    /* 角色详情卡：点 ✕ 收起；点卡内不动；点卡外自动收起并继续正常操作 */
+    if (st.infoFlower) {
+      if (inside(p, infoCloseRect())) { st.infoFlower = null; return; }
+      if (inside(p, infoRect())) return;
+      st.infoFlower = null;
+    }
+
     var b = uiButtons();
     if (inside(p, b.speed)) { st.speed = st.speed % 3 + 1; return; }
     if (inside(p, b.pause)) { st.paused = !st.paused; return; }
+    if (inside(p, b.codex)) { st.panel = 'codex'; st.codexTab = 'flower'; st.codexPick = st.codexPick || 'dy'; return; }
     if (inside(p, b.menu)) { st.panel = 'menu'; return; }
     if (inside(p, b.prev)) { st.cardPage = Math.max(0, st.cardPage - 1); return; }
     if (inside(p, b.nextPg)) {
       st.cardPage = Math.min(Math.ceil(shownCards().length / L.perPage) - 1, st.cardPage + 1);
       return;
     }
-    if (inside(p, b.shovel)) { st.shovel = !st.shovel; st.selected = null; st.mergeMode = false; return; }
-    if (inside(p, b.merge)) { st.mergeMode = !st.mergeMode; st.mergeFirst = null; st.shovel = false; st.selected = null; return; }
+    if (inside(p, b.shovel)) { st.shovel = !st.shovel; st.selected = null; st.infoFlower = null; st.mergeMode = false; return; }
+    if (inside(p, b.merge)) { st.mergeMode = !st.mergeMode; st.mergeFirst = null; st.shovel = false; st.selected = null; st.infoFlower = null; return; }
     if (inside(p, b.next)) { if (!st.waveActive) callWave(true); return; }
 
-    // 花灵卡（只显示当前页的已解锁花灵）
+    // 花灵卡（只显示当前页的已解锁花灵）：点一下既选中又弹出大字作用卡
     var pageList = shownCards().slice(st.cardPage * L.perPage, (st.cardPage + 1) * L.perPage);
     for (var ci = 0; ci < pageList.length; ci++) {
       var cr0 = cardRect(ci);
       if (inside(p, rect(cr0.x - 3, cr0.y - 3, cr0.w + 6, cr0.h + 6))) {
         var f = pageList[ci];
         st.selected = st.selected === f.id ? null : f.id;
+        st.infoFlower = st.selected ? f.id : null;
         st.shovel = false; st.mergeMode = false; st.mergeFirst = null;
         return;
       }
@@ -3592,6 +3693,7 @@
       return;
     }
     if (st.selected) {
+      st.infoFlower = null;
       var res = placeFlower(st.selected, hc.c, hc.r, false);
       if (res && st.star < (D.FLOWER_MAP[st.selected].cost || 0)) st.selected = null;
       return;
@@ -3605,7 +3707,7 @@
   canvas.addEventListener('touchmove', function (e) { if (e.touches.length) st.hover = pt(e); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      st.selected = null; st.shovel = false; st.mergeMode = false;
+      st.selected = null; st.shovel = false; st.mergeMode = false; st.infoFlower = null;
       if (st.panel) st.panel = null;
       else if (st.screen === 'play') st.panel = 'menu';
       else if (st.screen === 'quit') { st.screen = 'title'; st.panel = null; st.paused = false; MUS.play('title'); }
