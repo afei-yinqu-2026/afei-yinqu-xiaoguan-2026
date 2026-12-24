@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#F2EAD8",
-  "theme_color": "#F7F2FA",
+  "background_color": "#F5EAD5",
+  "theme_color": "#F7F1E3",
   "categories": ["music", "entertainment", "lifestyle"],
   "prefer_related_applications": false,
   "icons": [
