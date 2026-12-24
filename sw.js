@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-1640';
+const VERSION = '2026-12-24-1645';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
@@ -40,7 +40,7 @@ self.addEventListener('activate', event => {
       return null;
     }));
     await self.clients.claim();
-    /* 通知已打开的页面自动切到新版，粉丝不用删图标、不用手动刷新 */
+    /* 通知所有已打开的页面自动切到新版，不要求任何人手动更新 */
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of cs) { try { c.postMessage({ type: 'SW_READY', v: VERSION }); } catch (e) {} }
   })());
