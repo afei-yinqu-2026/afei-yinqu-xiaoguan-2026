@@ -1,45 +1,35 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-1658';
+const VERSION = '2026-12-24-1704';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
 const CORE = [
   './manifest.json',
-  './apple-touch-icon.png',
   './icons/icon-192.png'
 ];
 
+/* 新版即刻接管，绝不等网络下载：避免旧版卡住时新版本装不上 */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    try { await self.skipWaiting(); } catch (e) {}
     const cache = await caches.open(CACHE);
-    /* 小文件先缓存，任何一个失败都不影响安装 */
     await Promise.all(CORE.map(async url => {
       try {
         const res = await fetch(new Request(url, { cache: 'no-cache' }));
         if (res && res.ok) await cache.put(url, res);
       } catch (e) {}
     }));
-    /* 页面本体较大，单独缓存；校验内容完整，避免把空白/错误页写进缓存 */
-    try {
-      const res = await fetch(new Request(INDEX, { cache: 'no-cache' }));
-      if (res && res.ok && res.type === 'basic') {
-        const txt = await res.clone().text();
-        if (txt.length > 50000 && /<\/html>/i.test(txt)) await cache.put(INDEX, res);
-      }
-    } catch (e) {}
-    /* 新版本装好即自动启用，不要求用户手动点「更新」 */
-    await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
+    try { await self.clients.claim(); } catch (e) {}
     const keys = await caches.keys();
     await Promise.all(keys.map(k => {
       if (k.indexOf('afei-shell-') === 0 && k !== CACHE) return caches.delete(k);
       return null;
     }));
-    await self.clients.claim();
     /* 通知所有已打开的页面自动切到新版，不要求任何人手动更新 */
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of cs) { try { c.postMessage({ type: 'SW_READY', v: VERSION }); } catch (e) {} }
@@ -96,20 +86,26 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 打开页面：联网优先，永远拿最新线上页并刷新缓存；只有断网才回退缓存，杜绝坏缓存导致白屏 */
+  /* 打开页面：联网优先，立刻把页面交给浏览器渲染；写缓存一律放到后台，绝不阻塞首屏 */
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
       try {
         const fresh = await fetch(req);
         if (fresh && fresh.ok && fresh.type === 'basic') {
-          try {
-            const txt = await fresh.clone().text();
-            if (txt.length > 50000 && /<\/html>/i.test(txt)) await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
-          } catch (e) {}
+          const cp = fresh.clone();
+          event.waitUntil((async () => {
+            try {
+              const txt = await cp.text();
+              if (txt.length > 50000 && /<\/html>/i.test(txt)) {
+                const cache = await caches.open(CACHE);
+                await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
+              }
+            } catch (e) {}
+          })());
         }
         return fresh;
       } catch (e) {
+        const cache = await caches.open(CACHE);
         const cached = (await cache.match(INDEX)) || (await cache.match('./'));
         return cached || offlinePage();
       }
@@ -117,7 +113,24 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 静态资源：先用缓存，同时后台更新 */
+  /* 清单与桌面图标：网络优先，保证换图标后能尽快刷新，断网才回退缓存 */
+  if (/(^|\/)manifest\.json$|\/icons\//i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type === 'basic') {
+          event.waitUntil(cache.put(req, res.clone()).catch(() => {}));
+        }
+        return res;
+      } catch (e) {
+        return (await cache.match(req, { ignoreSearch: true })) || new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  /* 其余静态资源：先用缓存，同时后台更新 */
   if (/\.(png|jpe?g|webp|svg|ico|json|css|js|woff2?)$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
