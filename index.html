@@ -3371,6 +3371,17 @@ body.bgm-active.is-home #app{padding-bottom:0}
 .bgm-now-sub{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:10.5px;color:var(--muted);letter-spacing:.6px}
 .bgm-tag{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;background:var(--chip);
   border:1px solid var(--line);color:var(--ink2);font-size:9.5px;letter-spacing:.8px}
+/* 歌词基础结构 */
+.bgm-lyric{margin:6px 0 4px;border-radius:14px;background:color-mix(in srgb,var(--chip) 72%,transparent);
+  border:1px solid var(--line);overflow:hidden}
+.bgm-lyric-hd{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.bgm-lyric-hd b{font-size:10.5px;font-weight:500;letter-spacing:1.4px;color:var(--ink2)}
+.bgm-lyric-hd em{font-size:10px;font-style:normal;color:var(--muted);letter-spacing:.4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.bgm-lyric-hd::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+  transform:rotate(45deg);margin-left:8px;flex:none;transition:transform .2s ease}
+.bgm-lyric.collapsed .bgm-lyric-hd::after{transform:rotate(-135deg)}
 .bgm-prog{padding:2px 2px 0}
 .bgm-times{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:.5px;
   font-variant-numeric:tabular-nums;margin-bottom:2px}
@@ -6767,6 +6778,86 @@ body.lk-full .lk-fx{z-index:8}
 function loadFonts(){var a=['https://miaoda.feishu.cn/fonts/css2?family=Playfair+Display:wght@500;600;700&display=swap', 'https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap'];for(var i=0;i<a.length;i++){var l=document.createElement('link');l.rel='stylesheet';l.href=a[i];l.media='print';l.onload=function(){this.media='all'};document.head.appendChild(l);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(loadFonts,2200);});else setTimeout(loadFonts,2200);
 })();</script>
+<style>
+/* 音乐盒弹层精修：细衬线、疏朗字距、轻盈线条，对齐首页「音趣小馆」气质 */
+.bgm-sheet{border-radius:30px 30px 0 0;box-shadow:0 -18px 48px -30px rgba(0,0,0,.32)}
+.bgm-grab{width:32px;height:2.5px;border-radius:2px;background:var(--line);opacity:.75}
+.bgm-head{padding:2px 20px 6px}
+.bgm-head-t{gap:3px}
+.bgm-head-t span{font-size:9px;font-weight:400;letter-spacing:3.2px;
+  color:color-mix(in srgb,var(--pl-lo) 68%,var(--ink2))}
+.bgm-head-t h3{font-family:"Afly Display","Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  font-weight:400;font-size:19px;letter-spacing:.28em;text-indent:.28em;line-height:1.35;
+  background:linear-gradient(100deg,#3A2E4E 0%,#5B4060 42%,#7A5247 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bgm-close{width:30px;height:30px;border:0;background:transparent;color:var(--muted)}
+.bgm-close svg{width:11px;height:11px}
+/* 中央：沿用官网音乐盒同源的「耳机＋声波」细线标志，收细、去色块 */
+.bgm-stage{width:100%;height:66px;margin:2px 0 0;flex:none}
+.bgm-stage::before,.bgm-stage::after{content:none;display:none}
+.bgm-stage-mark{width:198px;height:60px;display:block;margin:0 auto;
+  color:color-mix(in srgb,var(--ink) 48%,var(--gold));opacity:.9;
+  transition:color .22s ease,opacity .22s ease}
+body.bgm-playing .bgm-stage-mark{color:color-mix(in srgb,var(--ink) 34%,var(--gold));opacity:1}
+.bgm-stage-mark .bhp{stroke-width:1.35}
+.bgm-stage-mark .bhp-cup{stroke-width:1.25}
+.bgm-stage-mark .bmw{transform-box:view-box;transform-origin:50% 31.5px;
+  animation:bmBeat .94s ease-in-out infinite;animation-play-state:paused}
+.bgm-stage-mark .bmw-r{animation-delay:.18s}
+body.bgm-playing .bgm-stage-mark .bmw{animation-play-state:running}
+.bgm-now{padding:0 0 4px}
+.bgm-now-name{font-weight:400;font-size:21px;letter-spacing:3.2px;text-indent:3.2px;
+  color:color-mix(in srgb,var(--ink) 92%,var(--ink2))}
+.bgm-now-sub{font-size:10px;letter-spacing:1px;margin-top:5px}
+.bgm-track::before,.bgm-fill{height:3px;border-radius:2px}
+.bgm-knob{width:10px;height:10px;border-width:1.5px}
+.bgm-ctrls{gap:20px;padding:4px 0 2px}
+.bgm-modebtn{width:36px;height:36px}
+.bgm-modebtn svg{width:18px;height:18px}
+.bgm-skip{width:40px;height:40px}
+.bgm-skip svg{width:18px;height:18px}
+.bgm-play{width:52px;height:52px;box-shadow:0 10px 20px -12px color-mix(in srgb,var(--pl-lo) 72%,transparent)}
+.bgm-play svg{width:22px;height:22px}
+
+/* 聚焦式歌词：一次只呈现当前句，上下各一句淡出，绝不堆叠 */
+.bgm-lyric{margin:8px 0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.bgm-lyric-hd{padding:8px 2px 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.bgm-lyric-hd b{font-size:10px;font-weight:400;letter-spacing:2.4px;color:var(--ink2)}
+.bgm-lyric-hd em{font-size:9.5px;font-style:normal;letter-spacing:.6px;color:var(--muted);opacity:.85;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.bgm-lyric-hd::after{content:"";width:5px;height:5px;border-right:1px solid var(--muted);border-bottom:1px solid var(--muted);
+  transform:rotate(45deg);margin-left:8px;flex:none;transition:transform .2s ease}
+.bgm-lyric.collapsed .bgm-lyric-hd::after{transform:rotate(-135deg)}
+.bgm-lyric-stage{height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:0 20px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%)}
+.bgm-lyric.collapsed .bgm-lyric-stage{display:none}
+.bgm-lyric-line{width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:opacity .28s ease,transform .28s ease}
+.bgm-lyric-line.prev,.bgm-lyric-line.next{font-size:10.5px;height:15px;line-height:15px;letter-spacing:.7px;
+  color:var(--muted);opacity:.38}
+.bgm-lyric-line.cur{font-family:"Afly Display","Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  font-size:15.5px;height:26px;line-height:26px;font-weight:400;letter-spacing:1.6px;text-indent:1.6px;
+  color:color-mix(in srgb,var(--ink) 90%,var(--ink2));opacity:1}
+.bgm-lyric-empty{font-size:11.5px;letter-spacing:.4px;color:var(--muted)}
+.bgm-lyric-retry{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink2);font-size:10.5px;cursor:pointer}
+.bgm-lvhead b{font-weight:400;letter-spacing:2px}
+.bgm-row b{font-weight:400;letter-spacing:.6px}
+
+/* 窗口最小化后，底部导航栏上方一行小字歌词 */
+.bgm-lyric-strip{position:fixed;left:0;right:0;bottom:calc(var(--lyric-tab-h,58px) + env(safe-area-inset-bottom,0px));
+  z-index:29;display:none;align-items:center;justify-content:center;height:26px;padding:0 22px;box-sizing:border-box;
+  background:linear-gradient(to top,color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 62%,transparent) 74%,transparent 100%);
+  color:color-mix(in srgb,var(--ink2) 80%,transparent);font-size:10.5px;font-weight:400;letter-spacing:.8px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s ease}
+.bgm-lyric-strip.show{display:flex}
+.bgm-lyric-strip span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  animation:lyricFade .32s ease}
+@keyframes lyricFade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body class="is-home" data-inspector-id="html:d3b72785:11">
 <div id="bootSplash" aria-hidden="true"><div class="bs-crest"><img src="./icons/icon-192.png" alt=""></div><div class="bs-logo"><span class="bs-mark">T.</span><span class="bs-cn">阿飞</span></div><div class="bs-sub">音趣小馆</div><div class="bs-bar"><i></i></div></div>
@@ -6799,6 +6890,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </div>
 <footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.24</b><em data-ver-time>18:32</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
+<div class="bgm-lyric-strip" id="bgmLyricStrip" role="button" tabindex="0" aria-label="展开音乐盒"><span id="bgmLyricStripTxt"></span></div>
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
   <button class="tab" data-go="picker" data-tab="picker"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tmc_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="tmc_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="tmc_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="9.6" ry="1.8" fill="var(--accent)" opacity=".18"/><g transform="rotate(-17 18 19)"><path d="M16 17.6h4l-.8 10a1.25 1.25 0 0 1-2.4 0Z" fill="url(#tmc_R)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><rect x="13.4" y="4.2" width="9.2" height="13.4" rx="4.6" fill="url(#tmc_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M14.2 8h7.6M14.2 11h7.6" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round"/><rect x="12.3" y="15" width="11.4" height="2.9" rx="1.45" fill="url(#tmc_R)" stroke="var(--ic-line)" stroke-width="1.35"/><path d="M15.2 7.6c.2-.9.8-1.4 1.6-1.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.05" stroke-linecap="round"/></g><g fill="var(--accent)"><ellipse cx="29.3" cy="9.7" rx="2.15" ry="1.7" transform="rotate(-22 29.3 9.7)"/><path d="M30.75 9.1V4.4l2.9-.7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>点歌</button>
@@ -29215,6 +29307,7 @@ window.__BGM_SONGS__=[
       a.src=list[i].s;
       try{ a.currentTime=0; }catch(e){}
       paint();
+      if(window.__afeiLyric) window.__afeiLyric.load(list[i],false,a);
     }
     function loadNext(){ setSrc(pick()); }
     function playCurrent(){
@@ -29869,17 +29962,24 @@ window.__BGM_SONGS__=[
           '<div class="bgm-pv" id="bgmPlayerView">'+
             '<div class="bgm-now">'+
               '<div class="bgm-stage">'+
-                '<svg class="bgm-wave" viewBox="0 0 300 120" aria-hidden="true">'+
-                  '<path d="M8 62h22l5-3 4 6 5-17 5 29 5-23 4 12 5-7 4 4 5-2h14"/>'+
-                  '<path d="M292 62h-22l-5-3-4 6-5-17-5 29-5-23-4 12-5-7-4 4-5-2h-14"/>'+
+                '<svg class="bgm-stage-mark" viewBox="0 0 146 44" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+                  '<g class="bmw bmw-l"><path d="M4 31.5H9.5L11.2 28.8 12.9 34.4 14.6 31.2 16.4 24.6 18.2 37 20 28.2 21.8 33.6 23.4 29 25.2 21.8 27.2 40.4 29.2 29.4 30.8 32.4 32 31.5H37"/></g>'+
+                  '<g class="bmw bmw-r"><path d="M109 31.5H113.5L115.2 28.6 117 33.8 118.8 30.6 120.6 23.8 122.8 38.6 124.8 28.8 126.6 33.6 128.2 29.4 130 31.5H135L136.6 29.6 138.2 33.2 139.8 31.5H142"/></g>'+
+                  '<rect class="bhp-cup" x="45.25" y="23.8" width="11.5" height="19.5" rx="5.2"/>'+
+                  '<rect class="bhp-cup" x="89.25" y="23.8" width="11.5" height="19.5" rx="5.2"/>'+
+                  '<path class="bhp" d="M51 30V23.8a22 22 0 0 1 44 0V30"/>'+
                 '</svg>'+
-                '<span class="bgm-hp-band" aria-hidden="true"></span>'+
-                '<span class="bgm-hp-cup l" aria-hidden="true"></span>'+
-                '<span class="bgm-hp-cup r" aria-hidden="true"></span>'+
-                '<span class="bgm-vinyl big" aria-hidden="true"></span>'+
               '</div>'+
               '<div class="bgm-now-name" id="bgmName">点下方播放键开始</div>'+
               '<div class="bgm-now-sub"><span id="bgmSheetPos">共 '+list.length+' 首</span></div>'+
+            '</div>'+
+            '<div class="bgm-lyric" id="bgmLyric">'+
+              '<div class="bgm-lyric-hd" id="bgmLyricHd" role="button" tabindex="0" aria-expanded="true"><b>歌词</b><em id="bgmLyricMeta"></em></div>'+
+              '<div class="bgm-lyric-stage" id="bgmLyricStage" aria-live="polite">'+
+                '<div class="bgm-lyric-line prev" id="bgmLyricPrev"></div>'+
+                '<div class="bgm-lyric-line cur" id="bgmLyricCur"></div>'+
+                '<div class="bgm-lyric-line next" id="bgmLyricNext"></div>'+
+              '</div>'+
             '</div>'+
             '<div class="bgm-prog">'+
               '<div class="bgm-times"><span id="bgmCur">0:00</span><span id="bgmDur">--:--</span></div>'+
@@ -29945,6 +30045,221 @@ window.__BGM_SONGS__=[
       ui.addWrap=$('bgmAddWrap'); ui.addForm=$('bgmAddForm');
       ui.addName=$('bgmAddName'); ui.addUrl=$('bgmAddUrl');
       ui.listBtn=$('bgmListBtn'); ui.back=$('bgmBack');
+      ui.lyric=$('bgmLyric'); ui.lyricHd=$('bgmLyricHd'); ui.lyricMeta=$('bgmLyricMeta');
+      ui.lyricStage=$('bgmLyricStage'); ui.lyricPrev=$('bgmLyricPrev');
+      ui.lyricCur=$('bgmLyricCur'); ui.lyricNext=$('bgmLyricNext');
+      ui.strip=$('bgmLyricStrip'); ui.stripTxt=$('bgmLyricStripTxt');
+
+      /* ---------- 逐句歌词：LRCLIB 时间戳优先，魔镜兜底，进度均分补位 ---------- */
+      var LYRIC_KEY='afei_music_lyric_v2', lyricSeq=0, manualUntil=0, audioEl=null;
+      var LS={lines:[],times:[],idx:-1,artist:'',src:'',status:'none'};
+      function lyricCacheGet(name){
+        try{ var c=JSON.parse(localStorage.getItem(LYRIC_KEY)||'{}'); var v=c&&c[name];
+          if(v && v.txt && Date.now()-v.at < 30*864e5) return v; }catch(e){}
+        return null;
+      }
+      function lyricCacheSet(name,v){
+        try{ var c=JSON.parse(localStorage.getItem(LYRIC_KEY)||'{}'); if(!c||typeof c!=='object') c={};
+          c[name]={txt:v.txt,synced:v.synced||'',artist:v.artist||'',src:v.src||'',at:Date.now()};
+          localStorage.setItem(LYRIC_KEY,JSON.stringify(c)); }catch(e){}
+      }
+      function cleanLyric(s){
+        return toSimp(String(s||'')).replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+      }
+      function stripLrcTags(s){
+        return String(s||'').replace(/^\s*\[(?!\d{1,2}:\d{1,2})[^\]]*\]\s*$/gm,'');
+      }
+      function parseLrc(raw){
+        var out=[], seen={};
+        var rows=String(raw||'').replace(/\r\n?/g,'\n').split('\n');
+        for(var i=0;i<rows.length;i++){
+          var line=rows[i].trim(), re=/\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g, m, tags=[];
+          while((m=re.exec(line))!==null){
+            var ms=m[3]?Number((m[3]+'00').slice(0,3)):0;
+            tags.push(Number(m[1])*60+Number(m[2])+ms/1000);
+          }
+          if(!tags.length) continue;
+          var txt=line.replace(/\[[^\]]*\]/g,'').trim();
+          if(!txt) continue;
+          txt=toSimp(txt).slice(0,120);
+          for(var j=0;j<tags.length;j++){
+            var t=tags[j], key=t.toFixed(2);
+            if(seen[key]) continue;
+            seen[key]=1; out.push({t:t,txt:txt});
+          }
+        }
+        out.sort(function(a,b){return a.t-b.t;});
+        return out.length>=2 ? out : [];
+      }
+      function parsePlain(txt){
+        var rows=String(txt||'').split('\n'), out=[];
+        for(var i=0;i<rows.length;i++){
+          var t=rows[i].trim();
+          if(!t || /^\[[a-z]+:/i.test(t)) continue;
+          out.push(toSimp(t).slice(0,120));
+        }
+        return out;
+      }
+      function estimateTimes(lines,dur){
+        var d=(isFinite(dur)&&dur>8)?dur:180, arr=[], sum=0;
+        for(var i=0;i<lines.length;i++) sum+=Math.max(4,lines[i].length);
+        var acc=0;
+        for(var j=0;j<lines.length;j++){
+          arr.push(0.2+(acc/Math.max(1,sum))*(d-1.0));
+          acc+=Math.max(4,lines[j].length);
+        }
+        return arr;
+      }
+      function setLyricData(v){
+        var synced=parseLrc(v&&v.synced), plain=parsePlain(v&&v.txt);
+        LS.lines=synced.length?synced.map(function(x){return x.txt;}):plain;
+        LS.times=synced.length?synced.map(function(x){return x.t;}):estimateTimes(LS.lines,0);
+        LS.artist=toSimp((v&&v.artist)||''); LS.src=(v&&v.src)||''; LS.status=LS.lines.length?'ok':'empty';
+        LS.hasTimes=synced.length>0;
+        LS.idx=-1; manualUntil=0;
+        if(ui.lyricMeta) ui.lyricMeta.textContent=(LS.artist?LS.artist+' · ':'')+(LS.src==='mojim'?'魔镜歌词':'歌词');
+        syncLyric(true);
+      }
+      function updateStrip(){
+        if(!ui.strip) return;
+        var open=document.body.classList.contains('bgm-open');
+        var line=(LS.status==='ok'&&LS.idx>=0&&LS.idx<LS.lines.length)?LS.lines[LS.idx]:'';
+        var show=!open && !!line;
+        ui.strip.classList.toggle('show',show);
+        if(ui.stripTxt && ui.stripTxt.textContent!==line) ui.stripTxt.textContent=line;
+        var tb=document.querySelector('.tabbar');
+        if(tb){ document.documentElement.style.setProperty('--lyric-tab-h',tb.offsetHeight+'px'); }
+      }
+      function renderLyric(){
+        if(!ui.lyricCur) return;
+        var i=LS.idx, n=LS.lines.length;
+        ui.lyricPrev.textContent=(i>0)?LS.lines[i-1]:'';
+        ui.lyricCur.textContent=(i>=0&&i<n)?LS.lines[i]:'';
+        ui.lyricNext.textContent=(i>=0&&i<n-1)?LS.lines[i+1]:'';
+        updateStrip();
+      }
+      function syncLyric(force,audio){
+        if(audio) audioEl=audio;
+        if(LS.status!=='ok'||!LS.lines.length){ renderLyric(); return; }
+        var a=audioEl||document.querySelector('audio'), cur=a?(a.currentTime||0):0, dur=a?a.duration:0;
+        /* 无时间戳时按实际歌曲时长重新均分 */
+        if(!LS.hasTimes && isFinite(dur) && dur>8) LS.times=estimateTimes(LS.lines,dur);
+        var idx=0;
+        for(var i=0;i<LS.times.length;i++){ if(cur>=LS.times[i]-0.15) idx=i; else break; }
+        if(Date.now()<manualUntil) return;
+        if(force || idx!==LS.idx){ LS.idx=idx; renderLyric(); }
+      }
+      var lastRawSynced='';
+      function stepLyric(dir){
+        if(LS.status!=='ok'||!LS.lines.length) return;
+        var base=(LS.idx<0)?0:LS.idx;
+        LS.idx=Math.max(0,Math.min(LS.lines.length-1,base+dir));
+        manualUntil=Date.now()+10000;
+        renderLyric();
+      }
+      function paintLyric(song,state,txt,meta){
+        if(!ui.lyricCur) return;
+        ui.lyricPrev.textContent=''; ui.lyricNext.textContent='';
+        LS.status='none'; LS.idx=-1; updateStrip();
+        if(state==='none'){
+          ui.lyricCur.innerHTML='<span class="bgm-lyric-empty">点播放键开始，歌词会在这里显示</span>';
+          ui.lyricMeta.textContent=''; return;
+        }
+        if(state==='loading'){
+          ui.lyricMeta.textContent='正在找歌词…';
+          ui.lyricCur.innerHTML='<span class="bgm-lyric-empty">正在找《'+esc(song?song.n:'')+'》的歌词…</span>';
+          return;
+        }
+        if(state==='empty'){
+          ui.lyricMeta.textContent='暂无歌词';
+          ui.lyricCur.innerHTML='<span class="bgm-lyric-empty">暂时没找到《'+esc(song?song.n:'')+'》的歌词'+
+            '<button class="bgm-lyric-retry" id="bgmLyricRetry" type="button">重试</button></span>';
+          var rt=$('bgmLyricRetry');
+          if(rt) rt.addEventListener('click',function(){ loadLyricFor(song,true); });
+        }
+      }
+      function pickLrc(rs,name){
+        var a=Array.isArray(rs)?rs:[];
+        for(var i=0;i<a.length;i++){
+          if(a[i] && a[i].plainLyrics && lyricTitleMatch(a[i].trackName,name)) return a[i];
+        }
+        for(var j=0;j<a.length;j++){ if(a[j] && a[j].plainLyrics) return a[j]; }
+        return null;
+      }
+      function fetchLyricText(name,mySeq){
+        var nm=cleanSongName(name);
+        return new Promise(function(resolve){
+          var done=false;
+          function finish(v){ if(done||mySeq!==lyricSeq) return; done=true; resolve(v); }
+          setTimeout(function(){ finish(null); }, 12000);
+          /* 源一：LRCLIB（简体、带时间戳） */
+          fetch('https://lrclib.net/api/search?q='+encodeURIComponent(nm)+'&limit=20')
+            .then(function(r){ return r.ok?r.json():null; })
+            .then(function(rs){
+              var hit=pickLrc(rs,nm);
+              if(hit && hit.plainLyrics) return {txt:cleanLyric(hit.plainLyrics),synced:hit.syncedLyrics||'',artist:hit.artistName||'',src:'lrclib'};
+              /* 源二：魔镜（官网原有歌词接口） */
+              return fetch('https://mojim.org/api/v1/search?q='+encodeURIComponent(nm)+'&limit=20')
+                .then(function(r){ return r.ok?r.json():null; })
+                .then(function(js){
+                  var arr=(js&&js.results)||[], picked=null;
+                  for(var i=0;i<arr.length;i++){ if(lyricTitleMatch(arr[i].title,nm)){ picked=arr[i]; break; } }
+                  if(!picked) return null;
+                  return fetch('https://mojim.org/api/v1/song/'+picked.id)
+                    .then(function(r){ return r.ok?r.json():null; })
+                    .then(function(d){
+                      if(!d||!d.lyrics||d.lyrics.length<10) return null;
+                      return {txt:cleanLyric(d.lyrics),synced:'',artist:d.artist||'',src:'mojim'};
+                    });
+                });
+            })
+            .then(function(v){ finish(v); })
+            .catch(function(){ finish(null); });
+        });
+      }
+      function loadLyricFor(song,force,audio){
+        if(audio) audioEl=audio;
+        if(!ui.lyricCur) return;
+        var mySeq=++lyricSeq;
+        LS={lines:[],times:[],idx:-1,artist:'',src:'',status:'none'};
+        lastRawSynced=''; manualUntil=0;
+        if(!song){ paintLyric(null,'none'); return; }
+        var nm=cleanSongName(song.n);
+        var cached=force?null:lyricCacheGet(nm);
+        if(cached){ lastRawSynced=cached.synced||''; paintLyric(song,'ok'); setLyricData(cached); return; }
+        paintLyric(song,'loading');
+        fetchLyricText(nm,mySeq).then(function(v){
+          if(mySeq!==lyricSeq) return;
+          if(v){ lyricCacheSet(nm,v); lastRawSynced=v.synced||''; setLyricData(v); }
+          else paintLyric(song,'empty');
+        });
+      }
+      function toggleLyric(){
+        if(!ui.lyric) return;
+        var c=ui.lyric.classList.toggle('collapsed');
+        if(ui.lyricHd) ui.lyricHd.setAttribute('aria-expanded',c?'false':'true');
+        try{ localStorage.setItem('afei_lyric_collapsed',c?'1':'0'); }catch(e){}
+      }
+      if(ui.lyricHd){
+        ui.lyricHd.addEventListener('click',toggleLyric);
+        ui.lyricHd.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleLyric(); } });
+      }
+      if(ui.lyricStage){
+        ui.lyricStage.addEventListener('click',function(e){
+          var r=ui.lyricStage.getBoundingClientRect();
+          stepLyric((e.clientY-r.top)<r.height*0.32 ? -1 : 1);
+        });
+      }
+      if(ui.strip){
+        ui.strip.addEventListener('click',function(){
+          var pill=$('bgmPill'); if(pill) pill.click();
+        });
+        ui.strip.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ui.strip.click(); } });
+      }
+      setInterval(updateStrip,350);
+      try{ if(localStorage.getItem('afei_lyric_collapsed')==='1' && ui.lyric) ui.lyric.classList.add('collapsed'); }catch(e){}
+      window.__afeiLyric={load:loadLyricFor,tick:syncLyric,bind:function(x){audioEl=x;}};
+      paintLyric(null,'none');
 
       $('bgmClose').addEventListener('click', closeSheet);
       mask.addEventListener('click', function(e){ if(e.target===mask) closeSheet(); });
@@ -30011,6 +30326,7 @@ window.__BGM_SONGS__=[
           .finally(function(){ btn.disabled=false; btn.textContent='保存并同步给所有人'; });
       });
     }
+    window.__afeiOpenSheet=function(){ if(typeof openSheet==='function') openSheet(); };
     function openSheet(){
       if(!ui.mask) return;
       sheetOpen=true;
@@ -30023,6 +30339,7 @@ window.__BGM_SONGS__=[
       if(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music'))) syncFromGitHub(false).then(function(res){ if(res) showQualityWarn(res.low); });
       paint();
       paintProgress(true);
+      if(idx>=0 && list[idx] && window.__afeiLyric) window.__afeiLyric.load(list[idx],false,a);
     }
     function closeSheet(){
       if(!ui.mask) return;
@@ -30104,6 +30421,7 @@ window.__BGM_SONGS__=[
     a.addEventListener('ended', function(){ failN=0; advance(); });
     a.addEventListener('timeupdate', function(){
       paintProgress(false);
+      if(window.__afeiLyric) window.__afeiLyric.tick(false,a);
       if(!want || !isFinite(a.duration) || a.duration<=0) return;
       if(a.ended || a.currentTime>=a.duration-0.12) advance();
     });
@@ -30113,6 +30431,7 @@ window.__BGM_SONGS__=[
         if(ui.list){ var r=ui.list.querySelector('.bgm-row[data-bgm-i="'+idx+'"] .bgm-rdur'); if(r) r.textContent=fmtTime(a.duration); }
       }
       paintProgress(true);
+      if(window.__afeiLyric) window.__afeiLyric.tick(true,a);
     });
     a.addEventListener('play', function(){ paint(); });
     /* 真正出声后再启动渐入，避免任何机型出现“进度在走但没声音”或突然满音量 */
