@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-1225';
+const VERSION = '2026-12-24-1616';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
@@ -19,10 +19,13 @@ self.addEventListener('install', event => {
         if (res && res.ok) await cache.put(url, res);
       } catch (e) {}
     }));
-    /* 页面本体较大，单独缓存；失败也不阻塞安装 */
+    /* 页面本体较大，单独缓存；校验内容完整，避免把空白/错误页写进缓存 */
     try {
       const res = await fetch(new Request(INDEX, { cache: 'no-cache' }));
-      if (res && res.ok) await cache.put(INDEX, res);
+      if (res && res.ok && res.type === 'basic') {
+        const txt = await res.clone().text();
+        if (txt.length > 50000 && /<\/html>/i.test(txt)) await cache.put(INDEX, res);
+      }
     } catch (e) {}
   })());
 });
@@ -88,20 +91,22 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 打开页面：先用缓存秒开（新版由 sw.js 版本更新 + 提示按钮触达），没缓存时才联网 */
+  /* 打开页面：联网优先，永远拿最新线上页并刷新缓存；只有断网才回退缓存，杜绝坏缓存导致白屏 */
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const cached = (await cache.match(INDEX)) || (await cache.match('./'));
-      if (cached) return cached;
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.ok) {
-          try { await cache.put(INDEX, fresh.clone()); } catch (e) {}
+        if (fresh && fresh.ok && fresh.type === 'basic') {
+          try {
+            const txt = await fresh.clone().text();
+            if (txt.length > 50000 && /<\/html>/i.test(txt)) await cache.put(INDEX, new Response(txt, { headers: fresh.headers }));
+          } catch (e) {}
         }
         return fresh;
       } catch (e) {
-        return offlinePage();
+        const cached = (await cache.match(INDEX)) || (await cache.match('./'));
+        return cached || offlinePage();
       }
     })());
     return;
