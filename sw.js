@@ -1,5 +1,5 @@
 /* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
-const VERSION = '2026-12-24-1832';
+const VERSION = '2026-12-24-2135';
 const CACHE = 'afei-shell-' + VERSION;
 const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
@@ -36,24 +36,33 @@ async function notifyNew(v){
   } catch (e) {}
 }
 
+/* 主动联网取最新首页并写入缓存；成功返回 true */
+async function pullFresh(targetUrl){
+  try {
+    const u = new URL(targetUrl || INDEX, self.location.href);
+    u.searchParams.set('__fresh', String(Date.now()));
+    const res = await fetch(new Request(u.href, { cache: 'no-store' }));
+    if (!res || !res.ok || res.type !== 'basic') return false;
+    const txt = await res.text();
+    if (!validHtml(txt)) return false;
+    const cache = await caches.open(CACHE);
+    await cache.put(INDEX, new Response(txt, { headers: res.headers }));
+    return true;
+  } catch (e) { return false; }
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     try { await self.clients.claim(); } catch (e) {}
     const keys = await caches.keys();
-    let seed = null;
-    /* 升级时把上一版已验证过的页面迁过来，保证切版后仍然秒开，不用重新下载 */
     for (const k of keys) {
       if (k.indexOf('afei-shell-') === 0 && k !== CACHE) {
-        try {
-          const oc = await caches.open(k);
-          if (!seed) seed = (await oc.match(INDEX)) || (await oc.match('./'));
-        } catch (e) {}
         try { await caches.delete(k); } catch (e) {}
       }
     }
-    if (seed) {
-      try { const nc = await caches.open(CACHE); await nc.put(INDEX, seed.clone()); } catch (e) {}
-    }
+    /* 关键：激活即主动联网把缓存首页刷成最新版，不沿用旧 seed，
+       避免「缓存里一直是旧页 → 点更新还是旧页 → 反复弹新版本」的死循环 */
+    await pullFresh(INDEX);
     await notifyNew(VERSION);
   })());
 });
@@ -124,11 +133,31 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 打开页面：已验证过的本地页面立刻交给浏览器渲染（系统启动页秒退），
-     联网更新完全放到后台，检测到新版再自动通知页面切过去。 */
+  /* 打开页面：
+     - 主动点「立即更新」或切版通知带来的 ?__fresh / ?v 请求：强制联网取最新并写缓存，
+       绝不再把旧缓存交回去，彻底打断「点了更新还是旧页 → 反复弹新版本」的死循环；
+     - 平常打开：已验证过的本地页面立刻交给浏览器渲染（系统启动页秒退），
+       联网更新完全放到后台，检测到新版再自动通知页面切过去。 */
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
+      if (forced) {
+        try {
+          const fr = await fetch(new Request(url.href, { cache: 'no-store' }));
+          if (fr && fr.ok && fr.type === 'basic') {
+            const txt = await fr.text();
+            if (validHtml(txt)) {
+              await cache.put(INDEX, new Response(txt, { headers: fr.headers }));
+              return new Response(txt, { status: fr.status, headers: fr.headers });
+            }
+            return fr;
+          }
+        } catch (e) {}
+        const fb = (await cache.match(INDEX)) || (await cache.match('./'));
+        if (fb) return fb;
+        return offlinePage();
+      }
       let cached = (await cache.match(INDEX)) || (await cache.match('./'));
       if (cached) {
         try {
