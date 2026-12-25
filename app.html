@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 23:32"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 23:55"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9329,7 +9329,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-25 23:32";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-25 23:55";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -11376,18 +11376,26 @@ function syncFsUI(){
   var on=!!fsElement();
   if(on && !fsWasOn){
     fsSetOff(false);                                       /* 进入全屏 → 清掉“已手动关闭”标记 */
+    try{ if(typeof window.__afeiDhyjClean==='function') window.__afeiDhyjClean(); }catch(e){}
     if(fsLockWant) setTimeout(fsTryLockPortrait, 60);
     setTimeout(function(){
-      /* 浏览器不认方向锁、全屏后仍被转成横屏：提示一次替代方案 */
+      /* 浏览器不认方向锁、全屏后仍被转成横屏：再补锁一次竖屏，仍无效才提示替代方案 */
       try{
         if(fsElement() && fsLockWant && !fsIsPortraitNow()){
-          fsMarkLand();
-          var lastTip=0; try{ lastTip=Number(localStorage.getItem(KEY_FS_LANDTIP)||0); }catch(e){}
-          if(!fsLandTipShown && Date.now()-lastTip>3*86400000){
-            fsLandTipShown=true;
-            try{ localStorage.setItem(KEY_FS_LANDTIP,String(Date.now())); }catch(e){}
-            toast("这个浏览器全屏会强制横屏；已不再自动全屏，想竖屏无地址栏可在菜单里「添加到桌面」，从桌面图标打开");
-          }
+          fsTryLockPortrait();
+          setTimeout(function(){
+            try{
+              if(fsElement() && fsLockWant && !fsIsPortraitNow()){
+                fsMarkLand();
+                var lastTip=0; try{ lastTip=Number(localStorage.getItem(KEY_FS_LANDTIP)||0); }catch(e){}
+                if(!fsLandTipShown && Date.now()-lastTip>3*86400000){
+                  fsLandTipShown=true;
+                  try{ localStorage.setItem(KEY_FS_LANDTIP,String(Date.now())); }catch(e){}
+                  toast("这个浏览器全屏会强制横屏；已不再自动全屏，想竖屏无地址栏可在菜单里「添加到桌面」，从桌面图标打开");
+                }
+              }
+            }catch(e){}
+          }, 260);
         }
       }catch(e){}
     }, 750);
@@ -34138,7 +34146,21 @@ body.dhyj-on .lk-full-exit{display:none!important}
   function fsOn(){
     try{ return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement); }catch(e){ return false; }
   }
+  function inDhyj(){
+    /* 只有「蝶语花境」面板确实在显示才算在玩；隐藏地址栏 / 普通全屏浏览一律不算 */
+    try{
+      var panel = document.getElementById('dhyjPanel');
+      if(!panel || !document.body.classList.contains('dhyj-on')) return false;
+      var r = panel.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }catch(e){ return false; }
+  }
+  function ensureDhyjState(){
+    if(document.body.classList.contains('dhyj-on') && !inDhyj()) leaveDhyj();
+  }
+  window.__afeiDhyjClean = ensureDhyjState;
   function lockLandscape(){
+    if(!inDhyj()) return;
     try{
       if(screen.orientation && typeof screen.orientation.lock === 'function'){
         var p = screen.orientation.lock('landscape');
@@ -34147,7 +34169,7 @@ body.dhyj-on .lk-full-exit{display:none!important}
     }catch(e){}
   }
   function tryLandscape(){
-    if(!document.body.classList.contains('dhyj-on')) return;
+    if(!inDhyj()) return;
     try{ if(typeof window.fsLockWant !== 'undefined') window.fsLockWant = false; }catch(e){}
     if(fsOn()) lockLandscape();
   }
@@ -34156,10 +34178,8 @@ body.dhyj-on .lk-full-exit{display:none!important}
     document.body.classList.remove('dhyj-on');
     try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
     try{
-      if(fsOn() && typeof window.fsTryLockPortrait === 'function'){
-        window.fsLockWant = true;
-        window.fsTryLockPortrait();
-      }
+      if(typeof window.fsLockWant !== 'undefined') window.fsLockWant = true;
+      if(fsOn() && typeof window.fsTryLockPortrait === 'function') window.fsTryLockPortrait();
     }catch(e){}
   }
   function enterDhyj(){
@@ -34191,12 +34211,22 @@ body.dhyj-on .lk-full-exit{display:none!important}
 
   if(!fsWatching){
     fsWatching = true;
-    document.addEventListener('fullscreenchange', function(){ if(document.body.classList.contains('dhyj-on')) tryLandscape(); });
-    document.addEventListener('webkitfullscreenchange', function(){ if(document.body.classList.contains('dhyj-on')) tryLandscape(); });
+    function onFsChange(){
+      ensureDhyjState();
+      /* 隐藏地址栏 / 全屏浏览只尝试保持竖屏，绝不因全屏事件锁横屏 */
+      if(!inDhyj()){
+        try{
+          if(typeof window.fsLockWant !== 'undefined' && window.fsLockWant && typeof window.fsTryLockPortrait === 'function')
+            window.fsTryLockPortrait();
+        }catch(e){}
+      }
+    }
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     window.addEventListener('message', function(ev){
       try{
         var d = ev && ev.data;
-        if(d && d.type === 'dhyj:enter') tryLandscape();
+        if(d && d.type === 'dhyj:enter' && inDhyj()) tryLandscape();
       }catch(e){}
     });
     window.addEventListener('hashchange', function(){
