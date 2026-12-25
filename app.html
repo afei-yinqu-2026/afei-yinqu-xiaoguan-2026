@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 18:30"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 18:35"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9318,7 +9318,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-25 18:30";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-25 18:35";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -30732,7 +30732,8 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
     function ghTokSet(v){ try{ if(v) localStorage.setItem(GH_TOK_KEY,v); else localStorage.removeItem(GH_TOK_KEY); }catch(e){} }
     function ghTok(){ return ghTokGet()||_ghMem||''; }
     function canDelSong(){
-      try{ return isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music')); }catch(e){ return false; }
+      /* 仅总管理员可删除歌曲 */
+      try{ return !!(window.Admin && typeof window.Admin.isOwner==='function' && window.Admin.isOwner()); }catch(e){ return false; }
     }
     function songRepoPath(s){
       var v=String(s||'').trim();
@@ -30938,7 +30939,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       };
     }
     function askDeleteSong(song){
-      if(!canDelSong()){ try{ toast('没有音乐管理权限'); }catch(e){} return; }
+      if(!canDelSong()){ try{ toast('只有总管理员可以删除歌曲'); }catch(e){} return; }
       if(list.indexOf(song)<0) return;
       var meta=songMeta(song), tok=ghTok();
       dlgShell(
