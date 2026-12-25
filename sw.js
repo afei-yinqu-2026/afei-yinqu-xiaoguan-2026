@@ -5,6 +5,8 @@
    2) event.waitUntil 必须在 fetch 事件同步阶段调用，不能等 await 之后再调，否则会抛异常导致导航失败。
    3) 首页更新只放后台做，禁止让导航等网络；所有联网都要超时并回退缓存。
    4) 改完版本号：VERSION 与 index.html 的 <meta name="app-ver"> 必须改成同一个时间。
+   5) 子页面（listen / dhyj / dr-page）与首页共用这只离线壳：动任何一个页面，
+      都必须同时升 VERSION 与各页 app-ver；版本号变了旧缓存才会整体换新。
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
@@ -15,11 +17,15 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-25-0855';
-const CACHE = 'afei-shell-' + VERSION;
+const VERSION = '2026-12-25 09:10';
+const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
 const ROOT_URL = SCOPE;
+const INDEX_PATH = new URL(INDEX_URL).pathname;
+const ROOT_PATH = new URL(ROOT_URL).pathname;
+const SUB_RE = /\/(dhyj|dr-page|listen)\.html$/i;
+const SUB_REFRESH_GAP = 10 * 60 * 1000; /* 子页后台查新最短间隔：10 分钟，避免每次打开都重下 2MB */
 const HTML_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cache-Control': 'no-cache, no-store, must-revalidate'
@@ -40,11 +46,36 @@ function isGoodHtml(txt) {
   return true;
 }
 function isGoodSubHtml(txt) {
-  return !!txt && txt.length > 3000 && /<\/html>/i.test(txt);
+  if (!txt || txt.length < 3000) return false;
+  if (!/<\/html>/i.test(txt)) return false;
+  if (!/<body[\s>]/i.test(txt)) return false;
+  return true;
 }
 function verOf(txt) {
   const m = /<meta name="app-ver" content="([^"]+)"/.exec(txt || '');
   return m ? m[1].trim() : '';
+}
+/* 子页缓存响应：干净响应头 + 记录写入时间与页面版本，供节流与更新提示使用 */
+function subRes(txt) {
+  return new Response(txt, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'X-Afei-At': String(Date.now()),
+      'X-Afei-Ver': verOf(txt) || ''
+    }
+  });
+}
+async function notifySubUpdate(pathname, v) {
+  try {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of cs) {
+      try {
+        if (c.url && new URL(c.url).pathname === pathname) c.postMessage({ type: 'SW_SUB_UPDATE', v: v || '', url: pathname });
+      } catch (e) {}
+    }
+  } catch (e) {}
 }
 function verNewer(a, b) {
   if (!b) return true;
@@ -158,6 +189,31 @@ async function cleanCache() {
   } catch (e) {}
 }
 
+/* 把旧壳缓存里可用的子页搬到新缓存：升级瞬间即便断网，听歌页 / 游戏页也还能打开 */
+async function migrateSubs(target) {
+  try {
+    const keys = await caches.keys();
+    for (const k of keys) {
+      if (k === CACHE || k.indexOf('afei') !== 0) continue;
+      let old; try { old = await caches.open(k); } catch (e) { continue; }
+      let reqs; try { reqs = await old.keys(); } catch (e) { continue; }
+      for (const req of reqs) {
+        let u; try { u = new URL(req.url); } catch (e) { continue; }
+        if (u.origin !== self.location.origin || !SUB_RE.test(u.pathname)) continue;
+        const key = u.origin + u.pathname;
+        try {
+          if (await target.match(key)) continue;
+          const r = await old.match(req);
+          if (!r) continue;
+          let txt = '';
+          try { txt = await r.text(); } catch (e) { txt = ''; }
+          if (isGoodSubHtml(txt)) await target.put(key, subRes(txt));
+        } catch (e) {}
+      }
+    }
+  } catch (e) {}
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     try { await self.clients.claim(); } catch (e) {}
@@ -182,6 +238,8 @@ self.addEventListener('activate', event => {
         if (!have) await writeDoc(cache, migrated);
       }
     } catch (e) {}
+    /* 迁移旧壳里的子页缓存（先搬再删，升级瞬间断网也能打开听歌页/游戏页） */
+    try { const c = await caches.open(CACHE); await migrateSubs(c); } catch (e) {}
     /* 迁移完成后再清旧壳缓存 */
     try {
       const keys = await caches.keys();
@@ -200,12 +258,35 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const d = event.data || {};
+  if (d.type === 'SKIP_WAITING') {
     try { self.skipWaiting(); } catch (e) {}
+    return;
   }
+  if (d.type !== 'HELLO') return;
+  /* 页面主动问版本：优先回它自己那份缓存里登记的版本（子页后台换新后旧页面也能收到提示），
+     缓存里没有版本时回 SW 版本号 */
+  const job = (async () => {
+    let v = VERSION;
+    try {
+      const su = event.source && event.source.url;
+      if (su) {
+        const u = new URL(su);
+        if (SUB_RE.test(u.pathname)) {
+          const c = await caches.open(CACHE);
+          const hit = await c.match(u.origin + u.pathname);
+          const cv = hit && hit.headers.get('X-Afei-Ver');
+          if (cv) v = cv;
+        }
+      }
+    } catch (e) {}
+    try { if (event.source && event.source.postMessage) event.source.postMessage({ type: 'SW_READY', v: v }); } catch (e) {}
+  })();
+  try { event.waitUntil(job.catch(() => {})); } catch (e) {}
 });
 
-function offlinePage() {
+function offlinePage(hint) {
+  const tip = hint || '网络有点慢，连上后会自动带你进去；也可以点下面按钮重试。';
   return new Response(
     '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -215,9 +296,9 @@ function offlinePage() {
     '.box{max-width:310px}h1{font-size:17px;margin:0 0 8px}p{margin:0 0 18px;opacity:.78;font-size:13px}' +
     'button{height:40px;padding:0 22px;border:0;border-radius:12px;background:#D0A170;color:#2E2418;font-weight:700;font-size:13px;font-family:inherit}' +
     '</style></head><body><div class="box"><h1>正在连接音趣小馆</h1>' +
-    '<p>网络有点慢，连上后会自动带你进去；也可以点下面按钮重试。</p>' +
+    '<p>' + tip + '</p>' +
     '<button onclick="location.replace(location.pathname+\'?__fresh=\'+Date.now())">重新加载</button></div>' +
-    '<script>(function(){var K="afei_offline_retry_t";' +
+    '<script>(function(){var K="afei_offline_retry_t:"+location.pathname;' +
     'function go(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}location.replace(location.pathname+"?__fresh="+Date.now())}' +
     'window.addEventListener("online",go);' +
     'var last=0;try{last=Number(sessionStorage.getItem(K)||0)}catch(e){}' +
@@ -277,35 +358,59 @@ function handleNavigate(event, url) {
   event.waitUntil(work.then(x => x.bg).catch(() => {}));
 }
 
-/* 子页面（游戏 / 排挡 / 听歌页）：缓存优先 + 后台刷新；缓存坏了自动重取 */
+/* 子页面（游戏 / 排挡 / 听歌页）：缓存优先 + 后台查新（节流 10 分钟）；缓存坏了自动重取；
+   带 __fresh 时网络优先；拿不到任何可用内容就回退带自动重试的离线页，绝不白屏 */
 function handleSubPage(event, url) {
   const key = url.origin + url.pathname;
+  const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
   const work = (async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(key);
-    if (cached) {
-      let ok = true;
-      try { const t = await cached.clone().text(); ok = isGoodSubHtml(t); } catch (e) { ok = false; }
-      if (ok) {
-        const bg = (async () => {
-          const txt = await fetchText(key + '?__fresh=' + Date.now(), 12000);
-          if (isGoodSubHtml(txt)) { try { await cache.put(key, htmlRes(txt)); } catch (e) {} }
+    async function readCached() {
+      const hit = await cache.match(key).catch(() => null);
+      if (!hit) return null;
+      let txt = '';
+      /* 注意：读文本必须用 clone，原响应要原样返回给页面；body 被读完再返回会导致导航 ERR_FAILED */
+      try { txt = await hit.clone().text(); } catch (e) { txt = ''; }
+      if (!isGoodSubHtml(txt)) { try { await cache.delete(key); } catch (e) {} return null; }
+      return { txt: txt, res: hit };
+    }
+    async function pullFresh(timeout) {
+      const txt = await fetchText(key + '?__fresh=' + Date.now(), timeout || 9000);
+      if (!isGoodSubHtml(txt)) return null;
+      try { await cache.put(key, subRes(txt)); } catch (e) {}
+      return txt;
+    }
+    if (forced) {
+      const old = await readCached();
+      const txt = await pullFresh(5000);
+      if (txt) return { res: htmlRes(txt), bg: null };
+      if (old) return { res: old.res, bg: null };
+      return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
+    }
+    const old = await readCached();
+    if (old) {
+      let bg = null;
+      let at = 0;
+      try { at = Number(old.res.headers.get('X-Afei-At') || 0); } catch (e) {}
+      /* 旧版页面（没有更新提示脚本）不节流：升级后第一次打开就后台换新，下次进来就是新版 */
+      if (old.txt.indexOf('sub-guard.js') < 0) at = 0;
+      if (Date.now() - at > SUB_REFRESH_GAP) {
+        bg = (async () => {
+          const txt = await fetchText(key + '?__fresh=' + Date.now(), 15000);
+          if (!isGoodSubHtml(txt)) return;
+          const ov = verOf(old.txt), nv = verOf(txt);
+          if (txt === old.txt) { try { await cache.put(key, subRes(txt)); } catch (e) {} return; }
+          /* 线上 CDN 偶发旧缓存时，不拿更旧的覆盖本地更新的 */
+          if (ov && nv && Number(nv.replace(/\D/g, '')) < Number(ov.replace(/\D/g, ''))) return;
+          try { await cache.put(key, subRes(txt)); } catch (e) {}
+          if (nv && nv !== ov) await notifySubUpdate(url.pathname, nv);
         })().catch(() => {});
-        return { res: cached, bg: bg };
       }
-      try { await cache.delete(key); } catch (e) {}
+      return { res: old.res, bg: bg };
     }
-    const txt = await fetchText(key, 9000);
-    if (isGoodSubHtml(txt)) {
-      try { await cache.put(key, htmlRes(txt)); } catch (e) {}
-      return { res: htmlRes(txt), bg: null };
-    }
-    return {
-      res: htmlRes('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-        '<body style="margin:0;background:#F5EAD5;display:flex;align-items:center;justify-content:center;min-height:100vh;font:13px system-ui;color:#6b5a42;text-align:center;padding:24px">' +
-        '正在连接…<br><button onclick="location.replace(location.pathname+\'?__fresh=\'+Date.now())" style="margin-left:8px">重试</button></body>', 200),
-      bg: null
-    };
+    const txt = await pullFresh(9000);
+    if (txt) return { res: htmlRes(txt), bg: null };
+    return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
   })().catch(() => ({ res: offlinePage(), bg: null }));
   event.respondWith(work.then(x => x.res));
   event.waitUntil(work.then(x => x.bg).catch(() => {}));
@@ -399,13 +504,14 @@ self.addEventListener('fetch', event => {
   if (/\.(mp3|m4a|aac|ogg|wav|flac|mp4|webm)$/i.test(url.pathname)) return;
 
   /* 独立页面：游戏 / 排挡 / 听歌 */
-  if (/\/(dhyj|dr-page|listen)\.html$/i.test(url.pathname)) {
+  if (SUB_RE.test(url.pathname)) {
     handleSubPage(event, url);
     return;
   }
 
   if (req.mode === 'navigate') {
-    handleNavigate(event, url);
+    /* 只接管首页（/ 与 index.html）；其他路径属于站内真实 404，交还网络，别一律显示成首页 */
+    if (url.pathname === INDEX_PATH || url.pathname === ROOT_PATH) handleNavigate(event, url);
     return;
   }
 
