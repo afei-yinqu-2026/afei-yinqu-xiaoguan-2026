@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="阿飞听歌">
-<meta name="app-ver" content="2026-12-25 14:30">
+<meta name="app-ver" content="2026-12-25 17:12">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>阿飞音趣小馆 · 纯净听歌版</title>
 <style>
@@ -66,14 +66,17 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
 </style>
 <script src="./sub-guard.js" defer></script>
 <style id="dy-entry-style">
-/* 抖音入口（听歌页）：并入顶行徽标旁，小字+细音符，无框不占行 */
-.dy-inl{display:inline-flex;align-items:center;gap:3px;font-family:"Noto Serif CJK SC","Songti SC","Noto Serif SC",serif;font-weight:400;font-size:11px;letter-spacing:.6px;
-  color:var(--muted);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.dy-inl-n{width:10px;height:10px;flex:0 0 auto;color:var(--gold);opacity:.85}
-.dy-inl-a{font-style:normal;font-family:Georgia,"Times New Roman",serif;font-size:10.5px;line-height:1;letter-spacing:0;opacity:.7;margin-left:-1px}
-.dy-inl:active{color:var(--accent)}
+/* 抖音入口（听歌页）：与主站顶栏同一枚金线小章胶囊 */
+:root{--dy-ink:#6B5134;--dy-gold:#A9743A;--dy-line:rgba(160,108,50,.55);--dy-bg:rgba(255,247,232,.78)}
+.dy-inl{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 7px;border:1px solid var(--dy-line);border-radius:999px;background:var(--dy-bg);
+  font-family:"Noto Serif CJK SC","Songti SC","Noto Serif SC",serif;font-weight:400;font-size:10.5px;letter-spacing:.6px;
+  color:var(--dy-ink);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.dy-inl-n{width:12px;height:12px;flex:0 0 auto;color:var(--dy-gold);opacity:1}
+.dy-inl-n ellipse{fill:currentColor}
+.dy-inl-a{display:none}
+.dy-inl:active,.dy-inl:hover{border-color:var(--dy-gold);color:var(--dy-gold)}
 .top-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-@media(max-width:340px){.top-r{gap:5px}.top-r .dy-inl{font-size:10.5px}.top-r .dy-inl-n{width:9px;height:9px}}
+@media(max-width:340px){.top-r{gap:5px}.top-r .dy-inl{height:26px;font-size:10px;padding:0 7px;letter-spacing:.2px}.top-r .dy-inl-n{width:10px;height:10px}}
 </style>
 
 </head>
