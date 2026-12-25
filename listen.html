@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="阿飞听歌">
-<meta name="app-ver" content="2026-12-25 17:12">
+<meta name="app-ver" content="2026-12-25 17:35">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>阿飞音趣小馆 · 纯净听歌版</title>
 <style>
@@ -75,6 +75,9 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
 .dy-inl-n ellipse{fill:currentColor}
 .dy-inl-a{display:none}
 .dy-inl:active,.dy-inl:hover{border-color:var(--dy-gold);color:var(--dy-gold)}
+.dy-inl.is-live{border-color:transparent;background:linear-gradient(180deg,#8A6440,#5E4227);color:#FBF1DC}
+.dy-inl.is-live .dy-inl-n{color:#F3D38F}
+.dy-inl.is-live:hover,.dy-inl.is-live:active{color:#fff;border-color:transparent}
 .top-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 @media(max-width:340px){.top-r{gap:5px}.top-r .dy-inl{height:26px;font-size:10px;padding:0 7px;letter-spacing:.2px}.top-r .dy-inl-n{width:10px;height:10px}}
 </style>
@@ -84,7 +87,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
 <div class="wrap">
   <div class="top">
     <div class="brand"><span class="t">T.</span><span class="c">阿飞音趣小馆</span></div>
-    <span class="top-r"><span class="badge">纯净听歌版</span><a class="dy-inl" href="https://live.douyin.com/AFfly666" target="_blank" rel="noopener" aria-label="阿飞的抖音主页，开播时直达直播间"><svg class="dy-inl-n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.4V6.3l9.6-1.9v11"/><ellipse cx="6.3" cy="17.5" rx="2.7" ry="2.2"/><ellipse cx="15.9" cy="15.6" rx="2.7" ry="2.2"/></svg>抖音主页<i class="dy-inl-a" aria-hidden="true">↗</i></a></span>
+    <span class="top-r"><span class="badge">纯净听歌版</span><a class="dy-inl dy-top" id="dyTop" href="https://www.douyin.com/user/MS4wLjABAAAAdAnDNT8BJkREEY8uNGXJx2TX1_-W3dMxkiZ9p5znmb8" target="_blank" rel="noopener" data-profile="https://www.douyin.com/user/MS4wLjABAAAAdAnDNT8BJkREEY8uNGXJx2TX1_-W3dMxkiZ9p5znmb8" data-room="https://live.douyin.com/AFfly666" aria-label="阿飞的抖音主页，开播时直达直播间"><svg class="dy-inl-n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.4V6.3l9.6-1.9v11"/><ellipse cx="6.3" cy="17.5" rx="2.7" ry="2.2"/><ellipse cx="15.9" cy="15.6" rx="2.7" ry="2.2"/></svg><span>抖音主页</span><i class="dy-inl-a" aria-hidden="true">↗</i></a></span>
   </div>
   
   <div class="hero" id="hero">
@@ -265,6 +268,30 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
 
   render();
   au.src=SONGS[0].s;
+})();
+</script>
+<script id="dy-live-go">
+/* 抖音入口去向：默认他的主页；GitHub Action 每 5 分钟探测一次开播状态写入 dy-status.json，
+   正在直播时自动改为直达直播间（胶囊变成琥珀小印、字变「直播中」），没开播就回主页 */
+(function(){
+  var a=document.getElementById('dyTop'); if(!a) return;
+  var PROFILE=a.getAttribute('data-profile'), ROOM=a.getAttribute('data-room');
+  var txt=a.querySelector('span');
+  a.href=PROFILE;
+  if(!window.fetch||!PROFILE) return;
+  var ctl=window.AbortController?new AbortController():null;
+  var tm=setTimeout(function(){ if(ctl) ctl.abort(); },2600);
+  fetch('https://afei-yinqu-2026.github.io/afei-yinqu-xiaoguan-2026/dy-status.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      clearTimeout(tm);
+      var live=!!(d&&d.live===true);
+      a.href = live ? ((d&&d.room)||ROOM) : ((d&&d.profile)||PROFILE);
+      a.classList.toggle('is-live', live);
+      if(txt) txt.textContent = live ? '直播中' : '抖音主页';
+      a.setAttribute('aria-label', live ? '阿飞正在直播，点击进入直播间' : '阿飞的抖音主页，开播时直达直播间');
+    })
+    .catch(function(){ clearTimeout(tm); });
 })();
 </script>
 </body>
