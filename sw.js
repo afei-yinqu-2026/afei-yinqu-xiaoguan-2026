@@ -1,498 +1,63 @@
-/* 【维护约定 · 改这个文件前先看】
-   1) 从网络取回 HTML 后，绝不能 new Response(txt,{headers:res.headers}) 原样带出响应头：
-      GitHub Pages 会带 content-encoding: gzip，明文配 gzip 头会被浏览器判成解码失败 → 白屏。
-      一律用下方的 htmlRes() 重建响应头。
-   2) event.waitUntil 必须在 fetch 事件同步阶段调用，不能等 await 之后再调，否则会抛异常导致导航失败。
-   3) 首页更新只放后台做，禁止让导航等网络；所有联网都要超时并回退缓存。
-   4) 改完版本号：VERSION 与 index.html 的 <meta name="app-ver"> 必须改成同一个时间。
-   5) 子页面（listen / dhyj / dr-page）与首页共用这只离线壳：动任何一个页面，
-      都必须同时升 VERSION 与各页 app-ver；版本号变了旧缓存才会整体换新。
-*/
-/* 音趣小馆 · 离线壳缓存 v3
-   设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
-   - 页面响应一律自己重建（剥掉 content-encoding / content-length 等原始响应头），
-     绝不把 GitHub Pages 的 gzip 头带进已解码文本，避免 ERR_CONTENT_DECODING_FAILED 白屏；
-   - 所有网络请求都有超时，网络慢/断都立刻回退到可用缓存或离线页，绝不让浏览器空白等待；
-   - waitUntil 都在事件同步阶段登记，不会出现 InvalidStateError 导致响应失败；
-   - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
-   - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
-   只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-25 10:05';
-const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
-const SCOPE = self.registration.scope;
-const INDEX_URL = new URL('./index.html', SCOPE).href;
-const ROOT_URL = SCOPE;
-const INDEX_PATH = new URL(INDEX_URL).pathname;
-const ROOT_PATH = new URL(ROOT_URL).pathname;
-const SUB_RE = /\/(dhyj|dr-page|listen)\.html$/i;
-const SUB_REFRESH_GAP = 10 * 60 * 1000; /* 子页后台查新最短间隔：10 分钟，避免每次打开都重下 2MB */
-const HTML_HEADERS = {
-  'Content-Type': 'text/html; charset=utf-8',
-  'Cache-Control': 'no-cache, no-store, must-revalidate'
-};
+/* 音趣小馆 · 离线壳缓存（只缓存页面与图标，不碰歌曲、云端数据和联机请求） */
+const VERSION = '2026-12-25-1035';
+const CACHE = 'afei-shell-' + VERSION;
+const INDEX = './index.html';
 /* 首次安装只预热很小的一组资源；大图标与页面图片在用到时再缓存，避免首开抢带宽 */
-const CORE = ['./manifest.json', './icons/icon-192.png'];
-
-function htmlRes(text, status) {
-  return new Response(text, { status: status || 200, headers: HTML_HEADERS });
-}
-
-/* 首页有效判定：完整、够长、带版本号与主容器，挡掉半截响应 / 错误页 / 空响应 */
-function isGoodHtml(txt) {
-  if (!txt || txt.length < 50000) return false;
-  if (!/<\/html>/i.test(txt)) return false;
-  if (!/<meta name="app-ver" content="[^"]+"/.test(txt)) return false;
-  if (!/id="view"/.test(txt)) return false;
-  return true;
-}
-function isGoodSubHtml(txt) {
-  if (!txt || txt.length < 3000) return false;
-  if (!/<\/html>/i.test(txt)) return false;
-  if (!/<body[\s>]/i.test(txt)) return false;
-  return true;
-}
-function verOf(txt) {
-  const m = /<meta name="app-ver" content="([^"]+)"/.exec(txt || '');
-  return m ? m[1].trim() : '';
-}
-/* 子页缓存响应：干净响应头 + 记录写入时间与页面版本，供节流与更新提示使用 */
-function subRes(txt) {
-  return new Response(txt, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
-      'X-Afei-At': String(Date.now()),
-      'X-Afei-Ver': verOf(txt) || ''
-    }
-  });
-}
-async function notifySubUpdate(pathname, v) {
-  try {
-    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of cs) {
-      try {
-        if (c.url && new URL(c.url).pathname === pathname) c.postMessage({ type: 'SW_SUB_UPDATE', v: v || '', url: pathname });
-      } catch (e) {}
-    }
-  } catch (e) {}
-}
-function verNewer(a, b) {
-  if (!b) return true;
-  if (!a) return false;
-  return String(a) >= String(b);
-}
-
-/* 带超时的联网读取：超时返回 null，绝不挂死 */
-function fetchText(url, timeoutMs) {
-  return new Promise(resolve => {
-    let done = false, ctrl = null, timer = 0;
-    const finish = v => { if (done) return; done = true; clearTimeout(timer); resolve(v); };
-    try {
-      if (typeof AbortController === 'function') ctrl = new AbortController();
-      timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) {} finish(null); }, timeoutMs || 8000);
-      const opt = { cache: 'no-store', credentials: 'same-origin' };
-      if (ctrl) opt.signal = ctrl.signal;
-      fetch(new Request(url, opt)).then(res => {
-        if (!res || !res.ok || res.type !== 'basic') { finish(null); return; }
-        return res.text().then(txt => finish(txt));
-      }).catch(() => finish(null));
-    } catch (e) { finish(null); }
-  });
-}
-
-async function notifyNew(v) {
-  try {
-    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of cs) { try { c.postMessage({ type: 'SW_READY', v: v }); } catch (e) {} }
-  } catch (e) {}
-}
-
-/* 读缓存首页：识别并清掉坏缓存，返回纯文本避免把旧头带出去 */
-async function readDoc(cache) {
-  const keys = [INDEX_URL, ROOT_URL];
-  for (const k of keys) {
-    try {
-      const r = await cache.match(k);
-      if (!r) continue;
-      let txt = '';
-      try { txt = await r.text(); } catch (e) { txt = ''; }
-      if (isGoodHtml(txt)) return txt;
-      try { await cache.delete(k); } catch (e) {}
-    } catch (e) {}
-  }
-  return null;
-}
-/* 写缓存首页：统一存到规范地址，响应头干净（无 gzip/content-length） */
-async function writeDoc(cache, txt) {
-  try { await cache.delete(INDEX_URL); } catch (e) {}
-  try { await cache.delete(ROOT_URL); } catch (e) {}
-  await cache.put(INDEX_URL, htmlRes(txt));
-}
-/* 从任意旧壳缓存里捞一份可用首页（新 SW 激活时先迁移，避免更新瞬间断网打不开） */
-async function readDocFromAnyCache() {
-  try {
-    const keys = await caches.keys();
-    for (const k of keys) {
-      if (k === CACHE) continue;
-      if (k.indexOf('afei') !== 0) continue;
-      try {
-        const c = await caches.open(k);
-        const t = await readDoc(c);
-        if (t) return t;
-      } catch (e) {}
-    }
-  } catch (e) {}
-  return null;
-}
+const CORE = [
+  './manifest.json',
+  './apple-touch-icon.png',
+  './icons/icon-192.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    try { await self.skipWaiting(); } catch (e) {}
+    const cache = await caches.open(CACHE);
+    /* 小文件先缓存，任何一个失败都不影响安装 */
+    await Promise.all(CORE.map(async url => {
+      try {
+        const res = await fetch(new Request(url, { cache: 'no-cache' }));
+        if (res && res.ok) await cache.put(url, res);
+      } catch (e) {}
+    }));
+    /* 页面本体较大，单独缓存；失败也不阻塞安装 */
     try {
-      const cache = await caches.open(CACHE);
-      await Promise.all(CORE.map(async url => {
-        try {
-          const res = await fetch(new Request(url, { cache: 'no-cache' }));
-          if (res && res.ok) await cache.put(url, res);
-        } catch (e) {}
-      }));
+      const res = await fetch(new Request(INDEX, { cache: 'no-cache' }));
+      if (res && res.ok) await cache.put(INDEX, res);
     } catch (e) {}
   })());
 });
 
-/* 清理：同路径只留最新一份；错把 HTML 当图片存的坏缓存丢弃；不删当前缓存里的首页 */
-async function cleanCache() {
-  try {
-    const cache = await caches.open(CACHE);
-    const keys = await cache.keys();
-    const keep = new Set();
-    for (let i = keys.length - 1; i >= 0; i--) {
-      const req = keys[i];
-      let u; try { u = new URL(req.url); } catch (e) { continue; }
-      if (u.origin !== self.location.origin) { try { await cache.delete(req); } catch (e) {} continue; }
-      const path = u.pathname;
-      if (path === new URL(INDEX_URL).pathname) continue;
-      if (keep.has(path)) { try { await cache.delete(req); } catch (e) {} continue; }
-      let bad = false;
-      try {
-        const res = await cache.match(req);
-        if (!res || !res.ok) bad = true;
-        else if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(path)) {
-          const ct = String(res.headers.get('content-type') || '').toLowerCase();
-          if (ct.indexOf('image/') !== 0) bad = true;
-        }
-      } catch (e) { bad = true; }
-      if (bad) { try { await cache.delete(req); } catch (e) {} continue; }
-      keep.add(path);
-    }
-  } catch (e) {}
-}
-
-/* 把旧壳缓存里可用的子页搬到新缓存：升级瞬间即便断网，听歌页 / 游戏页也还能打开 */
-async function migrateSubs(target) {
-  try {
-    const keys = await caches.keys();
-    for (const k of keys) {
-      if (k === CACHE || k.indexOf('afei') !== 0) continue;
-      let old; try { old = await caches.open(k); } catch (e) { continue; }
-      let reqs; try { reqs = await old.keys(); } catch (e) { continue; }
-      for (const req of reqs) {
-        let u; try { u = new URL(req.url); } catch (e) { continue; }
-        if (u.origin !== self.location.origin || !SUB_RE.test(u.pathname)) continue;
-        const key = u.origin + u.pathname;
-        try {
-          if (await target.match(key)) continue;
-          const r = await old.match(req);
-          if (!r) continue;
-          let txt = '';
-          try { txt = await r.text(); } catch (e) { txt = ''; }
-          if (isGoodSubHtml(txt)) await target.put(key, subRes(txt));
-        } catch (e) {}
-      }
-    }
-  } catch (e) {}
-}
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    try { await self.clients.claim(); } catch (e) {}
-    let migrated = null;
-    try { migrated = await readDocFromAnyCache(); } catch (e) {}
-    /* 激活即主动联网拉最新首页；拉不到就先把旧版好页面搬进新缓存 */
-    let freshTxt = null;
-    try {
-      freshTxt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 8000);
-    } catch (e) {}
-    try {
-      const freshOk = isGoodHtml(freshTxt);
-      const migOk = !!migrated;
-      /* 线上 CDN 偶发旧缓存时，不让更旧的覆盖本地更新的 */
-      const useFresh = freshOk && (!migOk || verNewer(verOf(freshTxt), verOf(migrated)));
-      if (useFresh) {
-        const cache = await caches.open(CACHE);
-        await writeDoc(cache, freshTxt);
-      } else if (migOk) {
-        const cache = await caches.open(CACHE);
-        const have = await readDoc(cache);
-        if (!have) await writeDoc(cache, migrated);
-      }
-    } catch (e) {}
-    /* 迁移旧壳里的子页缓存（先搬再删，升级瞬间断网也能打开听歌页/游戏页） */
-    try { const c = await caches.open(CACHE); await migrateSubs(c); } catch (e) {}
-    /* 迁移完成后再清旧壳缓存 */
-    try {
-      const keys = await caches.keys();
-      for (const k of keys) {
-        if (k !== CACHE && k.indexOf('afei') === 0) {
-          try { await caches.delete(k); } catch (e) {}
-        }
-      }
-    } catch (e) {}
-    await cleanCache();
-    /* 通知页面时带上「实际页面版本」，避免 SW 版本号与页面不一致来回切版 */
-    const fv = verOf(isGoodHtml(freshTxt) ? freshTxt : ''), mv = verOf(migrated || '');
-    let notifyVer = (fv && mv) ? (verNewer(fv, mv) ? fv : mv) : (fv || mv || VERSION);
-    await notifyNew(notifyVer);
+    const keys = await caches.keys();
+    await Promise.all(keys.map(k => {
+      if (k.indexOf('afei-shell-') === 0 && k !== CACHE) return caches.delete(k);
+      return null;
+    }));
+    await self.clients.claim();
   })());
 });
 
 self.addEventListener('message', event => {
-  const d = event.data || {};
-  if (d.type === 'SKIP_WAITING') {
-    try { self.skipWaiting(); } catch (e) {}
-    return;
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
   }
-  if (d.type !== 'HELLO') return;
-  /* 页面主动问版本：优先回它自己那份缓存里登记的版本（子页后台换新后旧页面也能收到提示），
-     缓存里没有版本时回 SW 版本号 */
-  const job = (async () => {
-    let v = VERSION;
-    try {
-      const su = event.source && event.source.url;
-      if (su) {
-        const u = new URL(su);
-        if (SUB_RE.test(u.pathname)) {
-          const c = await caches.open(CACHE);
-          const hit = await c.match(u.origin + u.pathname);
-          const cv = hit && hit.headers.get('X-Afei-Ver');
-          if (cv) v = cv;
-        }
-      }
-    } catch (e) {}
-    try { if (event.source && event.source.postMessage) event.source.postMessage({ type: 'SW_READY', v: v }); } catch (e) {}
-  })();
-  try { event.waitUntil(job.catch(() => {})); } catch (e) {}
 });
 
-function offlinePage(hint) {
-  const tip = hint || '网络有点慢，连上后会自动带你进去；也可以点下面按钮重试。';
+function offlinePage() {
   return new Response(
     '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>音趣小馆 · 正在连接</title>' +
-    '<style>html,body{background:#F5EAD5}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;' +
-    'color:#3B352A;font:15px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;padding:24px}' +
-    '.box{max-width:310px}h1{font-size:17px;margin:0 0 8px}p{margin:0 0 18px;opacity:.78;font-size:13px}' +
+    '<title>音趣小馆 · 暂时离线</title>' +
+    '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+    'background:#F2EAD8;color:#3B352A;font:15px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;padding:24px}' +
+    '.box{max-width:300px}h1{font-size:17px;margin:0 0 8px}p{margin:0 0 18px;opacity:.78;font-size:13px}' +
     'button{height:40px;padding:0 22px;border:0;border-radius:12px;background:#D0A170;color:#2E2418;font-weight:700;font-size:13px;font-family:inherit}' +
-    '</style></head><body><div class="box"><h1>正在连接音趣小馆</h1>' +
-    '<p>' + tip + '</p>' +
-    '<button onclick="location.replace(location.pathname+\'?__fresh=\'+Date.now())">重新加载</button></div>' +
-    '<script>(function(){var K="afei_offline_retry_t:"+location.pathname;' +
-    'function go(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}location.replace(location.pathname+"?__fresh="+Date.now())}' +
-    'window.addEventListener("online",go);' +
-    'var last=0;try{last=Number(sessionStorage.getItem(K)||0)}catch(e){}' +
-    'if(!last||Date.now()-last>20000)setTimeout(go,8000);})();</script>' +
-    '</body></html>',
-    { status: 200, headers: HTML_HEADERS }
+    '</style></head><body><div class="box"><h1>现在没有网络</h1>' +
+    '<p>音趣小馆的界面可以先打开，但点歌、留言和云端数据需要联网后再看。</p>' +
+    '<button onclick="location.reload()">重新加载</button></div></body></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
-}
-
-/* 后台静默刷新首页：成功后按版本变化通知页面切版；失败保持现状 */
-async function refreshIndex(cache, oldTxt) {
-  try {
-    const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-    if (!isGoodHtml(txt)) return;
-    if (oldTxt && txt === oldTxt) return;
-    const nv = verOf(txt), ov = verOf(oldTxt);
-    /* 线上 CDN 偶发旧缓存时，不拿更旧的覆盖本地更新的 */
-    if (ov && nv && !verNewer(nv, ov)) return;
-    await writeDoc(cache, txt);
-    if (nv && nv !== ov) await notifyNew(nv);
-  } catch (e) {}
-}
-
-/* 打开首页（含 PWA 启动）：缓存优先秒开，后台再静默换成新版；全程不白屏 */
-function handleNavigate(event, url) {
-  const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
-  const work = (async () => {
-    let cache;
-    try { cache = await caches.open(CACHE); } catch (e) { return { res: offlinePage(), bg: null }; }
-    if (forced) {
-      const oldTxt = await readDoc(cache);
-      const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 5000);
-      if (isGoodHtml(txt) && verNewer(verOf(txt), verOf(oldTxt))) {
-        try { await writeDoc(cache, txt); } catch (e) {}
-        return { res: htmlRes(txt), bg: null };
-      }
-      if (oldTxt) return { res: htmlRes(oldTxt), bg: null };
-      if (isGoodHtml(txt)) {
-        try { await writeDoc(cache, txt); } catch (e) {}
-        return { res: htmlRes(txt), bg: null };
-      }
-      return { res: offlinePage(), bg: null };
-    }
-    const cachedTxt = await readDoc(cache);
-    if (cachedTxt) {
-      return { res: htmlRes(cachedTxt), bg: refreshIndex(cache, cachedTxt) };
-    }
-    const txt = await fetchText(INDEX_URL, 9000);
-    if (isGoodHtml(txt)) {
-      try { await writeDoc(cache, txt); } catch (e) {}
-      return { res: htmlRes(txt), bg: null };
-    }
-    return { res: offlinePage(), bg: null };
-  })().catch(() => ({ res: offlinePage(), bg: null }));
-
-  event.respondWith(work.then(x => x.res));
-  event.waitUntil(work.then(x => x.bg).catch(() => {}));
-}
-
-/* 子页面（游戏 / 排挡 / 听歌页）：缓存优先 + 后台查新（节流 10 分钟）；缓存坏了自动重取；
-   带 __fresh 时网络优先；拿不到任何可用内容就回退带自动重试的离线页，绝不白屏 */
-function handleSubPage(event, url) {
-  const key = url.origin + url.pathname;
-  const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
-  const work = (async () => {
-    const cache = await caches.open(CACHE);
-    async function readCached() {
-      const hit = await cache.match(key).catch(() => null);
-      if (!hit) return null;
-      let txt = '';
-      /* 注意：读文本必须用 clone，原响应要原样返回给页面；body 被读完再返回会导致导航 ERR_FAILED */
-      try { txt = await hit.clone().text(); } catch (e) { txt = ''; }
-      if (!isGoodSubHtml(txt)) { try { await cache.delete(key); } catch (e) {} return null; }
-      return { txt: txt, res: hit };
-    }
-    async function pullFresh(timeout) {
-      const txt = await fetchText(key + '?__fresh=' + Date.now(), timeout || 9000);
-      if (!isGoodSubHtml(txt)) return null;
-      try { await cache.put(key, subRes(txt)); } catch (e) {}
-      return txt;
-    }
-    if (forced) {
-      const old = await readCached();
-      const txt = await pullFresh(5000);
-      if (txt) return { res: htmlRes(txt), bg: null };
-      if (old) return { res: old.res, bg: null };
-      return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
-    }
-    const old = await readCached();
-    if (old) {
-      let bg = null;
-      let at = 0;
-      try { at = Number(old.res.headers.get('X-Afei-At') || 0); } catch (e) {}
-      /* 旧版页面（没有更新提示脚本）不节流：升级后第一次打开就后台换新，下次进来就是新版 */
-      if (old.txt.indexOf('sub-guard.js') < 0) at = 0;
-      /* 子页版本比当前离线壳旧（刚发新版）：不受 10 分钟节流限制，立刻后台换新并提示，
-         避免升级后子页还停在旧版最多十分钟 */
-      const oldVer = verOf(old.txt);
-      const outdated = !!(oldVer && VERSION && oldVer !== VERSION);
-      if (outdated || Date.now() - at > SUB_REFRESH_GAP) {
-        bg = (async () => {
-          const txt = await fetchText(key + '?__fresh=' + Date.now(), 15000);
-          if (!isGoodSubHtml(txt)) return;
-          const ov = verOf(old.txt), nv = verOf(txt);
-          if (txt === old.txt) { try { await cache.put(key, subRes(txt)); } catch (e) {} return; }
-          /* 线上 CDN 偶发旧缓存时，不拿更旧的覆盖本地更新的 */
-          if (ov && nv && Number(nv.replace(/\D/g, '')) < Number(ov.replace(/\D/g, ''))) return;
-          try { await cache.put(key, subRes(txt)); } catch (e) {}
-          if (nv && nv !== ov) await notifySubUpdate(url.pathname, nv);
-        })().catch(() => {});
-      }
-      return { res: old.res, bg: bg };
-    }
-    const txt = await pullFresh(9000);
-    if (txt) return { res: htmlRes(txt), bg: null };
-    return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
-  })().catch(() => ({ res: offlinePage(), bg: null }));
-  event.respondWith(work.then(x => x.res));
-  event.waitUntil(work.then(x => x.bg).catch(() => {}));
-}
-
-/* 清单 / 图标：网络优先（换图标能尽快生效），失败回退缓存 */
-function fetchWithTimeout(url, timeoutMs) {
-  return new Promise(resolve => {
-    let done = false, ctrl = null, timer = 0;
-    const finish = v => { if (done) return; done = true; clearTimeout(timer); resolve(v); };
-    try {
-      if (typeof AbortController === 'function') ctrl = new AbortController();
-      timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) {} finish(null); }, timeoutMs || 6000);
-      const opt = { cache: 'no-cache' };
-      if (ctrl) opt.signal = ctrl.signal;
-      fetch(new Request(url, opt)).then(res => finish(res)).catch(() => finish(null));
-    } catch (e) { finish(null); }
-  });
-}
-function handleIcon(event, req, url) {
-  const work = (async () => {
-    const cache = await caches.open(CACHE);
-    try {
-      const res = await fetchWithTimeout(req.url, 4000);
-      if (res && res.ok && res.type === 'basic') {
-        try { await cache.put(url.origin + url.pathname, res.clone()); } catch (e) {}
-        return { res: res, bg: null };
-      }
-      throw 0;
-    } catch (e) {
-      const hit = (await cache.match(req)) || (await cache.match(url.origin + url.pathname)) || (await cache.match(req, { ignoreSearch: true }));
-      return { res: hit || new Response('', { status: 404 }), bg: null };
-    }
-  })().catch(() => ({ res: new Response('', { status: 404 }), bg: null }));
-  event.respondWith(work.then(x => x.res));
-}
-
-/* 静态资源（图片/字体/样式）：有缓存直接用；没有才联网；带 __r 的重试强制绕缓存 */
-function handleStatic(event, req, url) {
-  const canon = url.origin + url.pathname;
-  const work = (async () => {
-    const cache = await caches.open(CACHE);
-    if (url.searchParams.has('__r')) {
-      try {
-        const res = await fetch(new Request(canon, { cache: 'no-cache' }));
-        if (res && res.ok && res.type === 'basic') {
-          try { await cache.put(canon, res.clone()); } catch (e) {}
-        }
-        return { res: res, bg: null };
-      } catch (e) {
-        const hit = await cache.match(canon);
-        return { res: hit || new Response('', { status: 504 }), bg: null };
-      }
-    }
-    let cached = await cache.match(canon).catch(() => null);
-    if (!cached) cached = await cache.match(req, { ignoreSearch: true }).catch(() => null);
-    if (cached) {
-      /* 图片缓存形似文本 HTML 的坏条目丢弃重取 */
-      let bad = false;
-      if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname)) {
-        const ct = String(cached.headers.get('content-type') || '').toLowerCase();
-        if (ct && ct.indexOf('image/') !== 0) bad = true;
-      }
-      if (!bad) return { res: cached, bg: null };
-      try { await cache.delete(canon); } catch (e) {}
-    }
-    try {
-      const res = await fetch(new Request(canon, { cache: 'no-cache' }));
-      if (res && res.ok && res.type === 'basic') {
-        try { await cache.put(canon, res.clone()); } catch (e) {}
-      }
-      return { res: res, bg: null };
-    } catch (e) {
-      const hit = await cache.match(req, { ignoreSearch: true }).catch(() => null);
-      return { res: hit || new Response('', { status: 504 }), bg: null };
-    }
-  })().catch(() => ({ res: new Response('', { status: 504 }), bg: null }));
-  event.respondWith(work.then(x => x.res));
 }
 
 self.addEventListener('fetch', event => {
@@ -503,28 +68,57 @@ self.addEventListener('fetch', event => {
   try { url = new URL(req.url); } catch (e) { return; }
   /* 只处理本站自己的请求：云端接口、音频、外部资源一律不拦 */
   if (url.origin !== self.location.origin) return;
-  if (/\/sw\.js$/i.test(url.pathname)) return;
   if (req.headers.has('range') || req.destination === 'audio' || req.destination === 'video') return;
   if (/\.(mp3|m4a|aac|ogg|wav|flac|mp4|webm)$/i.test(url.pathname)) return;
 
-  /* 独立页面：游戏 / 排挡 / 听歌 */
-  if (SUB_RE.test(url.pathname)) {
-    handleSubPage(event, url);
+  /* 独立游戏页：首次联网后缓存，之后秒开 */
+  if (/\/(dhyj|dr-page)\.html$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) { try { await cache.put(req, res.clone()); } catch (e) {} }
+        return res;
+      } catch (e) {
+        return new Response('<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;font:13px system-ui;color:#666">现在没有网络，打开后即可离线玩</body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    })());
     return;
   }
 
+  /* 打开页面：先用缓存秒开（新版由 sw.js 版本更新 + 提示按钮触达），没缓存时才联网 */
   if (req.mode === 'navigate') {
-    /* 只接管首页（/ 与 index.html）；其他路径属于站内真实 404，交还网络，别一律显示成首页 */
-    if (url.pathname === INDEX_PATH || url.pathname === ROOT_PATH) handleNavigate(event, url);
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = (await cache.match(INDEX)) || (await cache.match('./'));
+      if (cached) return cached;
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) {
+          try { await cache.put(INDEX, fresh.clone()); } catch (e) {}
+        }
+        return fresh;
+      } catch (e) {
+        return offlinePage();
+      }
+    })());
     return;
   }
 
-  if (/(^|\/)manifest\.json$|\/icons\//i.test(url.pathname)) {
-    handleIcon(event, req, url);
-    return;
-  }
-
-  if (/\.(png|jpe?g|webp|gif|svg|ico|json|css|js|woff2?)$/i.test(url.pathname)) {
-    handleStatic(event, req, url);
+  /* 静态资源：先用缓存，同时后台更新 */
+  if (/\.(png|jpe?g|webp|svg|ico|json|css|js|woff2?)$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      const net = fetch(req).then(async res => {
+        if (res && res.ok && res.type === 'basic') {
+          try { await cache.put(req, res.clone()); } catch (e) {}
+        }
+        return res;
+      }).catch(() => null);
+      return cached || (await net) || new Response('', { status: 504 });
+    })());
   }
 });
