@@ -7,6 +7,9 @@
    4) 改完版本号：VERSION 与 index.html 的 <meta name="app-ver"> 必须改成同一个时间。
    5) 子页面（listen / dhyj / dr-page）与首页共用这只离线壳：动任何一个页面，
       都必须同时升 VERSION 与各页 app-ver；版本号变了旧缓存才会整体换新。
+   6) 首页是两段：index.html = 极速启动壳（带 name="afei-kernel" 与 APP_SHA），
+      正文在 app.html（经 jsDelivr @固定SHA 拉取）。发版顺序：先推 app.html + sw.js，
+      拿到 commit SHA 后再改 index.html 壳里的 APP_SHA 与版本号第二次推送。
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
@@ -17,7 +20,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-25 11:48';
+const VERSION = '2026-12-25 12:24';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -45,6 +48,16 @@ function isGoodHtml(txt) {
   if (!/id="view"/.test(txt)) return false;
   return true;
 }
+/* 轻壳入口：index.html 现在是极速启动壳（几 KB），完整页面在 app.html 经 CDN 拉取。
+   壳带 name="afei-kernel" 与同样的 app-ver，SW 把它也当合法首页缓存。 */
+function isGoodShell(txt) {
+  if (!txt || txt.length < 600 || txt.length > 120000) return false;
+  if (!/<\/html>/i.test(txt)) return false;
+  if (!/name="afei-kernel"/.test(txt)) return false;
+  if (!/<meta name="app-ver" content="[^"]+"/.test(txt)) return false;
+  return true;
+}
+function isGoodPage(txt) { return isGoodHtml(txt) || isGoodShell(txt); }
 function isGoodSubHtml(txt) {
   if (!txt || txt.length < 3000) return false;
   if (!/<\/html>/i.test(txt)) return false;
@@ -117,7 +130,7 @@ async function readDoc(cache) {
       if (!r) continue;
       let txt = '';
       try { txt = await r.text(); } catch (e) { txt = ''; }
-      if (isGoodHtml(txt)) return txt;
+      if (isGoodPage(txt)) return txt;
       try { await cache.delete(k); } catch (e) {}
     } catch (e) {}
   }
@@ -225,7 +238,7 @@ self.addEventListener('activate', event => {
       freshTxt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 8000);
     } catch (e) {}
     try {
-      const freshOk = isGoodHtml(freshTxt);
+      const freshOk = isGoodPage(freshTxt);
       const migOk = !!migrated;
       /* 线上 CDN 偶发旧缓存时，不让更旧的覆盖本地更新的 */
       const useFresh = freshOk && (!migOk || verNewer(verOf(freshTxt), verOf(migrated)));
@@ -251,7 +264,7 @@ self.addEventListener('activate', event => {
     } catch (e) {}
     await cleanCache();
     /* 通知页面时带上「实际页面版本」，避免 SW 版本号与页面不一致来回切版 */
-    const fv = verOf(isGoodHtml(freshTxt) ? freshTxt : ''), mv = verOf(migrated || '');
+    const fv = verOf(isGoodPage(freshTxt) ? freshTxt : ''), mv = verOf(migrated || '');
     let notifyVer = (fv && mv) ? (verNewer(fv, mv) ? fv : mv) : (fv || mv || VERSION);
     await notifyNew(notifyVer);
   })());
@@ -312,7 +325,7 @@ function offlinePage(hint) {
 async function refreshIndex(cache, oldTxt) {
   try {
     const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-    if (!isGoodHtml(txt)) return;
+    if (!isGoodPage(txt)) return;
     if (oldTxt && txt === oldTxt) return;
     const nv = verOf(txt), ov = verOf(oldTxt);
     /* 线上 CDN 偶发旧缓存时，不拿更旧的覆盖本地更新的 */
@@ -331,12 +344,12 @@ function handleNavigate(event, url) {
     if (forced) {
       const oldTxt = await readDoc(cache);
       const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 5000);
-      if (isGoodHtml(txt) && verNewer(verOf(txt), verOf(oldTxt))) {
+      if (isGoodPage(txt) && verNewer(verOf(txt), verOf(oldTxt))) {
         try { await writeDoc(cache, txt); } catch (e) {}
         return { res: htmlRes(txt), bg: null };
       }
       if (oldTxt) return { res: htmlRes(oldTxt), bg: null };
-      if (isGoodHtml(txt)) {
+      if (isGoodPage(txt)) {
         try { await writeDoc(cache, txt); } catch (e) {}
         return { res: htmlRes(txt), bg: null };
       }
@@ -347,7 +360,7 @@ function handleNavigate(event, url) {
       return { res: htmlRes(cachedTxt), bg: refreshIndex(cache, cachedTxt) };
     }
     const txt = await fetchText(INDEX_URL, 9000);
-    if (isGoodHtml(txt)) {
+    if (isGoodPage(txt)) {
       try { await writeDoc(cache, txt); } catch (e) {}
       return { res: htmlRes(txt), bg: null };
     }
