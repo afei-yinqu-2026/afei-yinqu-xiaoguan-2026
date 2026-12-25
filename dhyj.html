@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1a17">
-<meta name="app-ver" content="2026-12-25 19:35">
+<meta name="app-ver" content="2026-12-25 23:32">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3339,7 +3339,7 @@
     var lines = [
       '一、经济与布阵',
       '· 星蕊花 / 晨露蝶菇 / 双蕊星花 / 鎏蕊蝶花持续产出「星光」，先养经济再铺火力。',
-      '· 点击上方花灵卡，再点击花畦放置；花灵随关卡逐步解锁，卡槽只显示本局可用，超过 10 株可翻页。',
+      '· 点一下上方花灵卡即切换要种的花灵，再点花畦放置；双击或长按花灵卡可查看花灵详情（图鉴）。花灵随关卡逐步解锁，卡槽只显示本局可用，超过 10 株可翻页。',
       '· 顶部「提前召唤」可跳过备战倒计时并额外获得 25 星光；每守住一波另有星光奖励。',
       '· 每路最左侧有一道「护境结界」：漏怪时自动清空该路一次，用完后该路再漏怪才会失守。',
       '· 顶部会预告下一波兵种；地形提示、音效、流畅模式、图鉴与勋章都在右上角「菜单」里。',
@@ -3417,9 +3417,61 @@
     return { x: (c.clientX - r.left) * W / r.width, y: (c.clientY - r.top) * H / r.height };
   }
 
+  /* 花灵卡手势：一下切换种植，双击或长按才弹出花灵详情卡 */
+  var cardTap = { id: null, time: 0, longTimer: 0, startX: 0, startY: 0 };
+  var CARD_DBL_MS = 280, CARD_LONG_MS = 420, CARD_MOVE_TOL = 16;
+  function clearCardLong() {
+    if (cardTap.longTimer) { clearTimeout(cardTap.longTimer); cardTap.longTimer = 0; }
+  }
+  function cardAt(p) {
+    if (st.screen !== 'play' || st.panel || st.infoFlower) return null;
+    var pageList = shownCards().slice(st.cardPage * L.perPage, (st.cardPage + 1) * L.perPage);
+    for (var ci = 0; ci < pageList.length; ci++) {
+      var cr = cardRect(ci);
+      if (inside(p, rect(cr.x - 3, cr.y - 3, cr.w + 6, cr.h + 6))) return pageList[ci];
+    }
+    return null;
+  }
+  function onCardPress(p) {
+    var f = cardAt(p);
+    if (!f) { clearCardLong(); cardTap.id = null; return false; }
+    var now = Date.now();
+    var dbl = cardTap.id === f.id && (now - cardTap.time) <= CARD_DBL_MS;
+    clearCardLong();
+    cardTap.id = f.id; cardTap.time = now;
+    cardTap.startX = p.x; cardTap.startY = p.y;
+    if (dbl) {
+      /* 双击：保持选中以便直接种下，同时弹出详情卡 */
+      st.selected = f.id;
+      st.infoFlower = f.id;
+      st.shovel = false; st.mergeMode = false; st.mergeFirst = null;
+      cardTap.id = null;
+      return true;
+    }
+    /* 单击：只切换要种植的花灵；按住不放达到阈值则弹出详情卡 */
+    st.selected = st.selected === f.id ? null : f.id;
+    st.infoFlower = null;
+    st.shovel = false; st.mergeMode = false; st.mergeFirst = null;
+    cardTap.longTimer = setTimeout(function () {
+      cardTap.longTimer = 0;
+      if (st.screen !== 'play' || st.panel || st.infoFlower) return;
+      st.selected = f.id;
+      st.infoFlower = f.id;
+      cardTap.id = null;
+    }, CARD_LONG_MS);
+    return true;
+  }
+  function onCardMove(p) {
+    if (!cardTap.longTimer) return;
+    var dx = p.x - cardTap.startX, dy = p.y - cardTap.startY;
+    if (dx * dx + dy * dy > CARD_MOVE_TOL * CARD_MOVE_TOL) clearCardLong();
+  }
+
   function onTap(p) {
     audio();
     MUS.unlock();
+    /* 花灵卡手势优先：单击切换种植，双击 / 长按看图鉴详情 */
+    if (onCardPress(p)) return;
     // 弹层优先
     if (st.panel === 'blessing') {
       st.blessingChoices.forEach(function (b, i) {
@@ -3596,18 +3648,7 @@
     if (inside(p, b.merge)) { st.mergeMode = !st.mergeMode; st.mergeFirst = null; st.shovel = false; st.selected = null; st.infoFlower = null; return; }
     if (inside(p, b.next)) { if (!st.waveActive) callWave(true); return; }
 
-    // 花灵卡（只显示当前页的已解锁花灵）：点一下既选中又弹出大字作用卡
-    var pageList = shownCards().slice(st.cardPage * L.perPage, (st.cardPage + 1) * L.perPage);
-    for (var ci = 0; ci < pageList.length; ci++) {
-      var cr0 = cardRect(ci);
-      if (inside(p, rect(cr0.x - 3, cr0.y - 3, cr0.w + 6, cr0.h + 6))) {
-        var f = pageList[ci];
-        st.selected = st.selected === f.id ? null : f.id;
-        st.infoFlower = st.selected ? f.id : null;
-        st.shovel = false; st.mergeMode = false; st.mergeFirst = null;
-        return;
-      }
-    }
+    // 花灵卡已由 onCardPress 处理
 
     // 战场格
     var hc = cellAt(p.x, p.y);
@@ -3643,9 +3684,19 @@
   }
 
   canvas.addEventListener('mousedown', function (e) { onTap(pt(e)); });
-  canvas.addEventListener('touchstart', function (e) { e.preventDefault(); onTap(pt(e)); }, { passive:false });
-  canvas.addEventListener('mousemove', function (e) { st.hover = pt(e); });
-  canvas.addEventListener('touchmove', function (e) { if (e.touches.length) st.hover = pt(e); });
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    if (e.touches.length > 1) { clearCardLong(); return; }
+    onTap(pt(e));
+  }, { passive:false });
+  canvas.addEventListener('mouseup', clearCardLong);
+  canvas.addEventListener('touchend', clearCardLong);
+  canvas.addEventListener('touchcancel', clearCardLong);
+  window.addEventListener('blur', clearCardLong);
+  canvas.addEventListener('mousemove', function (e) { var p = pt(e); st.hover = p; onCardMove(p); });
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length) { var p = pt(e); st.hover = p; onCardMove(p); }
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       st.selected = null; st.shovel = false; st.mergeMode = false; st.infoFlower = null;
