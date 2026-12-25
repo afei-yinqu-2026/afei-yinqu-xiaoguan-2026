@@ -107,7 +107,7 @@
         if (r.waiting && navigator.serviceWorker.controller) autoActivate(r.waiting);
         if (r.installing) watch(r.installing);
         r.addEventListener('updatefound', function () { watch(r.installing); });
-        try { r.update(); } catch (e) {}
+        try { var up = r.update(); if (up && up.catch) up.catch(function () {}); } catch (e) {}
         setTimeout(function () {
           try { if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'HELLO' }); } catch (e) {}
         }, 400);

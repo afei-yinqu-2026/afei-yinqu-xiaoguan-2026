@@ -33994,9 +33994,9 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
         function check(){
           if(Date.now()-lastCheck<60*1000) return;
           lastCheck=Date.now();
-          try{ r.update(); }catch(e){}
+          try{ var up=r.update(); if(up&&up.catch) up.catch(function(){}); }catch(e){}
         }
-        try{ r.update(); }catch(e){}
+        try{ var up=r.update(); if(up&&up.catch) up.catch(function(){}); }catch(e){}
         document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') check(); });
         window.addEventListener('online', check);
       }).catch(function(){});
