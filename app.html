@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 18:35"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 18:55"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -7125,12 +7125,22 @@ body.bgm-playing .bgm-orn .bgm-stage-mark{color:color-mix(in srgb,var(--ink) 30%
 .bgm-addwrap{margin:12px 2px 0}
 .bgm-addbtn{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;font-size:10px;letter-spacing:.14em;color:var(--muted)}
 .bgm-addbtn.sub{border:0;border-top:1px dashed color-mix(in srgb,var(--ink) 14%,transparent);border-radius:0;padding:10px 2px}
+.bgm-mng{flex:0 0 auto;height:28px;padding:0 12px;margin-left:2px;border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:999px;background:transparent;color:var(--ink2);font-family:var(--mb-serif);font-size:11px;letter-spacing:.12em;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.bgm-mng:active{transform:scale(.96)}
+.bgm-mng.on{border-color:transparent;background:#B84A3C;color:#FFF6E8}
+[data-theme="dark"] .bgm-mng.on{background:#C75A4A;color:#FFF8EC}
+.bgm-mngtip{display:none;margin:0 2px 8px;padding:7px 10px;border:1px dashed color-mix(in srgb,#B84A3C 30%,transparent);border-radius:9px;background:color-mix(in srgb,#B84A3C 7%,transparent);font-family:var(--mb-serif);font-size:10px;line-height:1.7;letter-spacing:.05em;color:color-mix(in srgb,#B84A3C 72%,var(--ink))}
+[data-theme="dark"] .bgm-mngtip{color:color-mix(in srgb,#E39A8C 78%,var(--ink))}
 .bgm-rowwrap{display:flex;align-items:center;gap:2px;min-width:0}
 .bgm-rowwrap>.bgm-row{flex:1 1 auto;min-width:0;width:auto}
 .bgm-rowwrap+.bgm-rowwrap .bgm-row.sep{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
-.bgm-del{flex:0 0 auto;width:34px;height:34px;padding:0;margin:0 0 0 1px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--muted);opacity:.6;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .16s ease,background .16s ease,color .16s ease}
-.bgm-del svg{width:15px;height:15px;display:block}
-.bgm-del:active{opacity:1;color:#C0453B;background:color-mix(in srgb,#C0453B 12%,transparent)}
+.bgm-del{display:none;flex:0 0 auto;height:30px;padding:0 9px 0 7px;margin:0 0 0 2px;align-items:center;justify-content:center;gap:3px;border:1px solid color-mix(in srgb,#B84A3C 38%,transparent);border-radius:999px;background:color-mix(in srgb,#B84A3C 8%,transparent);color:#B84A3C;font-family:var(--mb-serif);font-size:10.5px;letter-spacing:.08em;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .16s ease,color .16s ease}
+.bgm-list.manage .bgm-del{display:inline-flex}
+.bgm-list.manage .bgm-row{pointer-events:none}
+.bgm-list.manage .bgm-eq,.bgm-list.manage .bgm-rdur{display:none}
+.bgm-del svg{width:13px;height:13px;display:block}
+.bgm-del:active{background:#B84A3C;color:#FFF6E8}
+[data-theme="dark"] .bgm-del{color:#E39A8C;border-color:color-mix(in srgb,#E39A8C 34%,transparent);background:color-mix(in srgb,#E39A8C 10%,transparent)}
 .bgmdl-mask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(24,16,8,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .bgmdl-mask.show{display:flex}
 .bgmdl{width:100%;max-width:352px;max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px 16px 14px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ink) 42%,var(--pl-lo));background:radial-gradient(circle at 4px 4px,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1.4px) 0 0/11px 11px,var(--card);color:var(--ink);box-shadow:0 22px 60px -18px rgba(20,12,4,.5);text-align:left;font-family:var(--mb-serif);-webkit-overflow-scrolling:touch}
@@ -9318,7 +9328,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-25 18:35";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-25 18:55";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -30700,7 +30710,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
           '<span class="bgm-rdur">--:--</span>'+
         '</button>';
         rows+='<div class="bgm-rowwrap">'+row+
-          (canDel?'<button type="button" class="bgm-del" data-bgm-del="'+i+'" aria-label="删除《'+esc(list[i].n)+'》" title="从歌单和仓库删除">'+ICO_TRASH+'</button>':'')+
+          (canDel?'<button type="button" class="bgm-del" data-bgm-del="'+i+'" aria-label="删除《'+esc(list[i].n)+'》" title="从歌单和仓库删除">'+ICO_TRASH+'<span>删除</span></button>':'')+
           '</div>';
       }
       if(!hit && q){
@@ -30734,6 +30744,25 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
     function canDelSong(){
       /* 仅总管理员可删除歌曲 */
       try{ return !!(window.Admin && typeof window.Admin.isOwner==='function' && window.Admin.isOwner()); }catch(e){ return false; }
+    }
+    var manageMode=false;
+    function syncManageUI(){
+      var ok=canDelSong();
+      if(!ok) manageMode=false;
+      if(ui.mngBtn){
+        ui.mngBtn.style.display=ok?'':'none';
+        ui.mngBtn.textContent=manageMode?'完成':'管理';
+        ui.mngBtn.classList.toggle('on', manageMode);
+        ui.mngBtn.setAttribute('aria-pressed', manageMode?'true':'false');
+        ui.mngBtn.title=manageMode?'退出管理':'管理歌曲（删除）';
+      }
+      if(ui.mngTip) ui.mngTip.style.display=(ok&&manageMode)?'block':'none';
+      if(ui.list) ui.list.classList.toggle('manage', manageMode);
+    }
+    function setManageMode(on){
+      if(!canDelSong()) on=false;
+      manageMode=!!on;
+      syncManageUI();
     }
     function songRepoPath(s){
       var v=String(s||'').trim();
@@ -31429,12 +31458,14 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
               '<button class="bgm-back" id="bgmBack" type="button" aria-label="返回播放器" title="返回播放器">'+ICO_BACK+'</button>'+
               '<b>歌曲菜单</b>'+
               '<em id="bgmListhdNote">共 '+list.length+' 首</em>'+
+              '<button class="bgm-mng" id="bgmMngBtn" type="button" aria-pressed="false" title="管理歌曲（删除）" style="display:none">管理</button>'+
             '</div>'+
             '<label class="bgm-search" id="bgmSearchWrap">'+
               '<svg class="bgm-sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.3 4.3"/></svg>'+
               '<input id="bgmSearch" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜歌名，如 逆光 / Nuna" aria-label="搜索歌曲">'+
               '<button class="bgm-searchclr" id="bgmSearchClr" type="button" aria-label="清除搜索" title="清除搜索">✕</button>'+
             '</label>'+
+            '<div class="bgm-mngtip" id="bgmMngTip">管理歌曲：点右侧「删除」按钮可移除单曲（同时删除仓库里的音频备份）；点右上角「完成」退出管理。</div>'+
             '<div class="bgm-list" id="bgmList">'+rowsHTML()+'</div>'+
             '<div class="bgm-addwrap" id="bgmAddWrap" style="display:none">'+
               '<button class="bgm-addbtn" id="bgmSyncBtn" type="button">↻ 同步仓库里的歌</button>'+
@@ -31476,6 +31507,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       ui.track=$('bgmTrack'); ui.fill=$('bgmFill'); ui.knob=$('bgmKnob');
       ui.play=$('bgmPlay'); ui.prev=$('bgmPrev'); ui.next=$('bgmNext2');
       ui.list=$('bgmList'); ui.listhdNote=$('bgmListhdNote');
+      ui.mngBtn=$('bgmMngBtn'); ui.mngTip=$('bgmMngTip');
       ui.searchWrap=$('bgmSearchWrap'); ui.search=$('bgmSearch'); ui.searchClr=$('bgmSearchClr');
       ui.addWrap=$('bgmAddWrap'); ui.addForm=$('bgmAddForm');
       ui.addName=$('bgmAddName'); ui.addUrl=$('bgmAddUrl');
@@ -31772,15 +31804,16 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       ui.prev.addEventListener('click', function(){ playPrev(); });
       ui.next.addEventListener('click', function(){ skipNext(false); });
       ui.modeBtn.addEventListener('click', cycleMode);
-      if(ui.listBtn) ui.listBtn.addEventListener('click', function(){ ui.sheet.classList.add('show-list'); });
-      if(ui.back) ui.back.addEventListener('click', function(){ ui.sheet.classList.remove('show-list'); setTimeout(relayoutLyric,30); });
+      if(ui.listBtn) ui.listBtn.addEventListener('click', function(){ if(manageMode) setManageMode(false); ui.sheet.classList.add('show-list'); });
+      if(ui.back) ui.back.addEventListener('click', function(){ if(manageMode) setManageMode(false); ui.sheet.classList.remove('show-list'); setTimeout(relayoutLyric,30); });
+      if(ui.mngBtn) ui.mngBtn.addEventListener('click', function(){ if(!canDelSong()){ try{ toast('只有总管理员可以管理歌曲'); }catch(e){} return; } setManageMode(!manageMode); });
       if(ui.search) ui.search.addEventListener('input', function(){ searchQ=ui.search.value||''; applySearch(); });
       if(ui.searchClr) ui.searchClr.addEventListener('click', function(e){ e.preventDefault(); if(ui.search) ui.search.value=''; searchQ=''; applySearch(); try{ ui.search&&ui.search.focus(); }catch(err){} });
       if(ui.search) ui.search.addEventListener('keydown', function(e){
         if(e.key==='Enter'){
           e.preventDefault();
           var first=ui.list?ui.list.querySelector('.bgm-row'):null;
-          if(first){ playIndex(parseInt(first.getAttribute('data-bgm-i'),10)); ui.sheet.classList.remove('show-list'); try{ ui.search.blur(); }catch(err){} }
+          if(first && !manageMode){ playIndex(parseInt(first.getAttribute('data-bgm-i'),10)); ui.sheet.classList.remove('show-list'); try{ ui.search.blur(); }catch(err){} }
         } else if(e.key==='Escape' && ui.search.value){
           e.preventDefault(); e.stopPropagation();
           ui.search.value=''; searchQ=''; applySearch();
@@ -31793,6 +31826,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
           if(list[di]) askDeleteSong(list[di]);
           return;
         }
+        if(manageMode) return;
         var b=e.target.closest?e.target.closest('[data-bgm-i]'):null;
         if(b){ playIndex(parseInt(b.getAttribute('data-bgm-i'),10)); ui.sheet.classList.remove('show-list'); }
       });
@@ -31861,8 +31895,10 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       ui.mask.classList.add('show');
       ui.mask.setAttribute('aria-hidden','false');
       document.body.classList.add('bgm-open');
+      manageMode=false;
       if(ui.addWrap) ui.addWrap.style.display=(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music')))?'block':'none';
       if(_delRendered!==canDelSong() && ui.list){ ui.list.innerHTML=rowsHTML(); }
+      syncManageUI();
       if(!probed){ probed=true; setTimeout(probeDurations, 300); }
       if(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music'))) syncFromGitHub(false).then(function(res){ if(res) showQualityWarn(res.low); });
       paint();
@@ -31874,6 +31910,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(!ui.mask) return;
       sheetOpen=false;
       if(ui.sheet) ui.sheet.classList.remove('show-list');
+      manageMode=false; syncManageUI();
       if(searchQ || (ui.search && ui.search.value)){
         searchQ=''; if(ui.search) ui.search.value='';
         if(ui.list) ui.list.innerHTML=rowsHTML();
