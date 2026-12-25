@@ -17,7 +17,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-25 09:10';
+const VERSION = '2026-12-25 09:50';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -394,7 +394,11 @@ function handleSubPage(event, url) {
       try { at = Number(old.res.headers.get('X-Afei-At') || 0); } catch (e) {}
       /* 旧版页面（没有更新提示脚本）不节流：升级后第一次打开就后台换新，下次进来就是新版 */
       if (old.txt.indexOf('sub-guard.js') < 0) at = 0;
-      if (Date.now() - at > SUB_REFRESH_GAP) {
+      /* 子页版本比当前离线壳旧（刚发新版）：不受 10 分钟节流限制，立刻后台换新并提示，
+         避免升级后子页还停在旧版最多十分钟 */
+      const oldVer = verOf(old.txt);
+      const outdated = !!(oldVer && VERSION && oldVer !== VERSION);
+      if (outdated || Date.now() - at > SUB_REFRESH_GAP) {
         bg = (async () => {
           const txt = await fetchText(key + '?__fresh=' + Date.now(), 15000);
           if (!isGoodSubHtml(txt)) return;
