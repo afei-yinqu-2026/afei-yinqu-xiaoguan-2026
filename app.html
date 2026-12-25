@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 17:50"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-25 18:30"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -7125,7 +7125,35 @@ body.bgm-playing .bgm-orn .bgm-stage-mark{color:color-mix(in srgb,var(--ink) 30%
 .bgm-addwrap{margin:12px 2px 0}
 .bgm-addbtn{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;font-size:10px;letter-spacing:.14em;color:var(--muted)}
 .bgm-addbtn.sub{border:0;border-top:1px dashed color-mix(in srgb,var(--ink) 14%,transparent);border-radius:0;padding:10px 2px}
-.bgm-row:not(.on)+.bgm-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
+.bgm-rowwrap{display:flex;align-items:center;gap:2px;min-width:0}
+.bgm-rowwrap>.bgm-row{flex:1 1 auto;min-width:0;width:auto}
+.bgm-rowwrap+.bgm-rowwrap .bgm-row.sep{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
+.bgm-del{flex:0 0 auto;width:34px;height:34px;padding:0;margin:0 0 0 1px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--muted);opacity:.6;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .16s ease,background .16s ease,color .16s ease}
+.bgm-del svg{width:15px;height:15px;display:block}
+.bgm-del:active{opacity:1;color:#C0453B;background:color-mix(in srgb,#C0453B 12%,transparent)}
+.bgmdl-mask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(24,16,8,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.bgmdl-mask.show{display:flex}
+.bgmdl{width:100%;max-width:352px;max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px 16px 14px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ink) 42%,var(--pl-lo));background:radial-gradient(circle at 4px 4px,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1.4px) 0 0/11px 11px,var(--card);color:var(--ink);box-shadow:0 22px 60px -18px rgba(20,12,4,.5);text-align:left;font-family:var(--mb-serif);-webkit-overflow-scrolling:touch}
+.bgmdl-t{margin:0 0 8px;font-size:16px;font-weight:700;letter-spacing:.04em;line-height:1.45;color:var(--ink)}
+.bgmdl-x{margin:0 0 8px;font-size:12.5px;line-height:1.8;color:var(--ink2);letter-spacing:.02em}
+.bgmdl-x b{color:var(--ink);font-weight:600;word-break:break-all}
+.bgmdl-steps{margin:4px 0 10px;padding:0 0 0 18px;font-size:12px;line-height:1.85;color:var(--ink2)}
+.bgmdl-steps b{color:var(--ink);font-weight:600}
+.bgmdl-go{display:inline-block;margin:0 0 10px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding-bottom:1px}
+.bgmdl-in{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;letter-spacing:.02em;outline:none;-webkit-appearance:none}
+.bgmdl-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.bgmdl-chk{display:flex;align-items:center;gap:6px;margin:9px 0 2px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.bgmdl-chk input{width:15px;height:15px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+.bgmdl-note{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.7}
+.bgmdl-link{border:0;background:transparent;padding:0;margin:0;font:inherit;font-size:11px;color:var(--accent);text-decoration:underline;cursor:pointer}
+.bgmdl-err{min-height:16px;margin:6px 0 2px;font-size:11.5px;line-height:1.6;color:#C0453B;letter-spacing:.02em}
+.bgmdl-err:empty{display:none}
+.bgmdl-btns{display:flex;gap:8px;margin-top:10px}
+.bgmdl-btn{flex:1;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bgmdl-btn:active{transform:scale(.985)}
+.bgmdl-btn:disabled{opacity:.55}
+.bgmdl-btn.danger{border-color:transparent;background:#B84A3C;color:#FFF6E8}
+[data-theme="dark"] .bgmdl-btn.danger{background:#C75A4A;color:#FFF8EC}
 @media (max-width:345px){
   .bgm-head{padding-left:18px;padding-right:18px}
   .bgm-scroll{padding-left:18px;padding-right:18px}
@@ -7393,7 +7421,7 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
           <button type="button" id="btnFull" class="tm-item" aria-label="全屏查看（隐藏浏览器栏）" title="全屏查看（隐藏浏览器栏）"><span class="tm-ic" id="tmFullIc"></span><span class="tm-tx"><b id="tmFullName">全屏查看</b><small>隐藏浏览器栏</small></span></button>
           <button type="button" id="btnInstallApp" class="tm-item" aria-label="安装到桌面" title="把音趣小馆装到桌面"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 9.8 12 14.3l4.5-4.5"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/></svg></span><span class="tm-tx"><b>安装到桌面</b><small>像 App 一样全屏打开</small></span></button>
           <button type="button" id="btnShareApp" class="tm-item" aria-label="分享音趣小馆" title="把音趣小馆分享给朋友"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7 15.7 6.4M8.3 13.3l7.4 4.3"/></svg></span><span class="tm-tx"><b>分享给小蝴蝶</b><small>把音趣小馆发给朋友</small></span></button>
-          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.25</span> <span data-ver-time>17:50</span></small></span><span class="tm-ver-go">检查</span></button>
+          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.25</span> <span data-ver-time>18:30</span></small></span><span class="tm-ver-go">检查</span></button>
         </div>
       </div>
     </div>
@@ -7402,9 +7430,9 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
       <div class="butterfly-line" aria-hidden="true"><i>🦋</i><i class="b2">🦋</i><i class="b3">🦋</i><i class="b2">🦋</i><i>🦋</i></div>
     </div>
   </div>
-  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.25</b><em data-ver-time>17:50</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
+  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.25</b><em data-ver-time>18:30</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
 </div>
-<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.25</b><em data-ver-time>17:50</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
+<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.25</b><em data-ver-time>18:30</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
@@ -9290,7 +9318,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-25 17:50";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-25 18:30";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -11545,7 +11573,7 @@ var DIARY_PEN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var PIC_DIARY="./img/p30.webp";
 
 function renderHome(){
-  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.25</b><em data-ver-time>17:50</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
+  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.25</b><em data-ver-time>18:30</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
   if($("btnCoverShare")) $("btnCoverShare").onclick=function(){ $("coverShareMask").classList.add("show"); };
   if($("btnCoverDiary")) $("btnCoverDiary").onclick=function(){ location.hash="diary"; };
 }
@@ -30658,17 +30686,22 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(ui.searchWrap) ui.searchWrap.classList.toggle('hasq', !!String(searchQ||'').length);
       if(ui.listhdNote) ui.listhdNote.textContent=listNote();
     }
+    var ICO_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.6 7l.9 12.2c.06.8.7 1.3 1.4 1.3h6.2c.7 0 1.34-.5 1.4-1.3L17.4 7"/><path d="M10.2 11v5.4M13.8 11v5.4"/></svg>';
+    var _delRendered=null;
     function rowsHTML(){
-      var q=normQ(searchQ), rows='', hit=0;
+      var q=normQ(searchQ), rows='', hit=0, canDel=canDelSong(); _delRendered=canDel;
       for(var i=0;i<list.length;i++){
         if(!matchIdx(i,q)) continue;
         hit++;
-        rows+='<button type="button" class="bgm-row" data-bgm-i="'+i+'">'+
+        var row='<button type="button" class="bgm-row" data-bgm-i="'+i+'">'+
           '<span class="bgm-idx">'+(i<9?'0':'')+(i+1)+'</span>'+
           '<span class="bgm-rowt"><b>'+hlName(list[i].n,q)+'</b><em></em></span>'+
           '<span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>'+
           '<span class="bgm-rdur">--:--</span>'+
         '</button>';
+        rows+='<div class="bgm-rowwrap">'+row+
+          (canDel?'<button type="button" class="bgm-del" data-bgm-del="'+i+'" aria-label="删除《'+esc(list[i].n)+'》" title="从歌单和仓库删除">'+ICO_TRASH+'</button>':'')+
+          '</div>';
       }
       if(!hit && q){
         rows='<div class="bgm-empty"><b>没找到「'+esc(String(searchQ).trim())+'」</b>换个关键词试试，或点 ✕ 清除搜索</div>';
@@ -30687,6 +30720,248 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       ui.list.innerHTML=rowsHTML();
       updateSearchUI();
       paint();
+    }
+
+    /* ---------- 管理员删除歌曲：播放器歌单 + GitHub 仓库文件（需一次令牌授权，只存本机） ---------- */
+    var GH_REPO='afei-yinqu-2026/afei-yinqu-xiaoguan-2026';
+    var GH_API_BASE='https://api.github.com/repos/'+GH_REPO+'/';
+    var GH_TOK_KEY='afei_gh_music_token_v1';
+    var GH_TOK_URL='https://github.com/settings/personal-access-tokens/new';
+    var _ghMem='';
+    function ghTokGet(){ try{ return String(localStorage.getItem(GH_TOK_KEY)||'').trim(); }catch(e){ return ''; } }
+    function ghTokSet(v){ try{ if(v) localStorage.setItem(GH_TOK_KEY,v); else localStorage.removeItem(GH_TOK_KEY); }catch(e){} }
+    function ghTok(){ return ghTokGet()||_ghMem||''; }
+    function canDelSong(){
+      try{ return isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music')); }catch(e){ return false; }
+    }
+    function songRepoPath(s){
+      var v=String(s||'').trim();
+      if(/^(https?:\/\/|data:)/i.test(v)) return '';
+      v=v.replace(/^\.?\//,'');
+      return v;
+    }
+    function songMeta(song){
+      var s=String(song&&song.s||''), file=songRepoPath(s);
+      return {ext:!file, file:file, listen:!!(file && /^0[1-5]\.m4a$/i.test(file))};
+    }
+    function ghReq(path, method, token, body){
+      var opt={method:method||'GET',cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}};
+      if(body){ opt.headers['Content-Type']='application/json'; opt.body=JSON.stringify(body); }
+      return fetch(GH_API_BASE+path, opt).then(function(r){ return r; }, function(){ throw {code:'net'}; });
+    }
+    function ghFail(r){
+      if(r.status===401||r.status===403) return {code:'auth'};
+      return {code:'http',status:r.status};
+    }
+    function ghDeleteRepoFile(file, message, token, retried){
+      var url='contents/'+encodeURIComponent(file);
+      return ghReq(url+'?ref=main','GET',token).then(function(r){
+        if(r.status===404) return {gone:true};
+        if(!r.ok) throw ghFail(r);
+        return r.json().then(function(info){
+          if(!info||!info.sha) throw {code:'http',status:500};
+          return ghReq(url,'DELETE',token,{message:message,sha:info.sha,branch:'main'}).then(function(d){
+            if(d.status===409 && !retried) return ghDeleteRepoFile(file,message,token,true);
+            if(d.ok || d.status===404) return {gone:false};
+            throw ghFail(d);
+          });
+        });
+      });
+    }
+    function b64ToUtf8(b64){
+      var bin=atob(String(b64||'').replace(/\s+/g,''));
+      var bytes=new Uint8Array(bin.length), i;
+      for(i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      if(typeof TextDecoder!=='undefined') return new TextDecoder('utf-8').decode(bytes);
+      var out=''; for(i=0;i<bin.length;i++) out+=String.fromCharCode(bin[i]);
+      try{ return decodeURIComponent(escape(out)); }catch(e){ return out; }
+    }
+    function utf8ToB64(str){
+      var bytes=new TextEncoder().encode(String(str));
+      var bin='', CH=0x8000, i;
+      for(i=0;i<bytes.length;i+=CH) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+      return btoa(bin);
+    }
+    function ghPutRepoFile(file, content, message, token, retried){
+      var url='contents/'+encodeURIComponent(file);
+      return ghReq(url+'?ref=main','GET',token).then(function(r){
+        if(!r.ok) throw ghFail(r);
+        return r.json().then(function(info){
+          if(!info||!info.sha) throw {code:'http',status:500};
+          return ghReq(url,'PUT',token,{message:message,content:utf8ToB64(content),sha:info.sha,branch:'main'}).then(function(d){
+            if(d.status===409 && !retried) return ghPutRepoFile(file,content,message,token,true);
+            if(d.ok) return true;
+            throw ghFail(d);
+          });
+        });
+      });
+    }
+    function removeListenEntry(txt, file){
+      var m=/var SONGS=\[([\s\S]*?)\];/.exec(txt);
+      if(!m) return txt;
+      var inner=m[1], re=/\{\s*n:\s*'((?:[^'\\]|\\.)*)'\s*,\s*s:\s*'((?:[^'\\]|\\.)*)'\s*\}/g, mm, keep=[], changed=false;
+      while((mm=re.exec(inner))){
+        if(mm[2]===file){ changed=true; continue; }
+        keep.push(mm[0]);
+      }
+      if(!changed) return txt;
+      var parts=[]; for(var i=0;i<keep.length;i++) parts.push('    '+keep[i]+(i<keep.length-1?',':''));
+      return txt.replace(m[0], 'var SONGS=[\n'+parts.join('\n')+'\n  ];');
+    }
+    function ghRemoveFromListen(file, token, songName){
+      return ghReq('contents/listen.html?ref=main','GET',token).then(function(r){
+        if(r.status===404) return null;
+        if(!r.ok) throw ghFail(r);
+        return r.json().then(function(info){
+          if(!info||!info.content) return null;
+          var txt=b64ToUtf8(info.content);
+          var out=removeListenEntry(txt, file);
+          if(out===txt) return null;
+          return ghPutRepoFile('listen.html', out, '听歌页同步移除：'+songName+'（'+file+'）', token).then(function(){ return true; });
+        });
+      });
+    }
+    function cloudRemoveSong(song){
+      var s=String(song&&song.s||'');
+      return cloudGet().then(function(cur){
+        var arr=Array.isArray(cur)?cur:list.map(function(x){ return {n:x.n,s:x.s}; });
+        var out=arr.filter(function(x){ return String(x.s)!==s; });
+        if(out.length===arr.length) return true;
+        return cloudPut(out).then(function(){ return true; });
+      });
+    }
+    function removeLocalSong(song){
+      var s=String(song&&song.s||''), si=-1, i;
+      for(i=0;i<list.length;i++){ if(String(list[i].s)===s){ si=i; break; } }
+      if(si<0){ rebuildList(); return; }
+      if(idx===si){
+        try{ cancelFade(); }catch(e){}
+        want=false;
+        try{ a.pause(); }catch(e){}
+        try{ a.removeAttribute('src'); a.load(); }catch(e){}
+        idx=-1;
+      } else if(idx>si){ idx--; }
+      list.splice(si,1);
+      bag=[]; hist=[];
+      var nc={};
+      for(var k in durCache){
+        if(!Object.prototype.hasOwnProperty.call(durCache,k)) continue;
+        var ki=parseInt(k,10); if(isNaN(ki)||ki===si) continue;
+        nc[ki>si?ki-1:ki]=durCache[k];
+      }
+      durCache=nc;
+      rebuildList();
+    }
+    function ghErrText(e){
+      if(!e) return '操作没有成功，请稍后再试';
+      if(e.code==='auth') return 'GitHub 令牌无效或没有写权限（Contents 需为 Read and write）';
+      if(e.code==='net') return '连不上 GitHub，请检查网络后再试';
+      if(e.code==='http') return 'GitHub 返回 '+e.status+'，请稍后再试';
+      return e.message?String(e.message):'操作没有成功，请稍后再试';
+    }
+    var dlgMask=null, _dlgKey=null;
+    function dlgClose(){
+      if(dlgMask) dlgMask.classList.remove('show');
+      if(_dlgKey){ document.removeEventListener('keydown',_dlgKey); _dlgKey=null; }
+    }
+    function dlgOpen(){
+      if(!dlgMask){
+        dlgMask=document.createElement('div');
+        dlgMask.className='bgmdl-mask'; dlgMask.id='bgmDelMask';
+        document.body.appendChild(dlgMask);
+        dlgMask.addEventListener('click', function(e){ if(e.target===dlgMask) dlgClose(); });
+      }
+      if(!_dlgKey){
+        _dlgKey=function(e){ if(e.key==='Escape') dlgClose(); };
+        document.addEventListener('keydown',_dlgKey);
+      }
+      dlgMask.classList.add('show');
+      return dlgMask;
+    }
+    function dlgShell(inner){ var m=dlgOpen(); m.innerHTML='<div class="bgmdl" role="dialog" aria-modal="true">'+inner+'</div>'; return m; }
+    function execDelete(song, meta, token, btn, btnLabel){
+      function fail(e){
+        if(e && e.code==='auth'){
+          ghTokSet(''); _ghMem='';
+          showTokenStep(song, '令牌无效或没有写权限（Contents 需为 Read and write），请重新粘贴。');
+          return;
+        }
+        var msg=ghErrText(e);
+        if(btn){ btn.disabled=false; btn.textContent=btnLabel||'删除'; }
+        var er=document.getElementById('bmdlErr');
+        if(er) er.textContent=msg;
+        try{ toast(msg); }catch(x){}
+      }
+      var p;
+      if(meta.ext){ p=Promise.resolve(); }
+      else{
+        p=ghDeleteRepoFile(meta.file, '删除歌曲：'+song.n+'（'+meta.file+'）', token).then(function(){
+          if(meta.listen) return ghRemoveFromListen(meta.file, token, song.n);
+        });
+      }
+      p.then(function(){
+        return cloudRemoveSong(song).then(function(){ return {cloud:true}; }, function(){
+          return syncFromGitHub(true).then(function(r){ return {cloud:!!r}; }, function(){ return {cloud:false}; });
+        });
+      }).then(function(res){
+        removeLocalSong(song);
+        dlgClose();
+        try{ toast('♪ 已删除《'+song.n+'》'+(meta.ext?'':'，仓库备份已一并删除')); }catch(e){}
+        if(res && res.cloud===false) setTimeout(function(){ try{ toast('歌单同步稍有延迟，其他人刷新后会看到最新歌单'); }catch(e){} }, 1800);
+      }).catch(fail);
+    }
+    function showTokenStep(song, errMsg){
+      dlgShell(
+        '<h3 class="bgmdl-t">开启仓库删除（只需设置一次）</h3>'+
+        '<p class="bgmdl-x">删歌要同时删掉 GitHub 仓库里的音频文件，需要这台设备有一个能写仓库的 GitHub 令牌。</p>'+
+        '<ol class="bgmdl-steps">'+
+          '<li>打开 GitHub 令牌页，选 <b>Fine-grained personal access token</b></li>'+
+          '<li>Repository access：<b>Only select repositories</b> → 只勾 <b>afei-yinqu-xiaoguan-2026</b></li>'+
+          '<li>Repository permissions：<b>Contents</b> 设为 <b>Read and write</b></li>'+
+          '<li>生成后整段复制令牌，粘贴到下面</li>'+
+        '</ol>'+
+        '<a class="bgmdl-go" href="'+GH_TOK_URL+'" target="_blank" rel="noopener">打开 GitHub 令牌创建页 ↗</a>'+
+        '<input type="password" class="bgmdl-in" id="bmdlTok" placeholder="粘贴 github_pat_… 或 ghp_…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'+
+        '<label class="bgmdl-chk"><input type="checkbox" id="bmdlKeep" checked> 记住在这台设备（只存在本机浏览器里，不上传云端）</label>'+
+        '<div class="bgmdl-err" id="bmdlErr">'+esc(errMsg||'')+'</div>'+
+        '<div class="bgmdl-btns"><button type="button" class="bgmdl-btn" id="bmdlNo">取消</button>'+
+        '<button type="button" class="bgmdl-btn danger" id="bmdlOk">验证并删除</button></div>'
+      );
+      document.getElementById('bmdlNo').onclick=dlgClose;
+      document.getElementById('bmdlOk').onclick=function(){
+        var v=(document.getElementById('bmdlTok').value||'').trim(), er=document.getElementById('bmdlErr');
+        er.textContent='';
+        if(v.length<20 || /\s/.test(v)){ er.textContent='看起来没有粘贴完整，请把 GitHub 生成的令牌整段粘贴进来。'; return; }
+        if(document.getElementById('bmdlKeep').checked) ghTokSet(v); else { _ghMem=v; }
+        var b=this; b.disabled=true; b.textContent='验证并删除…';
+        execDelete(song, songMeta(song), v, b, '验证并删除');
+      };
+    }
+    function askDeleteSong(song){
+      if(!canDelSong()){ try{ toast('没有音乐管理权限'); }catch(e){} return; }
+      if(list.indexOf(song)<0) return;
+      var meta=songMeta(song), tok=ghTok();
+      dlgShell(
+        '<h3 class="bgmdl-t">删除《'+esc(song.n)+'》？</h3>'+
+        '<p class="bgmdl-x">'+(meta.ext
+          ? '这首歌是外部链接，会从播放器歌单里移除，不会动到仓库文件。'
+          : '会从播放器歌单里移除，并同时删除 GitHub 仓库里的音频备份 <b>'+esc(meta.file)+'</b>，所有访客刷新后都会消失。删除后无法恢复。')+'</p>'+
+        (meta.listen?'<p class="bgmdl-x">「纯净听歌版」听歌页里也有这首歌，会一并移除。</p>':'')+
+        (!meta.ext && tok?'<p class="bgmdl-note">本机已保存 GitHub 删除授权 · <button type="button" class="bgmdl-link" id="bmdlClr">清除本机授权</button></p>':'')+
+        '<div class="bgmdl-err" id="bmdlErr"></div>'+
+        '<div class="bgmdl-btns"><button type="button" class="bgmdl-btn" id="bmdlNo">取消</button>'+
+        (!meta.ext && !tok
+          ? '<button type="button" class="bgmdl-btn danger" id="bmdlYes">下一步</button>'
+          : '<button type="button" class="bgmdl-btn danger" id="bmdlYes">删除</button>')+
+        '</div>'
+      );
+      document.getElementById('bmdlNo').onclick=dlgClose;
+      if(document.getElementById('bmdlClr')) document.getElementById('bmdlClr').onclick=function(){ ghTokSet(''); _ghMem=''; askDeleteSong(song); };
+      document.getElementById('bmdlYes').onclick=function(){
+        if(!meta.ext && !ghTok()){ showTokenStep(song); return; }
+        var b=this, label=b.textContent; b.disabled=true; b.textContent='删除中…';
+        execDelete(song, meta, ghTok(), b, label);
+      };
     }
 
     /* ---------- 自动同步 GitHub 仓库根目录音频：管理员打开音乐盒即自动收录，歌名=文件名 ---------- */
@@ -31511,6 +31786,12 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
         }
       });
       ui.list.addEventListener('click', function(e){
+        var del=e.target.closest?e.target.closest('[data-bgm-del]'):null;
+        if(del){
+          var di=parseInt(del.getAttribute('data-bgm-del'),10);
+          if(list[di]) askDeleteSong(list[di]);
+          return;
+        }
         var b=e.target.closest?e.target.closest('[data-bgm-i]'):null;
         if(b){ playIndex(parseInt(b.getAttribute('data-bgm-i'),10)); ui.sheet.classList.remove('show-list'); }
       });
@@ -31580,12 +31861,13 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       ui.mask.setAttribute('aria-hidden','false');
       document.body.classList.add('bgm-open');
       if(ui.addWrap) ui.addWrap.style.display=(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music')))?'block':'none';
+      if(_delRendered!==canDelSong() && ui.list){ ui.list.innerHTML=rowsHTML(); }
       if(!probed){ probed=true; setTimeout(probeDurations, 300); }
       if(isAdmin() && !(typeof RBAC!=='undefined' && !RBAC.allow('music'))) syncFromGitHub(false).then(function(res){ if(res) showQualityWarn(res.low); });
       paint();
       paintProgress(true);
       if(idx>=0 && list[idx] && window.__afeiLyric) window.__afeiLyric.load(list[idx],false,a);
-      setTimeout(relayoutLyric,40);
+      setTimeout(function(){ try{ if(window.__afeiLyric&&window.__afeiLyric.relayout) window.__afeiLyric.relayout(); }catch(e){} },40);
     }
     function closeSheet(){
       if(!ui.mask) return;
@@ -31634,6 +31916,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
           var ri=parseInt(rs[i].getAttribute('data-bgm-i'),10);
           var on=(ri===idx);
           rs[i].classList.toggle('on', on);
+          rs[i].classList.toggle('sep', i>0 && !rs[i-1].classList.contains('on'));
           var sub=rs[i].querySelector('.bgm-rowt em');
           if(sub) sub.textContent=on?(playing?'正在播放':'已暂停'):'';
           var du=rs[i].querySelector('.bgm-rdur');
