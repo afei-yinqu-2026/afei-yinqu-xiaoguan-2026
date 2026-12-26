@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-26 15:32"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-26 15:36"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -6069,6 +6069,133 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
 .bd-form{padding:16px 15px 14px}
 .bd-form-head b{font-size:15px}
 .bd-empty{box-shadow:none}
+/* ===== 生日仪式增强（2026-12-26） ===== */
+/* 生日当天：全站角落淡淡生日丝带 + 金粉（不挡阅读） */
+#bdFest{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#bdFest .bdfest-corner{position:absolute;width:118px;height:118px;opacity:.5;filter:drop-shadow(0 4px 8px rgba(180,130,70,.16))}
+#bdFest .bdfest-corner svg{width:100%;height:100%;display:block}
+#bdFest .bdfest-tr{right:-8px;top:-6px;transform:rotate(8deg)}
+#bdFest .bdfest-bl{left:-8px;bottom:-6px;transform:rotate(188deg)}
+#bdFest .bdfest-dust{position:absolute;inset:0}
+#bdFest .bdfest-dust i{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#F8D98F 0%,rgba(248,217,143,0) 72%);animation:bdDust 4.8s ease-in-out infinite}
+@keyframes bdDust{0%,100%{opacity:.12;transform:translateY(0) scale(.8)}50%{opacity:.7;transform:translateY(-8px) scale(1.15)}}
+@media (max-width:420px){#bdFest .bdfest-corner{width:92px;height:92px}}
+/* 寿星本人当天：暖金生日主题 */
+html.bd-star.bd-star[data-skin]{--bg:#FBF4E4!important;--card:#FFFCF5!important;--ink:#3E2E1C!important;--ink2:#6D563A!important;--muted:#A18A69!important;--line:rgba(130,92,44,.14)!important;--shadow:0 20px 44px -32px rgba(140,96,40,.42)!important;--accent:#E7B25A!important;--accent-soft:rgba(231,178,90,.18)!important;--gold:#D9A441!important;--chip:#F8EED9!important;--anv-bg:#FBF4E4!important;--anv-bg2:#F7EDD8!important;--anv-card:#FFFCF5!important;--anv-card2:#F8EED9!important;--anv-bar:rgba(255,250,240,.92)!important;--anv-ink:#3E2E1C!important;--anv-ink2:#6D563A!important;--anv-mute:#A18A69!important;--anv-line:rgba(130,92,44,.14)!important;--anv-line2:rgba(130,92,44,.32)!important;--anv-a1:#E7B25A!important;--anv-a2:#D9A441!important;--anv-a3:#F6E3BC!important;--anv-glow:rgba(231,178,90,.18)!important;--anv-glow2:rgba(231,178,90,.12)!important;--anv-cv1:#FFFBF2!important;--anv-cv2:#F4E6CD!important;--anv-cv-glow:rgba(255,246,220,.90)!important;--anv-shadow:rgba(140,96,40,.42)!important;--anv-pk1:#A9425E!important;--anv-pk2:#D07C93!important;--anv-red:#B5452F!important}
+html.bd-star.bd-star[data-skin][data-theme="dark"]{color-scheme:dark;--bg:#171208!important;--card:#231B0E!important;--ink:#F5EAD6!important;--ink2:#D8C6A6!important;--muted:#9E8A6C!important;--line:rgba(255,226,180,.12)!important;--shadow:0 22px 50px -34px rgba(0,0,0,.95)!important;--accent:#E3B465!important;--accent-soft:rgba(227,180,101,.15)!important;--gold:#E0B76C!important;--chip:#2A2112!important;--anv-bg:#171208!important;--anv-bg2:#1F180B!important;--anv-card:#231B0E!important;--anv-card2:#2A2112!important;--anv-bar:rgba(24,18,10,.92)!important;--anv-ink:#F5EAD6!important;--anv-ink2:#D8C6A6!important;--anv-mute:#9E8A6C!important;--anv-line:rgba(255,226,180,.12)!important;--anv-line2:rgba(255,226,180,.28)!important;--anv-a1:#E3B465!important;--anv-a2:#E0B76C!important;--anv-a3:#F2DDB4!important;--anv-glow:rgba(227,180,101,.15)!important;--anv-glow2:rgba(227,180,101,.10)!important;--anv-cv1:#2A2112!important;--anv-cv2:#120C05!important;--anv-cv-glow:rgba(227,180,101,.25)!important;--anv-shadow:rgba(0,0,0,.75)!important;--anv-pk1:#A9425E!important;--anv-pk2:#D07C93!important;--anv-red:#B5452F!important}
+/* 寿星专属开场 */
+.bdsi{position:fixed;inset:0;z-index:9960;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(90% 60% at 50% 0%,rgba(255,240,214,.97),rgba(252,231,214,.96) 52%,rgba(250,222,210,.97));opacity:0;transition:opacity .35s ease;overflow:hidden}
+.bdsi.in{opacity:1}
+.bdsi.out{opacity:0}
+.bdsi-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bdsi-conf i{position:absolute;left:var(--x);top:-14px;width:7px;height:11px;border-radius:2px;background:var(--c);opacity:.85;animation:bdConfFall var(--dur) linear var(--d) infinite}
+@keyframes bdConfFall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(26px,108vh,0) rotate(540deg)}}
+.bdsi-card{position:relative;z-index:2;width:100%;max-width:350px;padding:20px 18px 18px;border-radius:26px;text-align:center;background:linear-gradient(170deg,#FFFDF7,#FFF6E4 60%,#FBE9CE);border:1px solid rgba(214,170,98,.55);box-shadow:0 30px 70px -24px rgba(120,80,30,.45),inset 0 1px 0 rgba(255,255,255,.9);animation:bdsiPop .55s cubic-bezier(.2,.8,.24,1) both}
+@keyframes bdsiPop{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.bdsi-kicker{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:11px;letter-spacing:3px;color:#B48A6A}
+.bdsi-crown{width:44px;margin:4px auto 2px}
+.bdsi-crown svg{width:100%;height:auto;display:block}
+.bdsi-title{margin:4px 0 4px;font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-size:clamp(20px,6vw,26px);font-weight:400;letter-spacing:.08em;color:#8C5640}
+.bdsi-sub{margin:0;font-size:11px;letter-spacing:1.6px;color:#AD8262}
+.bdsi-art{position:relative;display:flex;align-items:flex-end;justify-content:center;height:150px;margin:8px 0 4px}
+.bdsi-art img{position:absolute;left:50%;bottom:6px;width:118px;margin-left:-116px;filter:drop-shadow(0 6px 8px rgba(150,100,50,.25))}
+.bdsi-cake{position:relative;width:150px;margin-left:36px;line-height:0}
+.bdsi-cake svg{width:100%;height:auto}
+.bdsi-wish{margin:6px 4px 10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;line-height:1.8;color:#96745C}
+.bdsi-ok{width:100%;height:42px;border:0;border-radius:999px;background:linear-gradient(100deg,#F3CF8A,#DCA745 60%,#C8923A);color:#5B3916;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:1.5px;cursor:pointer;box-shadow:0 14px 26px -14px rgba(160,110,40,.6)}
+/* 花墙：陪伴年份 / 蜡烛 / 生日点歌 */
+.bdfw-anniv{margin:6px auto 0;font-family:"Noto Serif SC","Songti SC",serif;font-size:10.5px;letter-spacing:.14em;color:#B08A6C}
+.bdfw.night .bdfw-anniv{color:#D8BE98}
+.bdfw-candles{margin:14px auto 0;max-width:340px;padding:10px 12px 11px;border-radius:16px;background:rgba(255,251,240,.72);border:1px solid rgba(214,175,118,.35);box-shadow:0 10px 24px -22px rgba(120,80,40,.5)}
+.bdfw.night .bdfw-candles{background:rgba(38,34,58,.55);border-color:rgba(222,186,128,.28)}
+.bdfw-candle-hd{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 7px;font-family:"ZCOOL XiaoWei","Noto Serif SC",serif;font-size:11.5px;letter-spacing:2px;color:#A98363}
+.bdfw-candle-hd small{font-size:8.5px;letter-spacing:.4px;color:#B99A7A;font-family:"Noto Serif SC",serif}
+.bdfw.night .bdfw-candle-hd{color:#E2C69C}
+.bdfw.night .bdfw-candle-hd small{color:#B79E7C}
+.bdfw-candle-row{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:13px 0 2px;height:30px}
+.bdfw-candle{position:relative;display:block;width:6px;height:22px;border-radius:3px 3px 2px 2px;background:linear-gradient(180deg,#FFE8C2,#F3C48A);opacity:.4;box-shadow:inset 0 0 0 1px rgba(190,140,80,.35)}
+.bdfw-candle-wick{position:absolute;left:2px;top:-3px;width:2px;height:4px;border-radius:2px;background:#C9A07A;opacity:.65}
+.bdfw-candle.on{opacity:1;background:linear-gradient(180deg,#FFF1D6,#F6C687)}
+.bdfw-candle.on .bdfw-candle-wick{opacity:0}
+.bdfw-candle-flame{position:absolute;left:50%;top:-14px;width:8px;height:12px;margin-left:-4px;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 68%,#FFF2B8 0%,#FFD36A 45%,#F59B35 100%);box-shadow:0 0 10px 2px rgba(255,190,90,.65);transform-origin:50% 100%;opacity:0;transform:scale(.3);transition:opacity .4s ease,transform .4s ease}
+.bdfw-candle.on .bdfw-candle-flame{opacity:1;transform:scale(1);animation:bdFlame 1.5s ease-in-out infinite alternate}
+@keyframes bdFlame{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.08,.95) rotate(3deg)}}
+.bdfw-candles.blown .bdfw-candle-flame{opacity:0!important;transform:scale(.2)!important;animation:none!important}
+.bdfw-blows{display:inline-flex;margin:9px auto 2px;padding:7px 18px;border-radius:999px;border:1px solid rgba(206,160,100,.6);background:linear-gradient(180deg,#FFF8EC,#FBEAD0);color:#8A5A3C;font-family:inherit;font-size:11.5px;letter-spacing:1.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bdfw-blows:active{transform:scale(.97)}
+.bdfw-blown-tx{margin:8px 0 0;font-size:10.5px;letter-spacing:1.2px;color:#B08462}
+.bdfw-bgm{margin:14px auto 0;max-width:340px;padding:11px 12px 12px;border-radius:16px;background:rgba(255,251,240,.78);border:1px solid rgba(214,175,118,.35);text-align:left;box-sizing:border-box}
+.bdfw.night .bdfw-bgm{background:rgba(38,34,58,.55);border-color:rgba(222,186,128,.28)}
+.bdfw-bgm-hd{display:flex;align-items:baseline;justify-content:center;gap:7px;font-family:"ZCOOL XiaoWei","Noto Serif SC",serif;font-size:12px;letter-spacing:2.5px;color:#A98363}
+.bdfw-bgm-hd small{font-family:"Playfair Display",Georgia,serif;font-size:7.5px;letter-spacing:2px;color:#C3A27E}
+.bdfw.night .bdfw-bgm-hd{color:#E2C69C}
+.bdfw-bgm-pick{display:flex;flex-direction:column;gap:5px;margin:9px 0 6px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(248,222,168,.55),rgba(255,251,240,.7));border:1px solid rgba(226,180,104,.5)}
+.bdfw.night .bdfw-bgm-pick{background:linear-gradient(135deg,rgba(120,90,54,.5),rgba(48,42,64,.5));border-color:rgba(226,180,104,.4)}
+.bdfw-bgm-tag{align-self:flex-start;font-size:8.5px;letter-spacing:1.5px;color:#9A6B3E;background:rgba(255,255,255,.6);border-radius:999px;padding:2px 8px}
+.bdfw.night .bdfw-bgm-tag{color:#F0D3A2;background:rgba(255,255,255,.1)}
+.bdfw-bgm-play{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 7px;border:0;border-radius:9px;background:transparent;color:#7C5440;font-family:inherit;font-size:12.5px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.bdfw.night .bdfw-bgm-play{color:#F1DDBD}
+.bdfw-bgm-play b{font-weight:600;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdfw-bgm-play i{flex:0 0 auto;font-style:normal;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;background:rgba(226,180,104,.28);color:#9A6B3E}
+.bdfw-bgm-play.on i{background:#D9A441;color:#fff}
+.bdfw.night .bdfw-bgm-play i{background:rgba(255,220,160,.2);color:#F1D3A0}
+.bdfw-bgm-gifts{margin:5px 0 2px;display:flex;flex-direction:column;gap:3px}
+.bdfw-bgm-gift{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 5px;border-bottom:1px dashed rgba(200,160,110,.35);font-size:10.5px;color:#8E6B55}
+.bdfw.night .bdfw-bgm-gift{color:#D7C3A6;border-bottom-color:rgba(255,225,180,.16)}
+.bdfw-bgm-gift>span{flex:0 0 auto;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.bdfw-bgm-gift .bdfw-bgm-play{flex:1;min-width:0;padding:3px 5px;font-size:11.5px}
+.bdfw-bgm-empty{margin:8px 0 4px;text-align:center;font-size:10.5px;color:#B29478}
+.bdfw-bgm-act{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.bdfw-bgm-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bdfw-bgm-lb{flex:0 0 100%;font-size:9.5px;letter-spacing:1px;color:#A9896A}
+.bdfw.night .bdfw-bgm-lb{color:#C6AD8C}
+.bdfw-bgm-row select,.bdfw-bgm-row input{flex:1 1 90px;min-width:0;height:30px;padding:0 8px;border-radius:9px;border:1px solid rgba(206,166,110,.5);background:#FFFCF5;color:#6B4C36;font-family:inherit;font-size:11px;box-sizing:border-box}
+.bdfw-bgm-row input{flex:0 1 84px}
+.bdfw.night .bdfw-bgm-row select,.bdfw.night .bdfw-bgm-row input{background:#2A2438;color:#EBD8B8;border-color:rgba(226,186,128,.3)}
+.bdfw-bgm-btn{flex:0 0 auto;height:30px;padding:0 11px;border:0;border-radius:9px;background:linear-gradient(100deg,#EFC57E,#D9A441);color:#5B3A18;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bdfw-bgm-btn:disabled{opacity:.6}
+/* 本人自助管理 & 批量导入 & 认领链接 */
+.bd-batch{margin:0 2px 14px}
+.bd-batch-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 13px;border-radius:13px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;box-sizing:border-box}
+.bd-batch-toggle span{font-size:9.5px;font-weight:500;color:var(--muted)}
+.bd-batch-body{margin-top:8px;padding:10px 11px 11px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.bd-batch-body[hidden]{display:none}
+#bdBatchTxt{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:11.5px;line-height:1.7;resize:vertical}
+.bd-batch-row{display:flex;gap:8px;margin-top:8px}
+.bd-batch-row .btn{flex:1;padding:9px 10px;font-size:11.5px}
+.bd-batch-prev{margin-top:9px;font-size:10.5px;line-height:1.8;color:var(--ink2)}
+.bd-batch-prev .bdbp-ok{color:#3E8E60}
+.bd-batch-prev .bdbp-bad{color:#C25A4A}
+.bd-batch-tip{margin-top:8px;font-size:9.5px;line-height:1.65;color:var(--muted)}
+.bd-claim{height:26px;padding:0 8px;border-radius:8px;border:1px solid rgba(214,170,110,.55);background:transparent;color:#9A713E;font-family:inherit;font-size:9.5px;cursor:pointer;white-space:nowrap}
+.bd-claim:active{opacity:.7}
+.bd-claim-mask{position:fixed;inset:0;z-index:9950;background:rgba(20,14,10,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.bd-claim-card{width:100%;max-width:360px;padding:16px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);box-sizing:border-box}
+.bd-claim-card h4{margin:0 0 6px;font-size:14px}
+.bd-claim-card p{margin:0 0 10px;font-size:11px;line-height:1.7;color:var(--muted)}
+.bd-claim-card input{width:100%;box-sizing:border-box;height:36px;padding:0 9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:10.5px;font-family:monospace}
+.bd-claim-btns{display:flex;gap:8px;margin-top:10px}
+.bd-claim-btns button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.bd-claim-btns button.pri{border:0;background:linear-gradient(100deg,#EFC57E,#D9A441);color:#5B3A18}
+.bd-self{margin-top:12px}
+.bd-self-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bd-self-head span{font-family:"Noto Serif SC",serif;font-size:14px;font-weight:600;color:var(--ink)}
+.bd-self-head em{font-style:normal;font-size:9.5px;color:var(--muted);letter-spacing:.5px}
+.bd-self-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.bd-self-row b{font-size:14px;color:var(--ink)}
+.bd-self-row i{font-style:normal;font-size:9.5px;padding:2px 8px;border-radius:999px;background:rgba(231,178,90,.2);color:#9A6B3E}
+.bd-self-act{display:flex;gap:8px;margin-top:10px}
+.bd-self-act .btn{flex:0 0 auto;padding:8px 12px;font-size:11px}
+.bd-self-del{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#B5635A;font-family:inherit;font-size:11px;cursor:pointer}
+.bd-self-del.arm{background:#D9534F;border-color:#D9534F;color:#fff}
+#bdSelfForm{margin-top:12px}
+#bdSelfForm[hidden]{display:none}
+/* 音乐盒：寿星置顶今日生日 BGM */
+.bgm-bdbar{margin:0 0 10px;padding:9px 11px;border-radius:13px;background:linear-gradient(120deg,rgba(248,222,168,.6),rgba(255,250,238,.9));border:1px solid rgba(222,176,100,.45);box-sizing:border-box}
+.bgm-bdbar-t{display:block;font-size:10.5px;font-weight:700;color:#8B5B30;letter-spacing:.4px;margin-bottom:7px}
+.bgm-bdbar-r{display:flex;gap:6px}
+.bgm-bdbar select{flex:1;min-width:0;height:32px;border-radius:9px;border:1px solid rgba(206,166,110,.55);background:#FFFCF5;color:#6B4C36;font-family:inherit;font-size:11px;padding:0 8px}
+.bgm-bdbar button{flex:0 0 auto;height:32px;padding:0 14px;border:0;border-radius:9px;background:linear-gradient(100deg,#EFC57E,#D9A441);color:#5B3A18;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   .msg-panel{animation:none}
 }
@@ -7451,7 +7578,7 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
           <button type="button" id="btnFull" class="tm-item" aria-label="全屏查看（隐藏浏览器栏）" title="全屏查看（隐藏浏览器栏）"><span class="tm-ic" id="tmFullIc"></span><span class="tm-tx"><b id="tmFullName">全屏查看</b><small>隐藏浏览器栏</small></span></button>
           <button type="button" id="btnInstallApp" class="tm-item" aria-label="安装到桌面" title="把音趣小馆装到桌面"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 9.8 12 14.3l4.5-4.5"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/></svg></span><span class="tm-tx"><b>安装到桌面</b><small>像 App 一样全屏打开</small></span></button>
           <button type="button" id="btnShareApp" class="tm-item" aria-label="分享音趣小馆" title="把音趣小馆分享给朋友"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7 15.7 6.4M8.3 13.3l7.4 4.3"/></svg></span><span class="tm-tx"><b>分享给小蝴蝶</b><small>把音趣小馆发给朋友</small></span></button>
-          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.26</span> <span data-ver-time>15:32</span></small></span><span class="tm-ver-go">检查</span></button>
+          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.26</span> <span data-ver-time>15:36</span></small></span><span class="tm-ver-go">检查</span></button>
         </div>
       </div>
     </div>
@@ -7460,9 +7587,9 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
       <div class="butterfly-line" aria-hidden="true"><i>🦋</i><i class="b2">🦋</i><i class="b3">🦋</i><i class="b2">🦋</i><i>🦋</i></div>
     </div>
   </div>
-  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:32</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
+  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:36</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
 </div>
-<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:32</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
+<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:36</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
@@ -9348,7 +9475,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-26 15:32";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-26 15:36";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -11611,7 +11738,7 @@ var DIARY_PEN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var PIC_DIARY="./img/p30.webp";
 
 function renderHome(){
-  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:32</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
+  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.26</b><em data-ver-time>15:36</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
   if($("btnCoverShare")) $("btnCoverShare").onclick=function(){ $("coverShareMask").classList.add("show"); };
   if($("btnCoverDiary")) $("btnCoverDiary").onclick=function(){ location.hash="diary"; };
 }
@@ -12197,7 +12324,7 @@ window.__DMWALL__={
 var msgTabCur="wall";
 var BD_CLOUD={id:"bakLQEQvyTC9Y3",key:"khXbLRmPc-v3tIZkDcN8fw9qVZtw9W6v",url:"https://jsonstorage.com/bakLQEQvyTC9Y3"};
 var BD_KEY_CACHE="afei_bday_cache_v1", BD_KEY_MINE="afei_bday_mine_v1";
-var BD={list:[],bless:[],loaded:false,loading:false,err:false,arm:"",armTimer:0,editId:null,showRoster:false};
+var BD={list:[],bless:[],bgm:null,loaded:false,loading:false,err:false,arm:"",armTimer:0,editId:null,showRoster:false,batchRows:null};
 var BD_ICON_CAKE='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 40V28.6A3.6 3.6 0 0 1 14.6 25h18.8a3.6 3.6 0 0 1 3.6 3.6V40"/><path d="M7 40h34"/><path d="M11 34.4c2.8 0 4.1-1.7 6.2-1.7s3.5 1.7 6.2 1.7 4.1-1.7 6.2-1.7 3.5 1.7 6.2 1.7"/><path d="M24 25v-5.2"/><path d="M20.4 19.8h7.2v-3.2a3.6 3.6 0 0 1-7.2 0v3.2Z"/></svg>';
 var BD_ICON_X='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4"/></svg>';
 var BD_ICON_EDIT='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4l2 2-6.8 6.8-2.4.4.4-2.4z"/><path d="M8.4 3.6l2 2"/></svg>';
@@ -12423,14 +12550,14 @@ function bdCleanBless(list){
 function bdCloudGet(retry){
   function once(){
     return bdFetch(bdCloudURL(),{cache:"no-store"},10000).then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return r.json(); })
-      .then(function(o){ BD.bless=bdCleanBless(o && o.bless); return bdClean(o && o.list); });
+      .then(function(o){ BD.bless=bdCleanBless(o && o.bless); BD.bgm=bdCleanBgm(o && o.bgm); return bdClean(o && o.list); });
   }
   if(!retry) return once();
   return once().catch(function(){ return new Promise(function(res){ setTimeout(res,700); }).then(once); });
 }
 function bdCloudPut(list){
   return bdFetch(BD_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":BD_CLOUD.key},
-    body:JSON.stringify({list:list,bless:BD.bless,updated:_nowStamp()})},15000).then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
+    body:JSON.stringify({list:list,bless:BD.bless,bgm:bdCleanBgm(BD.bgm),updated:_nowStamp()})},15000).then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
 }
 /* 送出祝福：读取云端最新 bless → 追加 → 写回（读-改-写，尽量并发安全） */
 function bdBlessSend(toName,text,customName){
@@ -12443,10 +12570,11 @@ function bdBlessSend(toName,text,customName){
     .then(function(o){
       var list=bdClean(o&&o.list);
       var bless=bdCleanBless(o&&o.bless);
+      var bgm=bdCleanBgm(o&&o.bgm);
       bless.push(rec); if(bless.length>60) bless=bless.slice(-60);
       return bdFetch(BD_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":BD_CLOUD.key},
-        body:JSON.stringify({list:list,bless:bless,updated:_nowStamp()})},15000)
-        .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); BD.bless=bless; return rec; });
+        body:JSON.stringify({list:list,bless:bless,bgm:bgm,updated:_nowStamp()})},15000)
+        .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); BD.bless=bless; BD.bgm=bgm; return rec; });
     });
 }
 function bdFormCal(){ var el=$("bdCal"); return (el&&el.value==="lunar")?"lunar":"solar"; }
@@ -12537,6 +12665,7 @@ function bdItemHTML(x,isAdm,mine,nx){
       (x.wish?'<p class="bd-wish">“'+esc(x.wish)+'”</p>':'')+
     '</div>'+
     (isAdm||canDel?'<div class="bd-tools">'+
+      (isAdm?'<button type="button" class="bd-claim" data-bdclaim="'+esc(x.id)+'" title="生成认领链接，发给本人后可自助修改/删除">认领</button>':'')+
       (isAdm?'<button type="button" class="bd-edit" data-bedit="'+esc(x.id)+'" aria-label="修改生日">'+BD_ICON_EDIT+'</button>':'')+
       (canDel?'<button type="button" class="bd-del" data-bdel="'+esc(x.id)+'" aria-label="删除生日">'+BD_ICON_X+'</button>':'')+
     '</div>':'')+
@@ -12564,7 +12693,7 @@ function bdRosterHTML(list,isAdm,mine){
   return '<div class="bd-mchips" aria-label="按月份快速查看">'+chips+'</div>'+body;
 }
 function bdPaint(){
-  var el=$("bdList"); if(!el) return;
+  var el=$("bdList"); if(!el){ try{ bdSelfPaint(); }catch(e){} return; }
   var list=bdClean(BD.list), mine=bdMine();
   if(mine && BD.loaded){
     var mrec=list.filter(function(x){ return String(x.id)===String(mine.id); })[0]||null;
@@ -12617,6 +12746,443 @@ function bdEnter(){
   if(BD.loaded) bdPaint();
   if(!BD.loading) bdLoad();
 }
+/* ================= 生日仪式增强（2026-12-26）：陪伴年份/蜡烛/点歌/全站小装饰/寿星开场/批量导入认领 ================= */
+function bdDayKey(){ var n=bdNow(); return n.y+"-"+("0"+n.m).slice(-2)+"-"+("0"+n.d).slice(-2); }
+function bdNowStamp(){ try{ return _nowStamp(); }catch(e){ var n=bdNow(); return n.y+"-"+("0"+n.m).slice(-2)+"-"+("0"+n.d).slice(-2)+" 00:00"; } }
+function bdYearOf(rec){ var m=String(rec&&rec.at||"").match(/(20\d\d)/); return m?parseInt(m[1],10):2026; }
+function bdStarSelf(){
+  var stars=bdTodayStars();
+  for(var i=0;i<stars.length;i++){ try{ if(bdIsStar(stars[i])) return stars[i]; }catch(e){} }
+  return null;
+}
+function bdBlessTodayCount(){
+  var stars=bdTodayStars(); if(!stars.length) return 0;
+  var names=stars.map(function(x){ return String(x.name||""); });
+  return (BD.bless||[]).filter(function(b){
+    if(!b) return false;
+    var to=String(b.to||""); if(!to) return false;
+    return names.some(function(n){ return n && (to.indexOf(n)>=0 || String(b.name||"")===n); });
+  }).length;
+}
+function bdBlownKey(){ return "afei_bd_blown_v1_"+bdDayKey(); }
+function bdCandleHTML(){
+  var n=bdBlessTodayCount(), lit=Math.min(n,12), blown=false, i;
+  try{ blown=localStorage.getItem(bdBlownKey())==="1"; }catch(e){}
+  if(blown) lit=0;
+  var star=false; try{ star=!!bdStarSelf(); }catch(e){}
+  var sub;
+  if(blown) sub="愿望已经启程";
+  else if(n<=0) sub="第一句祝福，点亮第一根蜡烛";
+  else if(n>=12) sub="12 根蜡烛全部亮起 · 收到了 "+n+" 句祝福";
+  else sub="已点亮 "+n+" / 12 根 · 每来一位朋友多亮一根";
+  var h='<div class="bdfw-candles'+(blown?' blown':'')+'" id="bdfwCandles">';
+  h+='<div class="bdfw-candle-hd"><span>生日蜡烛</span><small>'+esc(sub)+'</small></div>';
+  h+='<div class="bdfw-candle-row" aria-hidden="true">';
+  for(i=1;i<=12;i++){
+    h+='<span class="bdfw-candle'+(i<=lit?' on':'')+'"><i class="bdfw-candle-wick"></i><i class="bdfw-candle-flame"></i><i class="bdfw-candle-wax"></i></span>';
+  }
+  h+='</div>';
+  if(star && !blown && n>0) h+='<button type="button" class="bdfw-blows" data-bdblow="1">许个愿 · 吹灭蜡烛</button>';
+  if(blown) h+='<p class="bdfw-blown-tx">✦ 蜡烛已吹灭，愿望正飞向星星 ✦</p>';
+  h+='</div>';
+  return h;
+}
+/* ---- 生日点歌：云端 bgm 字段（只当天生效） ---- */
+function bdCleanBgm(o){
+  var out={day:"",pick:null,gifts:[]};
+  if(!o || typeof o!=="object") return out;
+  out.day=String(o.day||"").slice(0,10);
+  var p=o.pick;
+  if(p && p.f && p.n) out.pick={f:String(p.f).slice(0,120),n:String(p.n).slice(0,80),by:String(p.by||"").slice(0,20),at:String(p.at||"").slice(0,20)};
+  if(Object.prototype.toString.call(o.gifts)==="[object Array]"){
+    out.gifts=o.gifts.slice(-12).map(function(x){
+      if(!x||!x.f||!x.n) return null;
+      return {id:String(x.id||"").slice(0,30),f:String(x.f).slice(0,120),n:String(x.n).slice(0,80),from:String(x.from||"").slice(0,20),dy:String(x.dy||"").slice(0,30),at:String(x.at||"").slice(0,20)};
+    }).filter(Boolean);
+  }
+  return out;
+}
+function bdBgmToday(){ var b=bdCleanBgm(BD.bgm); if(b.day!==bdDayKey()) return bdCleanBgm(null); return b; }
+function bdBgmSave(mutator){
+  return bdFetch(bdCloudURL(),{cache:"no-store"},10000)
+    .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return r.json(); })
+    .then(function(o){
+      var list=bdClean(o&&o.list), bless=bdCleanBless(o&&o.bless), bgm=bdCleanBgm(o&&o.bgm);
+      var next=mutator(bgm)||bgm; next=bdCleanBgm(next);
+      return bdFetch(BD_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":BD_CLOUD.key},
+        body:JSON.stringify({list:list,bless:bless,bgm:next,updated:_nowStamp()})},15000)
+        .then(function(r){ if(!r.ok) throw new Error("http-"+r.status);
+          BD.bless=bless; BD.bgm=next;
+          try{ bdWallPaint(); }catch(e){}
+          try{ if(typeof window.__BGMREFRESH__==="function") window.__BGMREFRESH__(); }catch(e){}
+          return next; });
+    });
+}
+function bdBgmPick(file,name){
+  if(!bdStarSelf()) return Promise.reject(new Error("not-star"));
+  if(!file||!name) return Promise.reject(new Error("empty"));
+  return bdBgmSave(function(cur){
+    if(cur.day!==bdDayKey()) cur=bdCleanBgm(null);
+    cur.day=bdDayKey();
+    cur.pick={f:String(file).slice(0,120),n:String(name).slice(0,80),by:(bdStarSelf()&&bdStarSelf().name)||"",at:bdNowStamp()};
+    return cur;
+  });
+}
+function bdBgmGift(file,name,from){
+  if(!bdTodayStars().length) return Promise.reject(new Error("no-star"));
+  if(!file||!name) return Promise.reject(new Error("empty"));
+  from=String(from||"").trim().slice(0,16) || bdBgmMyName() || "匿名小蝴蝶";
+  var dy=""; try{ var du=dyUser(); dy=(du&&du.dy)?String(du.dy):""; }catch(e){}
+  return bdBgmSave(function(cur){
+    if(cur.day!==bdDayKey()) cur=bdCleanBgm(null);
+    cur.day=bdDayKey();
+    var g={id:"bg"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),f:String(file).slice(0,120),n:String(name).slice(0,80),from:from,dy:dy.slice(0,30),at:bdNowStamp()};
+    cur.gifts=(cur.gifts||[]).filter(function(x){ return !(x.f===g.f && x.from===g.from); });
+    cur.gifts.push(g); if(cur.gifts.length>12) cur.gifts=cur.gifts.slice(-12);
+    return cur;
+  });
+}
+function bdBgmMyName(){ try{ var du=dyUser(); if(du) return String(dyDisplayName(du)||""); }catch(e){} return ""; }
+function bdSongList(){
+  try{ if(window.__BGM__ && window.__BGM__.list && window.__BGM__.list.length){ return window.__BGM__.list.map(function(x){ return {n:String(x.n||""),s:String(x.s||"")}; }).filter(function(x){ return x.n && x.s; }); } }catch(e){}
+  try{ if(Object.prototype.toString.call(window.__BGM_SONGS__)==="[object Array]"){ return window.__BGM_SONGS__.map(function(x){ return {n:String(x.n||""),s:String(x.s||"")}; }).filter(function(x){ return x.n && x.s; }); } }catch(e){}
+  return [];
+}
+function bdBgmHTML(){
+  var t=bdTodayStars(); if(!t.length) return '';
+  var b=bdBgmToday(), songs=bdSongList(), i, opt='', star=null;
+  try{ star=bdStarSelf(); }catch(e){}
+  for(i=0;i<songs.length;i++) opt+='<option value="'+esc(songs[i].s)+'" data-n="'+esc(songs[i].n)+'">'+esc(songs[i].n)+'</option>';
+  var h='<div class="bdfw-bgm" id="bdfwBgm">';
+  h+='<div class="bdfw-bgm-hd"><span>生日点歌</span><small>BIRTHDAY RADIO</small></div>';
+  if(b.pick) h+='<div class="bdfw-bgm-pick"><span class="bdfw-bgm-tag">今日生日 BGM</span><button type="button" class="bdfw-bgm-play" data-bdplay="'+esc(b.pick.f)+'" data-bdname="'+esc(b.pick.n)+'"><b>'+esc(b.pick.n)+'</b><i>▶</i></button></div>';
+  if(b.gifts.length){
+    h+='<div class="bdfw-bgm-gifts">';
+    for(i=0;i<b.gifts.length;i++){ var g=b.gifts[i];
+      h+='<div class="bdfw-bgm-gift"><span><b>'+esc(g.from||'匿名小蝴蝶')+'</b> 点了</span><button type="button" class="bdfw-bgm-play" data-bdplay="'+esc(g.f)+'" data-bdname="'+esc(g.n)+'"><b>'+esc(g.n)+'</b><i>▶</i></button></div>';
+    }
+    h+='</div>';
+  }
+  if(!b.pick && !b.gifts.length) h+='<p class="bdfw-bgm-empty">'+(songs.length?'还没有人为寿星点歌，点一首吧':'歌曲列表加载中…')+'</p>';
+  if(songs.length){
+    h+='<div class="bdfw-bgm-act">';
+    if(star) h+='<div class="bdfw-bgm-row"><span class="bdfw-bgm-lb">'+(b.pick?'换一首置顶为「今日生日 BGM」':'把喜欢的歌置顶为「今日生日 BGM」')+'</span><select id="bdfwPickSel" aria-label="选择今日生日 BGM">'+opt+'</select><button type="button" class="bdfw-bgm-btn" data-bdpick="1">设为生日 BGM</button></div>';
+    h+='<div class="bdfw-bgm-row"><span class="bdfw-bgm-lb">点一首歌送给寿星（仅今天有效）</span><select id="bdfwGiftSel" aria-label="送歌给寿星">'+opt+'</select><input id="bdfwGiftFrom" maxlength="16" placeholder="署名（选填）" value="'+esc(bdBgmMyName())+'"><button type="button" class="bdfw-bgm-btn" data-bdgift="1">送出</button></div>';
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+var _bdAudio=null, _bdPlayKey="";
+function bdAudioStop(){
+  try{ if(_bdAudio){ _bdAudio.pause(); _bdAudio.src=""; } }catch(e){}
+  _bdAudio=null; _bdPlayKey="";
+  try{
+    var bs=document.querySelectorAll("#bdfw [data-bdplay]");
+    for(var i=0;i<bs.length;i++){ bs[i].classList.remove("on"); var ic=bs[i].querySelector("i"); if(ic) ic.textContent="▶"; }
+  }catch(e){}
+}
+function bdWallTogglePlay(el){
+  var f=el.getAttribute("data-bdplay"), n=el.getAttribute("data-bdname")||"";
+  if(!f) return;
+  if(_bdAudio && _bdPlayKey===f){
+    if(_bdAudio.paused){
+      try{ _bdAudio.play(); el.classList.add("on"); var i1=el.querySelector("i"); if(i1) i1.textContent="❚❚"; }catch(e){}
+    }else{
+      try{ _bdAudio.pause(); }catch(e){}
+      el.classList.remove("on"); var i2=el.querySelector("i"); if(i2) i2.textContent="▶";
+    }
+    return;
+  }
+  bdAudioStop();
+  try{
+    var a=new Audio(encodeURIComponent(f));
+    _bdAudio=a; _bdPlayKey=f;
+    el.classList.add("on"); var ic=el.querySelector("i"); if(ic) ic.textContent="❚❚";
+    var pr=a.play();
+    if(pr && pr.then) pr.then(function(){ try{ toast("♪ 正在播放："+n); }catch(e){} }).catch(function(){ try{ toast("播放失败，请再点一次"); }catch(e){}; bdAudioStop(); });
+    a.addEventListener("ended", function(){ if(_bdAudio===a) bdAudioStop(); });
+  }catch(e){ bdAudioStop(); }
+}
+function bdBlowCandles(){
+  if(!bdStarSelf()){ try{ toast("吹蜡烛要寿星本人来哦"); }catch(e){} return; }
+  try{ localStorage.setItem(bdBlownKey(),"1"); }catch(e){}
+  try{ bdWallPaint(); }catch(e){}
+  try{ toast("🎂 蜡烛吹灭啦，愿望已经开始启程"); }catch(e){}
+}
+function bdWallPickBgm(btn){
+  var sel=$("bdfwPickSel"); if(!sel) return;
+  var o=sel.options[sel.selectedIndex]; if(!o) return;
+  var f=o.value, n=o.getAttribute("data-n")||o.textContent;
+  if(!bdStarSelf()){ try{ toast("只有寿星本人可以置顶生日 BGM"); }catch(e){} return; }
+  if(btn){ btn.disabled=true; btn.textContent="置顶中…"; }
+  bdBgmPick(f,n).then(function(){ try{ toast("已置顶为今日生日 BGM：《"+n+"》"); }catch(e){} })
+    .catch(function(){ try{ toast("置顶失败，请稍后重试"); }catch(e){}; if(btn){ btn.disabled=false; btn.textContent="设为生日 BGM"; } });
+}
+function bdWallGiftBgm(btn){
+  var sel=$("bdfwGiftSel"); if(!sel) return;
+  var o=sel.options[sel.selectedIndex]; if(!o) return;
+  var f=o.value, n=o.getAttribute("data-n")||o.textContent;
+  var inp=$("bdfwGiftFrom"), from=(inp&&inp.value||"").trim();
+  if(btn){ btn.disabled=true; btn.textContent="送出中…"; }
+  bdBgmGift(f,n,from).then(function(){ try{ toast("已为寿星点歌：《"+n+"》"); }catch(e){} })
+    .catch(function(){ try{ toast("点歌失败，请稍后重试"); }catch(e){}; if(btn){ btn.disabled=false; btn.textContent="送出"; } });
+}
+/* ---- 全站生日小装饰 + 寿星暖金主题 + 寿星专属开场 ---- */
+function bdFestCornerSVG(){
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+    '<path d="M122 2H40c0 12 10 21 24 25-9 10-8 24 6 31 1-15 11-25 24-27 12-2 22-12 28-29Z" fill="#F6D9AE" opacity=".8"/>'+
+    '<path d="M122 26c-18 2-31 12-39 29 15-2 29-12 39-29Z" fill="#F4B7C6" opacity=".8"/>'+
+    '<path d="M70 52c-12 6-19 18-18 34 11-6 18-18 18-34Z" fill="#C9E0C8" opacity=".75"/>'+
+    '<circle cx="52" cy="22" r="3" fill="#F2CE72"/><circle cx="84" cy="70" r="2.4" fill="#F2CE72" opacity=".8"/>'+
+    '<path d="M30 40l2 4.4 4.8.6-3.5 3.3.9 4.7-4.2-2.4-4.2 2.4.9-4.7-3.5-3.3 4.8-.6Z" fill="#F6D98E" opacity=".85"/>'+
+    '<path d="M98 86l1.5 3.3 3.6.5-2.6 2.5.7 3.6-3.2-1.8-3.2 1.8.7-3.6-2.6-2.5 3.6-.5Z" fill="#F6D98E" opacity=".7"/>'+
+  '</svg>';
+}
+function bdFestHTML(){
+  var dust='', i;
+  for(i=0;i<12;i++){ dust+='<i style="left:'+(6+i*7.6)+'%;top:'+(10+((i*37)%80))+'%;animation-delay:'+(-(i*0.45))+'s"></i>'; }
+  return '<span class="bdfest-corner bdfest-tr">'+bdFestCornerSVG()+'</span>'+
+    '<span class="bdfest-corner bdfest-bl">'+bdFestCornerSVG()+'</span>'+
+    '<span class="bdfest-dust">'+dust+'</span>';
+}
+function bdDayFX(){
+  try{
+    var html=document.documentElement;
+    var stars=bdTodayStars(), dayOn=stars.length>0;
+    var star=dayOn?bdStarSelf():null;
+    html.classList.toggle("bd-day",dayOn);
+    html.classList.toggle("bd-star",!!star);
+    var fest=document.getElementById("bdFest");
+    if(dayOn){
+      if(!fest){
+        fest=document.createElement("div"); fest.id="bdFest"; fest.setAttribute("aria-hidden","true");
+        fest.innerHTML=bdFestHTML();
+        document.body.appendChild(fest);
+      }
+      if(star) bdStarIntroCheck();
+    }else if(fest && fest.parentNode){ fest.parentNode.removeChild(fest); }
+  }catch(e){}
+}
+function bdStarIntroCheck(){
+  try{
+    var star=bdStarSelf(); if(!star) return;
+    var k="afei_bd_intro_v1_"+bdDayKey()+"_"+star.id;
+    try{ if(localStorage.getItem(k)==="1") return; }catch(e){}
+    if(document.getElementById("bdsi")) return;
+    var y=new Date().getFullYear(), n=Math.max(1,y-bdYearOf(star)+1);
+    var cols=['#F6D07A','#F3A9BC','#F8E2A8','#E7B45C','#F7C6D4'], conf='', i;
+    for(i=0;i<34;i++){ conf+='<i style="--x:'+(i*2.93+ (i%3)*0.8).toFixed(1)+'%;--d:'+((i%7)*0.33).toFixed(2)+'s;--dur:'+(2.6+(i%5)*0.55).toFixed(2)+'s;--c:'+cols[i%5]+'"></i>'; }
+    var d=document.createElement("div");
+    d.id="bdsi"; d.className="bdsi";
+    d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",star.name+"，生日快乐");
+    d.innerHTML='<div class="bdsi-conf" aria-hidden="true">'+conf+'</div>'+
+      '<div class="bdsi-card">'+
+        '<div class="bdsi-kicker">HAPPY BIRTHDAY</div>'+
+        '<div class="bdsi-crown" aria-hidden="true">'+BD_FLOWER.crown()+'</div>'+
+        '<h2 class="bdsi-title">'+esc(star.name)+'，生日快乐</h2>'+
+        '<p class="bdsi-sub">在小馆过的第 '+n+' 个生日</p>'+
+        '<div class="bdsi-art"><img src="'+BD_AFEI_GIFT+'" alt="小阿飞递上生日蛋糕" aria-hidden="true" onerror="this.style.display=&quot;none&quot;"><div class="bdsi-cake" aria-hidden="true">'+BD_WALL_CAKE+'</div></div>'+
+        '<p class="bdsi-wish">“'+esc(star.wish || bdWishFor(star,y))+'”</p>'+
+        '<button type="button" class="bdsi-ok" id="bdsiOk">收下这份生日祝福</button>'+
+      '</div>';
+    document.body.appendChild(d);
+    try{ localStorage.setItem(k,"1"); }catch(e){}
+    var ok=document.getElementById("bdsiOk");
+    if(ok) ok.onclick=function(){
+      try{ d.classList.add("out"); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },380); }catch(e){ if(d.parentNode) d.parentNode.removeChild(d); }
+    };
+    try{ requestAnimationFrame(function(){ d.classList.add("in"); }); }catch(e){ d.classList.add("in"); }
+  }catch(e){}
+}
+/* ---- 本人自助管理（认领后） ---- */
+var BD_selfOpen=false;
+function bdSelfHTML(){
+  var info=null; try{ info=bdMineRec(); }catch(e){}
+  if(!info || !info.rec) return '';
+  var rec=info.rec, lunar=rec.cal==="lunar", nx={};
+  try{ nx=bdNext(rec); }catch(e){}
+  return '<section class="card bd-self" id="bdSelf">'+
+    '<div class="bd-self-head"><span>我的生日</span><em>只有自己能看到 · 可自助管理</em></div>'+
+    '<div class="bd-self-row"><b>'+esc(rec.name)+'</b><span>'+rec.m+'月'+rec.d+'日 · '+(lunar?'农历':'公历')+'</span>'+(nx.days===0?'<i>今天生日</i>':'')+'</div>'+
+    '<div class="bd-self-act"><button type="button" class="btn ghost" id="bdSelfEdit">修改我的生日</button><button type="button" class="bd-self-del" id="bdSelfDel">删除</button></div>'+
+    '<div id="bdSelfForm" hidden></div></section>';
+}
+function bdSelfPaint(){
+  var h=$("bdSelfHost"); if(!h) return;
+  if(BD_selfOpen && document.getElementById("bdSelfForm")) return;
+  h.innerHTML=bdSelfHTML();
+  bdSelfBind();
+}
+function bdSelfBind(){
+  var ed=$("bdSelfEdit");
+  if(ed) ed.onclick=function(){
+    var box=$("bdSelfForm"); if(!box) return;
+    if(!box.innerHTML){
+      BD_selfOpen=true;
+      box.hidden=false;
+      box.innerHTML=bdRegHTML();
+      var info=bdMineRec();
+      bdFillForm(info.rec||info.mine); bdBind(); bdSyncForm();
+    }else{ box.hidden=!box.hidden; if(box.hidden) BD_selfOpen=false; }
+    if(!box.hidden){ try{ var y=box.getBoundingClientRect().top+(window.pageYOffset||0)-70; window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); }catch(e){} }
+  };
+  var dl=$("bdSelfDel");
+  if(dl) dl.onclick=function(){ var m=bdMine(); if(m) bdDelete(m.id,this); };
+}
+/* ---- 管理后台：粘贴批量导入 ---- */
+function bdBatchParse(text){
+  var lines=String(text||"").split(/\r?\n/), out=[], i;
+  var dateRe=/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/;
+  for(i=0;i<lines.length;i++){
+    var raw=String(lines[i]||"").replace(/\u3000/g," ").trim();
+    if(!raw) continue;
+    if(!dateRe.test(raw)) continue;
+    if(/^(序号|姓名)/.test(raw.replace(/[\s\t]+/g,""))) continue;
+    var parts=raw.split(/\t+|\s+/).filter(function(x){ return x!==""; });
+    if(parts.length>1 && /^\d{1,3}[.、]?$/.test(parts[0])) parts=parts.slice(1);
+    var mm=0, dd=0, name="", cal=/农历/.test(raw)?"lunar":"solar", usedDate=false, k;
+    for(k=0;k<parts.length;k++){
+      var p=parts[k], m=p.match(dateRe);
+      if(m && !usedDate){ mm=parseInt(m[1],10)||0; dd=parseInt(m[2],10)||0; usedDate=true; continue; }
+      if(/^[（(]?(公历|农历|阳历|新历)[）)]?$/.test(p)) continue;
+      if(/^\d{1,3}[.、]?$/.test(p)) continue;
+      if(!name && !dateRe.test(p)) name=p.replace(/^[（(]|[）)]$/g,"").trim();
+    }
+    name=name.slice(0,12);
+    if(!name || !mm || !dd){ out.push({ok:false,raw:raw,err:!name?"缺姓名":(!mm||!dd?"缺日期":"格式不对")}); continue; }
+    var maxD=cal==="lunar"?30:new Date(2024,mm,0).getDate();
+    if(mm<1||mm>12||dd<1||dd>maxD){ out.push({ok:false,raw:raw,err:"日期无效"}); continue; }
+    out.push({ok:true,raw:raw,name:name,m:mm,d:dd,cal:cal,leap:0});
+  }
+  return out;
+}
+function bdBatchPrevHTML(rows){
+  if(!rows.length) return '<span class="bdbp-bad">没有识别到有效行。每行写一位，例如：sweet 9月29日 农历</span>';
+  var ok=rows.filter(function(r){ return r.ok; }), bad=rows.length-ok.length, lines='', i;
+  for(i=0;i<rows.length;i++){
+    var r=rows[i];
+    if(!r.ok){ lines+='<div class="bdbp-bad">✕ '+esc(String(r.raw).slice(0,30))+' · '+esc(r.err)+'</div>'; continue; }
+    var nx={}; try{ nx=bdNext({cal:r.cal,m:r.m,d:r.d,leap:0}); }catch(e){}
+    var when=nx.days===0?"就是今天":(nx.days!=null?("还有 "+nx.days+" 天"):"");
+    lines+='<div class="bdbp-ok">✓ '+esc(r.name)+' · '+(r.cal==="lunar"?"农历":"公历")+' '+r.m+'月'+r.d+'日'+(r.cal==="lunar"&&nx.m?'（阳历 '+nx.m+'月'+nx.d+'日 · '+when+'）':(when?'（'+when+'）':''))+'</div>';
+  }
+  return '<b>识别到 '+ok.length+' 位有效</b>'+(bad?('，'+bad+' 行需修正'):'')+lines;
+}
+function bdBatchImport(rows, btn){
+  if(!bdIsAdmin()){ try{ toast("仅管理员可以导入"); }catch(e){} return; }
+  var ok=(rows||[]).filter(function(r){ return r.ok; });
+  if(!ok.length){ try{ toast("没有可导入的有效行"); }catch(e){} return; }
+  if(btn){ btn.disabled=true; btn.textContent="导入中…"; }
+  bdCloudGet().then(function(latest){
+    var list=latest.slice(), seen={}, added=0, skip=0, i;
+    for(i=0;i<list.length;i++){ seen[list[i].name+"|"+list[i].m+"|"+list[i].d+"|"+(list[i].cal||"solar")]=1; }
+    for(i=0;i<ok.length;i++){
+      var r=ok[i], key=r.name+"|"+r.m+"|"+r.d+"|"+r.cal;
+      if(seen[key]){ skip++; continue; }
+      var id="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      var tk=bdToken();
+      list.push({id:id,name:r.name,m:r.m,d:r.d,cal:r.cal,leap:0,wish:"",dy:"",at:_nowStamp(),own:bdOwnHash(id,tk)});
+      seen[key]=1; added++;
+    }
+    if(!added) return {list:latest,added:0,skip:skip};
+    if(list.length>200) list=list.slice(-200);
+    return bdCloudPut(list).then(function(){ return {list:list,added:added,skip:skip}; });
+  }).then(function(res){
+    BD.list=res.list; BD.loaded=true; BD.err=false; bdCacheSave(res.list);
+    try{ if(res.added && typeof RBAC!=='undefined') RBAC.notify('生日名录 · 批量导入 '+res.added+' 位'); }catch(e){}
+    bdPaint(); bdWallPaint();
+    if(btn){ btn.disabled=false; btn.textContent="确认导入"; }
+    if(!res.added){ try{ toast("全部已在名单里，没有新增（跳过 "+res.skip+" 位）"); }catch(e){} return; }
+    try{ toast("已导入 "+res.added+" 位"+(res.skip?("，跳过重复 "+res.skip+" 位"):"")); }catch(e){}
+    try{ BD.batchRows=null; var ta=$("bdBatchTxt"); if(ta) ta.value=""; var pv=$("bdBatchPrev"); if(pv) pv.innerHTML=""; }catch(e){}
+  }).catch(function(){
+    if(btn){ btn.disabled=false; btn.textContent="确认导入"; }
+    try{ toast("导入失败，请检查网络后重试"); }catch(e){}
+  });
+}
+/* ---- 管理后台：生成认领链接 + 本人打开后绑定 ---- */
+function bdShowClaim(url,name){
+  try{
+    var old=document.getElementById("bdClaimMask"); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var d=document.createElement("div"); d.id="bdClaimMask"; d.className="bd-claim-mask";
+    d.innerHTML='<div class="bd-claim-card"><h4>「'+esc(name)+'」的生日认领链接</h4>'+
+      '<p>把链接发给 TA（微信 / 抖音都行），TA 打开后这一天就绑定到 TA 手机上，可以自己修改或删除；名单依旧只有管理员后台能看到。每次重新生成，旧链接立即失效。</p>'+
+      '<input id="bdClaimUrl" readonly value="'+esc(url)+'">'+
+      '<div class="bd-claim-btns"><button type="button" class="pri" id="bdClaimCopy">复制链接</button><button type="button" id="bdClaimClose">关闭</button></div></div>';
+    document.body.appendChild(d);
+    function close(){ if(d.parentNode) d.parentNode.removeChild(d); }
+    d.onclick=function(ev){ if(ev.target===d) close(); };
+    var cl=$("bdClaimClose"); if(cl) cl.onclick=close;
+    var cp=$("bdClaimCopy");
+    if(cp) cp.onclick=function(){
+      var inp=$("bdClaimUrl"); if(!inp) return;
+      function done(){ try{ toast("认领链接已复制"); }catch(e){} }
+      try{ inp.focus(); inp.select(); inp.setSelectionRange(0,9999); }catch(e){}
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done,function(){ try{ document.execCommand("copy"); done(); }catch(e){} });
+      }else{ try{ document.execCommand("copy"); done(); }catch(e){} }
+    };
+  }catch(e){}
+}
+function bdClaimLink(id){
+  if(!bdIsAdmin()){ try{ toast("仅管理员可以生成认领链接"); }catch(e){} return; }
+  id=String(id||"");
+  var rec=bdClean(BD.list).filter(function(x){ return String(x.id)===id; })[0];
+  if(!rec){ try{ toast("条目不存在"); }catch(e){} return; }
+  var token=bdToken(), own=bdOwnHash(rec.id,token);
+  try{ toast("正在生成认领链接…"); }catch(e){}
+  bdCloudGet().then(function(latest){
+    var found=false, i;
+    for(i=0;i<latest.length;i++){ if(String(latest[i].id)===id){ latest[i].own=own; found=true; break; } }
+    if(!found) return Promise.reject({code:"gone"});
+    return bdCloudPut(latest).then(function(){
+      BD.list=latest; BD.loaded=true; bdCacheSave(latest); bdPaint();
+      var url=location.origin+location.pathname+"?bclaim="+encodeURIComponent(id+"."+token)+"#messages";
+      bdShowClaim(url,rec.name);
+    });
+  }).catch(function(e){
+    try{ toast(e&&e.code==="gone"?"条目已不存在":"生成失败，请稍后重试"); }catch(e2){}
+  });
+}
+function bdClaimTry(){
+  try{
+    var m=String(location.search||"").match(/[?&]bclaim=([^&#]+)/);
+    if(!m) return;
+    var raw=decodeURIComponent(m[1]), p=raw.indexOf(".");
+    if(p<1) return;
+    var id=raw.slice(0,p), token=raw.slice(p+1); if(!id||!token) return;
+    bdCloudGet().then(function(latest){
+      var rec=null, i;
+      for(i=0;i<latest.length;i++){ if(String(latest[i].id)===id){ rec=latest[i]; break; } }
+      if(!rec || !rec.own || bdOwnHash(rec.id,token)!==String(rec.own)){
+        try{ toast("认领链接已失效，请让管理员重新生成"); }catch(e){}
+        return;
+      }
+      bdMineSave({id:rec.id,name:rec.name,m:rec.m,d:rec.d,cal:rec.cal,leap:rec.leap,wish:rec.wish,dy:rec.dy,token:token});
+      BD.list=latest; BD.loaded=true; BD.err=false; bdCacheSave(latest);
+      try{ BD.bgm=bdCleanBgm(BD.bgm); }catch(e){}
+      try{ if(typeof route!=="undefined" && route==="messages") renderMessages(); else bdPaint(); }catch(e){ try{ bdPaint(); }catch(e2){} }
+      try{ toast("已认领「"+rec.name+"」的生日，以后你可以自己修改或删除"); }catch(e){}
+      try{
+        if(history.replaceState){
+          var qs=String(location.search||"").replace(/([?&])bclaim=[^&]*/,"$1").replace(/[?&]$/,"");
+          history.replaceState(null,"",location.pathname+qs+location.hash);
+        }
+      }catch(e){}
+    }).catch(function(){ try{ toast("认领失败，请检查网络后重试"); }catch(e){} });
+  }catch(e){}
+}
+window.__BDBGM__={today:bdBgmToday,starSelf:bdStarSelf,pick:bdBgmPick,gift:bdBgmGift,
+  refresh:function(){ try{ if(typeof window.__BGMREFRESH__==="function") window.__BGMREFRESH__(); }catch(e){} }};
+document.addEventListener("click", function(e){
+  var t=(e.target && e.target.closest)?e.target:null; if(!t) return;
+  var pl=t.closest("[data-bdplay]"); if(pl){ try{ e.preventDefault(); }catch(err){} bdWallTogglePlay(pl); return; }
+  var bl=t.closest("[data-bdblow]"); if(bl){ bdBlowCandles(); return; }
+  var pk=t.closest("[data-bdpick]"); if(pk){ bdWallPickBgm(pk); return; }
+  var gf=t.closest("[data-bdgift]"); if(gf){ bdWallGiftBgm(gf); return; }
+}, false);
+try{ setTimeout(bdClaimTry, 320); }catch(e){}
 /* ---- 生日花墙：SVG 花朵素材 ---- */
 var BD_FLOWER={
   rose:function(c1,c2){
@@ -12702,15 +13268,15 @@ function bdBlessOpenSync(bid,stamp){
   return bdFetch(bdCloudURL(),{cache:"no-store"},10000)
     .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return r.json(); })
     .then(function(o){
-      var list=bdClean(o&&o.list), bless=bdCleanBless(o&&o.bless), found=false, changed=false;
+      var list=bdClean(o&&o.list), bless=bdCleanBless(o&&o.bless), bgm=bdCleanBgm(o&&o.bgm), found=false, changed=false;
       bless.forEach(function(b){
         if(String(b.id)===bid){ found=true; if(!b.openAt){ b.openAt=stamp; changed=true; } }
       });
       if(!found) return true;            /* 云端没有这条（可能刚被清理）：保留本机展示 */
       if(!changed) return true;          /* 云端已是开启状态 */
       return bdFetch(BD_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":BD_CLOUD.key},
-        body:JSON.stringify({list:list,bless:bless,updated:_nowStamp()})},15000)
-        .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); BD.bless=bless; return true; });
+        body:JSON.stringify({list:list,bless:bless,bgm:bgm,updated:_nowStamp()})},15000)
+        .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); BD.bless=bless; BD.bgm=bgm; return true; });
     });
 }
 /* 信纸顶部状态笺：已开启 / 管理员预览 */
@@ -12956,6 +13522,7 @@ function bdWallHTML(){
   var _bdYear=new Date().getFullYear();
   var wish=today.map(function(r){ return esc(r.x.wish || bdWishFor(r.x,_bdYear)); }).join('　');
   var dyLine=today.filter(function(r){ return r.x.dy; }).map(function(r){ return '@'+esc(r.x.dy); }).join(' · ');
+  var anniv=today.map(function(r){ var n=Math.max(1,_bdYear-bdYearOf(r.x)+1); return (today.length>1?esc(r.x.name)+' ':'')+'在小馆过的第 '+n+' 个生日'; }).join('　·　');
   /* 生日主题彩旗：HAPPY BIRTHDAY 字母旗 + 垂坠小星 */
   var bcols=['#F3A9BC','#F8D488','#B5DDB4','#D2BCEB','#F6C1A4','#F5D2C2'];
   var bText='HAPPY BIRTHDAY';
@@ -13008,10 +13575,13 @@ function bdWallHTML(){
     '<p class="bdfw-kicker">HAPPY BIRTHDAY</p>'+
     '<div class="bdfw-title">生日快乐</div>'+
     '<div class="bdfw-names">'+names+'</div>'+
+    (anniv?'<div class="bdfw-anniv">'+anniv+'</div>':'')+
     (dyLine?'<div class="bdfw-wish bdfw-dyline">'+esc(dyLine)+'</div>':'')+
     '<div class="bdfw-cakewrap">'+BD_WALL_CAKE+'</div>'+
     '<p class="bdfw-cakecap">MAKE A WISH</p>'+
     '<p class="bdfw-wish">“'+wish+'”</p>'+
+    bdCandleHTML()+
+    bdBgmHTML()+
     blessHTML;
   return '<div class="bdfw'+(BD_SCENE_V===1?' night':'')+'" id="bdfw">'+
     (BD_SCENE_V===1 ? giftsHTML+'<div class="bdfw-giftwrap right">'+afeiInner+'</div>' : afeiHTML+giftsHTML)+
@@ -13023,6 +13593,8 @@ function bdWallHTML(){
 }
 /* 数据加载/变更后刷新花墙 */
 function bdWallPaint(){
+  try{ bdAudioStop(); }catch(e){}
+  try{ bdDayFX(); }catch(e){}
   var host=$("bdWallHost"); if(!host) return;
   host.innerHTML=bdWallHTML();
 }
@@ -13060,7 +13632,11 @@ var BD_HOME_CAKE='<svg viewBox="0 0 48 48" aria-hidden="true">'+
 var BD_HOME_BFLY='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 22C19 10 8 9 9 19c.6 6.5 9 10 15 7Z" fill="#F6A9B8"/><path d="M24 24C17 26 10 31 13 37c2.5 4 8-1 11-9Z" fill="#F8CE8A"/><path d="M24 22C29 10 40 9 39 19c-.6 6.5-9 10-15 7Z" fill="#F6A9B8"/><path d="M24 24C31 26 38 31 35 37c-2.5 4-8-1-11-9Z" fill="#F8CE8A"/><path d="M24 14v20" stroke="#B4762C" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="13" r="2" fill="#B4762C"/></svg>';
 function bdHomeCardHTML(stars){
   if(!stars||!stars.length) return '';
-  var title='今天有人过生日';
+  var title='今天有人过生日', sub='生日花墙已点亮 · 去留下一句祝福', self=null;
+  try{ self=bdStarSelf(); }catch(e){}
+  var nm=stars.map(function(s){ return s.name; }).join('、');
+  if(self){ title='今天，是你的生日'; sub='生日花墙已点亮 · 许个愿吧'; }
+  else { title='今天是'+nm+'的生日'; sub='去送上一句生日祝福'; }
   var du=dyUser(), sign=(du?dyDisplayName(du):"");
   return '<div class="bdhc" id="bdhc">'+
     '<span class="bdhc-bfly" aria-hidden="true">'+BD_HOME_BFLY+'</span>'+
@@ -13069,7 +13645,7 @@ function bdHomeCardHTML(stars){
       '<div class="bdhc-tx">'+
         '<div class="bdhc-kicker">TODAY\'S BIRTHDAY</div>'+
         '<div class="bdhc-title">'+title+'</div>'+
-        '<div class="bdhc-sub">生日花墙已点亮 · 去留下一句祝福</div>'+
+        '<div class="bdhc-sub">'+sub+'</div>'+
       '</div>'+
       '<button type="button" class="bdhc-go" id="bdbTipGo" aria-label="前往生日花墙">前往花墙<i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></i></button>'+
     '</div>'+
@@ -13153,6 +13729,7 @@ function bdTipBind(){
 /* 页面首次进入时尝试拉取生日数据并刷新首页生日笺（当天有人过生日才出现） */
 function bdTodayBanner(force){
   if(BD.loaded){
+    try{ bdDayFX(); }catch(e){}
     try{ if($("bdHomeCard") && (force || !bdTipDismissed())) bdHomeCardPaint(!!force); }catch(e){}
     return;
   }
@@ -13179,7 +13756,16 @@ function bdRegHTML(){
       '<button type="button" class="btn ghost bd-roster-btn" id="bdRosterToggle" aria-expanded="false">打开生日名单</button>'+
       '<span class="bd-roster-tip">仅管理后台可见</span>'+
     '</div>'+
-    '<div class="bd-list bd-roster" id="bdList" hidden></div>'
+    '<div class="bd-list bd-roster" id="bdList" hidden></div>'+
+    '<div class="bd-batch" id="bdBatch">'+
+      '<button type="button" class="bd-batch-toggle" id="bdBatchToggle" aria-expanded="false"><b>批量导入名单</b><span>粘贴 Excel 名单一键导入</span></button>'+
+      '<div class="bd-batch-body" id="bdBatchBody" hidden>'+
+        '<textarea id="bdBatchTxt" rows="5" placeholder="每行一位，可直接从 Excel 粘贴：&#10;1  Elane  11月30日  （公历）&#10;7  sweet  9月29日  （农历）"></textarea>'+
+        '<div class="bd-batch-row"><button type="button" class="btn ghost" id="bdBatchPrevBtn">解析预览</button><button type="button" class="btn primary" id="bdBatchGo" disabled>确认导入</button></div>'+
+        '<div class="bd-batch-prev" id="bdBatchPrev"></div>'+
+        '<div class="bd-batch-tip">自动识别姓名、月日与公历/农历（农历会换算成当年阳历预览）；名单里已有的（姓名+月日+历法）自动跳过。导入后点条目上的「认领」生成链接发给本人，TA 打开即可自助修改/删除。</div>'+
+      '</div>'+
+    '</div>'
     : '';
   return '<div class="bd-intro"><p>'+(adm?'生日名单与登记仅在这里显示；平时前台不展示，只有当天有人过生日才会亮起花墙。':'记下重要的日子，当天花墙会为 TA 亮起')+'</p><span id="bdCount"></span></div>'+
     roster+
@@ -13257,6 +13843,27 @@ function bdBind(){
   if($("bdCancelEdit")) $("bdCancelEdit").onclick=function(){ BD.editId=null; bdFormReset(); };
   var rt=$("bdRosterToggle");
   if(rt) rt.onclick=function(){ BD.showRoster=!BD.showRoster; bdPaint(); };
+  var bt=$("bdBatchToggle");
+  if(bt) bt.onclick=function(){
+    var body=$("bdBatchBody"); if(!body) return;
+    body.hidden=!body.hidden;
+    bt.setAttribute("aria-expanded",body.hidden?"false":"true");
+  };
+  var bp=$("bdBatchPrevBtn");
+  if(bp) bp.onclick=function(){
+    var ta=$("bdBatchTxt"), pv=$("bdBatchPrev"), go=$("bdBatchGo");
+    var rows=bdBatchParse(ta?ta.value:"");
+    BD.batchRows=rows;
+    if(pv) pv.innerHTML=bdBatchPrevHTML(rows);
+    var n=rows.filter(function(r){ return r.ok; }).length;
+    if(go) go.disabled=!n;
+  };
+  var bg=$("bdBatchGo");
+  if(bg) bg.onclick=function(){
+    var rows=BD.batchRows||[];
+    if(!rows.length){ var ta=$("bdBatchTxt"); rows=bdBatchParse(ta?ta.value:""); BD.batchRows=rows; }
+    bdBatchImport(rows, bg);
+  };
   var list=$("bdList");
   if(list) list.onclick=function(ev){
     var jump=ev.target&&ev.target.closest?ev.target.closest("[data-bmgoto]"):null;
@@ -13266,6 +13873,8 @@ function bdBind(){
         try{ window.scrollTo({top:Math.max(0,jy),behavior:"smooth"}); }catch(e){ try{ window.scrollTo(0,Math.max(0,jy)); }catch(e2){} } }
       return;
     }
+    var cl=ev.target&&ev.target.closest?ev.target.closest("[data-bdclaim]"):null;
+    if(cl){ bdClaimLink(cl.getAttribute("data-bdclaim")); return; }
     var ed=ev.target&&ev.target.closest?ev.target.closest("[data-bedit]"):null;
     if(ed){ bdEditStart(ed.getAttribute("data-bedit")); return; }
     var b=ev.target&&ev.target.closest?ev.target.closest("[data-bdel]"):null;
@@ -13336,6 +13945,7 @@ function bdSubmit(){
     if(btn) btn.disabled=false;
     bdPaint();
     if(res.adminOther) bdFormReset(); else { bdFillForm(bdMine()); bdSyncForm(); }
+    try{ if(BD_selfOpen){ BD_selfOpen=false; if(typeof route!=="undefined" && route==="messages") renderMessages(); } }catch(e){}
     toast(res.isNew?"生日已保存":"生日已更新");
   }).catch(function(e){
     if(e && e.code==="deny") fail("仅本人或管理员可以修改这条生日");
@@ -13370,6 +13980,7 @@ function bdDelete(id,btn){
     BD.list=res.list; BD.loaded=true; BD.err=false; bdCacheSave(res.list);
     try{ if(adm && !removingMine && !res.gone && typeof RBAC!=='undefined') RBAC.notify('生日名录 · 删除'); }catch(e){}
     if(removingMine) bdMineSave({});
+    try{ if(removingMine) BD_selfOpen=false; }catch(e){}
     if(BD.editId && String(BD.editId)===id) BD.editId=null;
     bdPaint(); bdWallPaint();
     if(!BD.editId) bdFormReset();
@@ -13383,13 +13994,17 @@ function bdDelete(id,btn){
 window.__BDWALL__={load:bdLoad,enter:bdEnter,submit:bdSubmit,delete:bdDelete,paint:bdPaint,
   lunarToSolar:bdLunarToSolar,next:bdNext,monthName:bdLunarMonthName,dayName:bdLunarDayName,
   wall:bdWallHTML,wallPaint:bdWallPaint,today:bdTodayStars,banner:bdTodayBanner,
-  setData:function(list){ BD.list=bdClean(list); BD.loaded=true; BD.loading=false; BD.err=false; bdCacheSave(BD.list); bdPaint(); bdWallPaint(); return bdTodayStars().map(function(x){return x.name;}); },
+  setData:function(list){ BD.list=bdClean(list); BD.loaded=true; BD.loading=false; BD.err=false; bdCacheSave(BD.list); bdPaint(); bdWallPaint(); try{ bdDayFX(); }catch(e){} return bdTodayStars().map(function(x){return x.name;}); },
   setBless:function(list){ BD.bless=bdCleanBless(list); bdWallPaint(); },
+  setBgm:function(o){ BD.bgm=bdCleanBgm(o); bdWallPaint(); },
   bless:function(){ return BD.bless.slice(); },
   sendBless:bdBlessSend,
+  bgm:bdBgmToday,bgmPick:bdBgmPick,bgmGift:bdBgmGift,starSelf:bdStarSelf,dayFX:bdDayFX,selfPaint:bdSelfPaint,
+  batchParse:bdBatchParse,claimLink:bdClaimLink,showClaim:bdShowClaim,
   stats:function(){ return {loaded:BD.loaded,loading:BD.loading,err:BD.err,count:bdClean(BD.list).length,tab:msgTabCur,mine:bdMine(),bless:BD.bless.length,today:bdTodayStars().map(function(x){return x.name;})}; }};
 
 function renderMessages(){
+  try{ BD_selfOpen=false; }catch(e){}
   try{ if(typeof dmStop==="function") dmStop(); }catch(e){}
   var du=dyUser();
   var isAdm=false; try{ isAdm=Admin.isAdmin(); }catch(e){}
@@ -13413,6 +14028,7 @@ function renderMessages(){
   msgHeroHTML()+
   /* 公开页只展示今日花墙；全部生日名录与登记仅在管理后台 */
   '<div class="bd-wall-host" id="bdWallHost">'+bdWallHTML()+'</div>'+
+  '<div id="bdSelfHost">'+bdSelfHTML()+'</div>'+
   '<section class="card msg-compose" id="msgCompose">'+
     '<div class="mc-head"><h3>写下想说的话</h3><span>给阿飞</span></div>'+
     '<div class="msg-free-hint">无需登录 · 留下你的名字即可，抖音号可以不填</div>'+
@@ -13444,6 +14060,7 @@ function renderMessages(){
     ? '公开留言展示在留言墙；仅阿飞可见的留言只在后台保留。'
     : '留言墙只展示审核通过的公开留言。')+'</p>';
 
+  try{ bdSelfBind(); }catch(e){}
   if($("dmPause")) $("dmPause").onclick=dmTogglePause;
   try{ bdEnter(); }catch(e){}
   if(wall.length){ try{ dmStart(wall); }catch(e){} }
@@ -31522,6 +32139,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
               '<em id="bgmListhdNote">共 '+list.length+' 首</em>'+
               '<button class="bgm-mng" id="bgmMngBtn" type="button" aria-pressed="false" title="管理歌曲（删除）" style="display:none">管理</button>'+
             '</div>'+
+            '<div class="bgm-bdbar" id="bgmBdBar" style="display:none"></div>'+
             '<label class="bgm-search" id="bgmSearchWrap">'+
               '<svg class="bgm-sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.3 4.3"/></svg>'+
               '<input id="bgmSearch" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜歌名，如 逆光 / Nuna" aria-label="搜索歌曲">'+
@@ -31983,6 +32601,36 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       document.body.classList.remove('bgm-open');
     }
 
+    function syncBdBar(){
+      var bar=$('bgmBdBar'); if(!bar) return;
+      try{
+        var api=window.__BDBGM__;
+        if(!api || !api.starSelf()){ bar.style.display='none'; bar.setAttribute('data-on','0'); return; }
+        var cur=null; try{ cur=api.today().pick; }catch(e){}
+        var opts='', i;
+        for(i=0;i<list.length;i++) opts+='<option value="'+i+'">'+esc(list[i].n)+'</option>';
+        if(bar.getAttribute('data-on')!=='1'){
+          bar.setAttribute('data-on','1');
+          bar.innerHTML='<span class="bgm-bdbar-t">🎂 今天是你生日，选一首置顶为「今日生日 BGM」</span>'+
+            '<div class="bgm-bdbar-r"><select id="bgmBdSel" aria-label="选择今日生日 BGM">'+opts+'</select>'+
+            '<button type="button" id="bgmBdSet">置顶</button></div>';
+        }else{
+          var sel0=$('bgmBdSel');
+          if(sel0){ var keep=parseInt(sel0.value,10); sel0.innerHTML=opts; if(keep>=0 && keep<list.length) sel0.value=String(keep); }
+        }
+        var sel=$('bgmBdSel');
+        if(sel && cur){ for(var j=0;j<list.length;j++){ if(list[j].s===cur.f){ sel.value=String(j); break; } } }
+        var sb=$('bgmBdSet');
+        if(sb) sb.onclick=function(){
+          var s2=$('bgmBdSel'); if(!s2) return;
+          var it=list[parseInt(s2.value,10)]; if(!it) return;
+          sb.disabled=true; sb.textContent='置顶中…';
+          api.pick(it.s,it.n).then(function(){ try{ toast('已置顶为今日生日 BGM：《'+it.n+'》'); }catch(e){} sb.disabled=false; sb.textContent='置顶'; })
+            .catch(function(){ try{ toast('置顶失败，请稍后重试'); }catch(e){} sb.disabled=false; sb.textContent='置顶'; });
+        };
+        bar.style.display='';
+      }catch(e){ bar.style.display='none'; }
+    }
     function paint(){
       var song=idx>=0?list[idx]:null;
       var playing=want && !a.paused;
@@ -32026,6 +32674,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       paintProgress(true);
       syncMedia();
       try{ if(typeof window.__bgmSyncPip==='function') window.__bgmSyncPip(); }catch(e){}
+      try{ syncBdBar(); }catch(e){}
     }
 
     /* 逐首读取时长，填进歌单（打开歌单时才做，不影响首屏） */
@@ -32137,6 +32786,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       .catch(function(){})
       .finally(function(){ clearTimeout(to); });
 
+    window.__BGMREFRESH__=syncBdBar;
     window.__BGM__={audio:a, get idx(){return idx;}, get want(){return want;}, get mode(){return mode;},
       get list(){return list;}, next:advance, skip:skipNext, prev:playPrev,
       open:openSheet, close:closeSheet, toggle:toggle, playIndex:playIndex, setMode:setMode};
