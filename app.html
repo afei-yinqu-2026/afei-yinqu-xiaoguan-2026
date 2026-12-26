@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-26 16:49"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-26 21:40"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9512,7 +9512,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-26 16:49";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-26 21:40";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -24512,6 +24512,8 @@ function m3ProgressOf(goals){
     saveProg(p);
     rankUpsertLocal(myRankEntry(), true);
     rankSubmitSoon();
+    /* 过关后主动通知全站统一榜同步，避免两个榜单分数/关卡不一致 */
+    try{ if(window.PlayerCard && typeof window.PlayerCard.syncNow==='function') setTimeout(function(){ window.PlayerCard.syncNow(); }, 1400); }catch(e){}
     return better;
   }
 
@@ -35557,17 +35559,21 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
     return list.slice(0,MAX);
   }
 
-  /* 老榜历史数据一次性迁移 */
-  function fetchOld(url){return fetch(url+'?_='+Date.now(),{cache:'no-store'})
+  /* 老榜数据持续对齐：每次同步都读老榜新成绩，避免两套榜单分叉；带超时保护不拖慢首屏 */
+  function fetchOld(url){return Promise.race([fetch(url+'?_='+Date.now(),{cache:'no-store'})
     .then(function(r){if(!r.ok)throw new Error('http-'+r.status);return r.json();})
-    .then(function(d){return (d&&Array.isArray(d.scores))?d.scores:[];});}
+    .then(function(d){return (d&&Array.isArray(d.scores))?d.scores:[];}),
+    new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},6000);})]);}
   function migrateOld(games){
+    var linkName={}, jumpName={};
+    (games.link||[]).forEach(function(x){if(x&&x.id)linkName[String(x.id)]=x.name;});
+    (games.jump||[]).forEach(function(x){if(x&&x.id)jumpName[String(x.id)]=x.name;});
     return Promise.all([
       fetchOld(OLD_LINK.url).catch(function(){return [];}),
       fetchOld(OLD_JUMP.url).catch(function(){return [];})
     ]).then(function(res){
-      var linkOld=(res[0]||[]).map(function(e){return {id:e.id,name:e.name,total:e.total,maxLevel:e.maxLevel,stars:e.stars,score:e.total,at:e.at};});
-      var jumpOld=(res[1]||[]).map(function(e){return {id:e.id,name:e.name,score:e.score,at:e.at};});
+      var linkOld=(res[0]||[]).map(function(e){return {id:e.id,name:(linkName[String(e.id)]||e.name),total:e.total,maxLevel:e.maxLevel,stars:e.stars,score:e.total,at:e.at};});
+      var jumpOld=(res[1]||[]).map(function(e){return {id:e.id,name:(jumpName[String(e.id)]||e.name),score:e.score,at:e.at};});
       games.link=mergeAll(games.link||[],linkOld,GAMES.link,false);
       games.jump=mergeAll(games.jump||[],jumpOld,GAMES.jump,false);
       lsSet(KEY_MIGR,1);
@@ -35598,9 +35604,11 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
       if(cloud) ORDER.forEach(function(k){games[k]=(Array.isArray(cloud[k])?cloud[k]:[]).slice();});
       else { var cache=loadCache(); ORDER.forEach(function(k){games[k]=(cache.games[k]||[]).slice();}); }
       var needMigr=!lsGet(KEY_MIGR,0);
-      var chain=needMigr?migrateOld(games):Promise.resolve(games);
+      var beforeLegacy=JSON.stringify(games.link||[])+'|'+JSON.stringify(games.jump||[]);
+      var chain=migrateOld(games);
       return chain.then(function(gs){
         games=gs;
+        var legacyDiff=(JSON.stringify(games.link||[])+'|'+JSON.stringify(games.jump||[]))!==beforeLegacy;
         var needPut=false;
         ORDER.forEach(function(k){
           var g=GAMES[k];
@@ -35622,7 +35630,7 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
         });
         saveCache(games);
         sync.state='ok'; sync.at=Date.now();
-        if(needPut || needMigr) return cloudPut(games).catch(function(){sync.state='off';});
+        if(needPut || needMigr || legacyDiff) return cloudPut(games).catch(function(){sync.state='off';});
       });
     }).catch(function(){
       /* 云端不可用：把本机成绩合进本地缓存 */
