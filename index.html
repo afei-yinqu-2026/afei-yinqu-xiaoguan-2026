@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="max-age=0, must-revalidate">
 <meta name="afei-kernel" content="v1">
-<meta name="app-ver" content="2026-12-28 21:11">
+<meta name="app-ver" content="2026-12-28 21:16">
 <meta name="theme-color" content="#F7F1E3">
 <title>音趣小馆 · 阿飞</title>
 <link rel="manifest" href="./manifest.json?v=4">
@@ -57,16 +57,16 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 /* 极速启动壳：先让这一页秒开（几 KB），再从 CDN 取回完整小馆正文。
    正文地址按「固定 commit SHA」取，发版即时生效；取不到自动换源，最后回退同源 app.html。 */
 (function(){
-  var VER = '2026-12-28 21:11';
-  var SHA = '489f3553b85e2461dfbcfcd33b832c36752e5843';
+  var VER = '2026-12-28 21:16';
+  var SHA = '1e0ade700da2e9ee4eede33307e9777dab13d8c1';
   var GH = 'afei-yinqu-2026/afei-yinqu-xiaoguan-2026';
-  var SRC = [];
+  /* 同源正文优先：与首页同批部署，不依赖 CDN 索引；CDN 只作为并行备线 */
+  var SRC = ['./app.html?__v=' + encodeURIComponent(VER)];
   if (SHA) {
     SRC.push('https://testingcf.jsdelivr.net/gh/' + GH + '@' + SHA + '/app.html');
     SRC.push('https://gcore.jsdelivr.net/gh/' + GH + '@' + SHA + '/app.html');
     SRC.push('https://fastly.jsdelivr.net/gh/' + GH + '@' + SHA + '/app.html');
   }
-  SRC.push('./app.html');
   var tip = document.getElementById('kbTip');
   var retry = document.getElementById('kbRetry');
   var busy = false, done = false;
@@ -76,11 +76,13 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     try{ if (retry) retry.style.display = 'inline-block'; }catch(e){}
     say(msg || '网络有点慢，没能把小馆请出来');
   }
-  function good(t){
+  function good(t, same){
     if (!t || t.length < 300000) return false;
     if (!/<\/html>\s*$/i.test(t)) return false;
     var m = /<meta name="app-ver" content="([^"]+)"/.exec(t);
-    if (!m || m[1].trim() !== VER) return false;
+    if (!m || !m[1].trim()) return false;
+    /* 同源正文与首页同批上线，允许比缓存中的旧壳更新；CDN 固定 SHA 仍需与壳版本一致 */
+    if (!same && m[1].trim() !== VER) return false;
     if (!/id="view"/.test(t)) return false;
     return true;
   }
@@ -121,19 +123,25 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     busy = true;
     try{ if (retry) retry.style.display = 'none'; }catch(e){}
     say('正在进入小馆…');
-    var i = 0;
-    function next(){
+    /* 先直取同源正文；失败再并行试三条 CDN，任一条成功即进入 */
+    pull(SRC[0], 60000).then(function(t){
+      if (!good(t, true)) throw new Error('bad');
+      enter(t);
+    }).catch(function(){
       if (done) return;
-      if (i >= SRC.length){ stop('网络有点慢，没能把小馆请出来'); return; }
-      var u = SRC[i++];
-      var same = u.charAt(0) === '.';
-      if (i > 1) say('换个线路再试试…');
-      pull(u, same ? 45000 : 12000).then(function(t){
-        if (!good(t)) throw new Error('bad');
-        enter(t);
-      }).catch(function(){ next(); });
-    }
-    next();
+      say('换个线路再试试…');
+      var rest = SRC.slice(1), failed = 0;
+      if (!rest.length){ stop('网络有点慢，没能把小馆请出来'); return; }
+      rest.forEach(function(u){
+        pull(u, 12000).then(function(t){
+          if (!good(t, false)) throw new Error('bad');
+          enter(t);
+        }).catch(function(){
+          failed++;
+          if (failed >= rest.length && !done) stop('网络有点慢，没能把小馆请出来');
+        });
+      });
+    });
   }
   try{ if (retry) retry.addEventListener('click', function(){ run(); }); }catch(e){}
   try{
