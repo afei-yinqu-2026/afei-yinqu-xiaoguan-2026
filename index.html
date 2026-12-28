@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="max-age=0, must-revalidate">
 <meta name="afei-kernel" content="v1">
-<meta name="app-ver" content="2026-12-28 21:19">
+<meta name="app-ver" content="2026-12-28 21:28">
 <meta name="theme-color" content="#F7F1E3">
 <title>音趣小馆 · 阿飞</title>
 <link rel="manifest" href="./manifest.json?v=4">
@@ -57,8 +57,8 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 /* 极速启动壳：先让这一页秒开（几 KB），再从 CDN 取回完整小馆正文。
    正文地址按「固定 commit SHA」取，发版即时生效；取不到自动换源，最后回退同源 app.html。 */
 (function(){
-  var VER = '2026-12-28 21:19';
-  var SHA = 'ef934a18991287032bc430fd44802a025e8667b7';
+  var VER = '2026-12-28 21:28';
+  var SHA = '84c696ddd13d08a9e6f718b4e68a19c334a9d559';
   var GH = 'afei-yinqu-2026/afei-yinqu-xiaoguan-2026';
   /* 同源正文优先：与首页同批部署，不依赖 CDN 索引；CDN 只作为并行备线 */
   var SRC = ['./app.html?__v=' + encodeURIComponent(VER)];
@@ -94,6 +94,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
       document.open();
       document.write(html);
       document.close();
+      try{ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}); }catch(e){}
     }catch(e){
       done = false;
       stop('打开小馆时出了点问题，点下面按钮再试一次');
@@ -124,7 +125,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
     try{ if (retry) retry.style.display = 'none'; }catch(e){}
     say('正在进入小馆…');
     /* 先直取同源正文；失败再并行试三条 CDN，任一条成功即进入 */
-    pull(SRC[0], 60000).then(function(t){
+    pull(SRC[0], 18000).then(function(t){
       if (!good(t, true)) throw new Error('bad');
       enter(t);
     }).catch(function(){
