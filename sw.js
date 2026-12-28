@@ -20,7 +20,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-28 21:28';
+const VERSION = '2026-12-28 21:36';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -343,7 +343,7 @@ function handleNavigate(event, url) {
     try { cache = await caches.open(CACHE); } catch (e) { return { res: offlinePage(), bg: null }; }
     if (forced) {
       const oldTxt = await readDoc(cache);
-      const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 5000);
+      const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
       if (isGoodPage(txt) && verNewer(verOf(txt), verOf(oldTxt))) {
         try { await writeDoc(cache, txt); } catch (e) {}
         return { res: htmlRes(txt), bg: null };
@@ -356,18 +356,14 @@ function handleNavigate(event, url) {
       return { res: offlinePage(), bg: null };
     }
     const cachedTxt = await readDoc(cache);
-    /* 壳只有几 KB：联网时直接取最新壳，避免旧壳缓存的版本校验把新正文挡在门外 */
-    const fresh = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 5000);
-    if (isGoodShell(fresh) && (!cachedTxt || verNewer(verOf(fresh), verOf(cachedTxt)))) {
+    /* 首页即完整正文：联网时优先取最新正文，一次加载到位，不再有启动壳二次拉取 */
+    const fresh = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
+    if (isGoodPage(fresh) && (!cachedTxt || verNewer(verOf(fresh), verOf(cachedTxt)))) {
       try { await writeDoc(cache, fresh); } catch (e) {}
       return { res: htmlRes(fresh), bg: null };
     }
     if (cachedTxt) return { res: htmlRes(cachedTxt), bg: null };
-    if (isGoodPage(fresh)) {
-      try { await writeDoc(cache, fresh); } catch (e) {}
-      return { res: htmlRes(fresh), bg: null };
-    }
-    const txt = await fetchText(INDEX_URL, 9000);
+    const txt = await fetchText(INDEX_URL, 12000);
     if (isGoodPage(txt)) {
       try { await writeDoc(cache, txt); } catch (e) {}
       return { res: htmlRes(txt), bg: null };
