@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-28 20:27"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-28 20:39"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -7595,69 +7595,107 @@ body:has(.top-more-wrap.open) #bgmFloat,
 body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
 </style>
 <style id="ds-css">
-/* ===== 首页 · 阿飞音趣小馆 · 每日藏笺 ===== */
+/* ===== 首页 · 阿飞音趣小馆 · 每日藏笺（每日换色与版式） ===== */
 .ds-host{position:relative;z-index:2;width:100%;max-width:360px;margin:clamp(8px,1.4vh,14px) auto 0}
 .ds-host:empty{display:none}
-.ds-paper{position:relative;border-radius:16px;padding:13px 14px 11px;color:#5B4738;overflow:hidden;
-  background:radial-gradient(rgba(169,136,92,.09) .65px,transparent .65px) 0 0/8px 8px,
-    linear-gradient(155deg,#FFFDF9 0%,#FCF7EE 52%,#F7EFE1 100%);
-  border:1px solid rgba(186,153,106,.55);
+.ds-paper{position:relative;border-radius:16px;padding:13px 14px 11px;color:var(--ds-ink,#5B4738);overflow:hidden;
+  background:radial-gradient(var(--ds-dot,rgba(169,136,92,.09)) .65px,transparent .65px) 0 0/8px 8px,
+    linear-gradient(155deg,var(--ds-p1,#FFFDF9) 0%,var(--ds-p2,#F7EFE1) 100%);
+  border:1px solid var(--ds-line,rgba(186,153,106,.55));
   box-shadow:0 16px 36px -26px rgba(64,44,28,.5),inset 0 1px 0 rgba(255,255,255,.95)}
 .ds-paper::before{content:"";position:absolute;inset:4px;border-radius:12px;
-  border:1px solid rgba(186,153,106,.28);pointer-events:none}
-.ds-corner{position:absolute;width:11px;height:11px;pointer-events:none;z-index:3;
-  border-color:rgba(169,136,92,.72);border-style:solid;border-width:0}
+  border:1px solid var(--ds-line2,rgba(186,153,106,.28));pointer-events:none}
+.ds-corner{position:absolute;width:11px;height:11px;pointer-events:none;z-index:3;border-color:var(--ds-corner,rgba(169,136,92,.72));border-style:solid;border-width:0}
 .ds-corner.tl{left:7px;top:7px;border-left-width:1.2px;border-top-width:1.2px;border-radius:3px 0 0 0}
 .ds-corner.tr{right:7px;top:7px;border-right-width:1.2px;border-top-width:1.2px;border-radius:0 3px 0 0}
 .ds-corner.bl{left:7px;bottom:7px;border-left-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 0 3px}
 .ds-corner.br{right:7px;bottom:7px;border-right-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 3px 0}
 .ds-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
-.ds-head i{display:block;flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(186,153,106,.55))}
-.ds-head i:last-child{background:linear-gradient(270deg,transparent,rgba(186,153,106,.55))}
+.ds-head i{display:block;flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.55)))}
+.ds-head i:last-child{background:linear-gradient(270deg,transparent,var(--ds-line,rgba(186,153,106,.55)))}
 .ds-head-tx{font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;font-weight:700;
-  letter-spacing:3.5px;text-indent:3.5px;color:#A57C4B;white-space:nowrap}
+  letter-spacing:3.5px;text-indent:3.5px;color:var(--ds-gold,#A57C4B);white-space:nowrap}
 .ds-date-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:82px}
 .ds-date{display:flex;align-items:flex-end;gap:11px;min-width:0}
 .ds-day{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:56px;font-weight:700;
-  line-height:.86;letter-spacing:-2px;color:#6B4A34}
+  line-height:.86;letter-spacing:-2px;color:var(--ds-day,#6B4A34)}
 .ds-md{display:flex;flex-direction:column;gap:3px;padding-bottom:3px}
-.ds-year{font-family:"Playfair Display",Georgia,serif;font-size:15px;font-weight:700;letter-spacing:2.2px;color:#A57C4B;line-height:1}
-.ds-mon{font-family:"Noto Serif SC","Songti SC",serif;font-size:14px;font-weight:700;letter-spacing:2px;color:#5B4738;line-height:1.1}
+.ds-year{font-family:"Playfair Display",Georgia,serif;font-size:15px;font-weight:700;letter-spacing:2.2px;color:var(--ds-gold,#A57C4B);line-height:1}
+.ds-mon{font-family:"Noto Serif SC","Songti SC",serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--ds-ink,#5B4738);line-height:1.1}
 .ds-emblem{position:relative;flex:0 0 auto;width:96px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ds-butterfly{display:block;width:88px;height:64px}
-.ds-wave{display:block;width:60px;height:12px;margin-top:1px;opacity:.85}
+.ds-deco{display:block;width:60px;height:12px;margin-top:1px;opacity:.85}
 .ds-almanac{position:relative;z-index:2;margin-top:7px;padding-top:7px;text-align:center;
-  border-top:1px solid rgba(186,153,106,.22);font-family:"Noto Serif SC","Songti SC",serif;
-  font-size:10.5px;font-weight:600;letter-spacing:.9px;color:#A57C4B}
-.ds-almanac b{font-weight:700;color:#8E6A42}
+  border-top:1px solid var(--ds-line2,rgba(186,153,106,.22));font-family:"Noto Serif SC","Songti SC",serif;
+  font-size:10.5px;font-weight:600;letter-spacing:.9px;color:var(--ds-gold,#A57C4B)}
+.ds-almanac b{font-weight:700;color:var(--ds-day,#8E6A42)}
 .ds-quote{position:relative;z-index:2;margin-top:9px;padding:20px 16px 18px;border-radius:11px;
-  background:rgba(255,255,255,.84);border:1px solid rgba(186,153,106,.26);
+  background:rgba(255,255,255,.86);border:1px solid var(--ds-qline,rgba(186,153,106,.26));
   box-shadow:0 6px 18px -16px rgba(80,60,40,.4);text-align:center;box-sizing:border-box}
 .ds-quote-mark{display:block;width:20px;height:12px;margin:0 auto 7px;opacity:.55}
 .ds-quote p{margin:0;font-family:"Noto Serif SC","Songti SC",serif;font-size:16px;font-weight:600;
-  line-height:1.95;letter-spacing:1px;color:#4E3C30;white-space:pre-line}
+  line-height:1.95;letter-spacing:1px;color:var(--ds-qink,#4E3C30);white-space:pre-line}
 .ds-quote-rule{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;max-width:140px}
-.ds-quote-rule::before,.ds-quote-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(186,153,106,.6))}
-.ds-quote-rule::after{background:linear-gradient(270deg,transparent,rgba(186,153,106,.6))}
-.ds-quote-rule em{font-style:normal;font-size:9px;color:#B9925A;letter-spacing:0}
-.ds-signoff{position:relative;z-index:2;margin-top:9px;padding-right:30px;text-align:center;
-  font-family:Georgia,"Times New Roman",serif;font-size:9.5px;font-weight:700;
-  letter-spacing:2.4px;text-indent:2.4px;color:#A57C4B}
+.ds-quote-rule::before,.ds-quote-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
+.ds-quote-rule::after{background:linear-gradient(270deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
+.ds-quote-rule em{font-style:normal;font-size:9px;color:var(--ds-gold,#B9925A);letter-spacing:0}
+.ds-signoff{position:relative;z-index:2;margin-top:9px;padding-right:30px;text-align:center;white-space:nowrap;
+  font-family:Georgia,"Times New Roman",serif;font-size:9px;font-weight:700;
+  letter-spacing:1.4px;text-indent:1.4px;color:var(--ds-gold,#A57C4B)}
 .ds-seal{position:absolute;z-index:3;right:15px;bottom:11px;width:27px;height:27px;border-radius:4px;
   display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;
-  font-size:13px;font-weight:800;color:#B0574A;border:1.4px solid rgba(176,87,74,.72);
+  font-size:13px;font-weight:800;color:var(--ds-seal,#B0574A);border:1.4px solid var(--ds-sealb,#B0574A);
   transform:rotate(-7deg);opacity:.82;box-shadow:inset 0 0 0 2px rgba(176,87,74,.1)}
 .ds-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .ds-streak{font-size:10.5px;letter-spacing:.4px;color:#8A7156;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .ds-streak::before{content:"";width:5px;height:5px;border-radius:50%;background:#C4A77C;box-shadow:0 0 0 3px rgba(196,167,124,.2)}
 .ds-streak b{color:#B0574A;font-weight:800;font-size:12px}
 .ds-save{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 13px;border-radius:999px;
-  border:1px solid rgba(186,153,106,.7);background:linear-gradient(140deg,#FFFDF8,#F8F0E2);
+  border:1px solid var(--ds-line,rgba(186,153,106,.7));background:linear-gradient(140deg,#FFFDF8,#F8F0E2);
   color:#7A5738;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;
   box-shadow:0 4px 10px -8px rgba(80,60,40,.5)}
 .ds-save svg{width:12px;height:12px;flex:0 0 auto}
 .ds-save:active{transform:scale(.96)}
 .ds-save:disabled{opacity:.6}
+
+/* ---- 每日版式变体：同骨架下的五种排布 ---- */
+/* L1 居中典雅 */
+.ds-paper.ds-l1 .ds-date-row{justify-content:center;gap:10px}
+.ds-paper.ds-l1 .ds-date{align-items:center;flex-direction:row-reverse;gap:9px}
+.ds-paper.ds-l1 .ds-md{align-items:flex-start;padding-bottom:0}
+.ds-paper.ds-l1 .ds-day{font-size:50px}
+.ds-paper.ds-l1 .ds-emblem{width:76px;height:62px;margin-left:4px}
+.ds-paper.ds-l1 .ds-butterfly{width:70px;height:52px}
+.ds-paper.ds-l1 .ds-seal{left:15px;right:auto;bottom:11px}
+.ds-paper.ds-l1 .ds-signoff{padding:0 24px}
+.ds-paper.ds-l1 .ds-quote{border-radius:16px}
+/* L2 竖排书卷 */
+.ds-paper.ds-l2 .ds-date-row{min-height:84px}
+.ds-paper.ds-l2 .ds-date{flex-direction:column-reverse;align-items:center;gap:4px}
+.ds-paper.ds-l2 .ds-md{flex-direction:row;gap:7px;align-items:center;padding:0}
+.ds-paper.ds-l2 .ds-year{font-size:13px}.ds-paper.ds-l2 .ds-mon{font-size:13px}
+.ds-paper.ds-l2 .ds-day{font-size:52px;line-height:1}
+.ds-paper.ds-l2 .ds-emblem{width:84px;height:72px;align-self:flex-end}
+.ds-paper.ds-l2 .ds-butterfly{width:78px;height:58px;transform:scaleX(-1)}
+.ds-paper.ds-l2 .ds-seal{right:15px;left:auto;top:auto;bottom:11px}
+.ds-paper.ds-l2 .ds-almanac{letter-spacing:1.3px}
+/* L3 疏朗留白 */
+.ds-paper.ds-l3{padding:16px 16px 13px}
+.ds-paper.ds-l3 .ds-day{font-size:52px}
+.ds-paper.ds-l3 .ds-emblem{width:72px;height:60px}
+.ds-paper.ds-l3 .ds-butterfly{width:66px;height:48px}
+.ds-paper.ds-l3 .ds-quote{padding:24px 20px 22px;border-radius:14px;margin-top:12px}
+.ds-paper.ds-l3 .ds-quote p{letter-spacing:1.4px;line-height:2.05}
+.ds-paper.ds-l3 .ds-almanac{margin-top:9px;padding-top:9px}
+/* L4 笺头框 */
+.ds-paper.ds-l4 .ds-date-row{border:1px solid var(--ds-line2,rgba(186,153,106,.3));border-radius:10px;
+  padding:6px 12px;min-height:80px;background:rgba(255,255,255,.42)}
+.ds-paper.ds-l4 .ds-day{font-size:48px}
+.ds-paper.ds-l4 .ds-emblem{width:78px;height:62px}
+.ds-paper.ds-l4 .ds-butterfly{width:72px;height:52px;transform:scaleX(-1)}
+.ds-paper.ds-l4 .ds-seal{right:70px;top:104px;bottom:auto}
+.ds-paper.ds-l4 .ds-signoff{padding:0 30px}
+
 .ds-preview{position:fixed;inset:0;z-index:9200;display:none;align-items:center;justify-content:center;padding:18px;
   background:rgba(28,20,14,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ds-preview.show{display:flex}
@@ -7670,21 +7708,29 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
   background:#FFFDF8;color:#7A5738;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 .ds-preview-btns button.pri{background:#A57C4B;color:#fff;border-color:#A57C4B}
 @media(max-height:760px){
-  .ds-host{margin-top:6px}
-  .ds-paper{padding:10px 11px 9px;border-radius:14px}
-  .ds-head{margin-bottom:7px}.ds-head-tx{font-size:11px;letter-spacing:3px}
-  .ds-date-row{min-height:68px}
-  .ds-day{font-size:46px}.ds-year{font-size:13px}.ds-mon{font-size:12.5px}
-  .ds-emblem{width:78px;height:62px}.ds-butterfly{width:72px;height:52px}.ds-wave{width:50px;height:10px}
-  .ds-almanac{margin-top:5px;padding-top:5px;font-size:9.5px}
-  .ds-quote{margin-top:6px;padding:13px 12px 12px}
-  .ds-quote-mark{margin-bottom:4px;height:9px}
-  .ds-quote p{font-size:14px;line-height:1.75;letter-spacing:.7px}
-  .ds-quote-rule{margin-top:8px}
-  .ds-host{margin-top:4px}
-  .ds-signoff{margin-top:5px;font-size:9px}
-  .ds-seal{width:23px;height:23px;font-size:11px;right:12px;bottom:9px}
-  .ds-actions{margin-top:5px}
+  .ds-host{margin-top:2px}
+  .ds-paper{padding:8px 10px 7px;border-radius:13px}
+  .ds-head{margin-bottom:4px}.ds-head-tx{font-size:11px;letter-spacing:3px}
+  .ds-date-row{min-height:60px}
+  .ds-day{font-size:42px}.ds-paper.ds-l1 .ds-day,.ds-paper.ds-l2 .ds-day,.ds-paper.ds-l3 .ds-day,.ds-paper.ds-l4 .ds-day{font-size:38px}
+  .ds-year{font-size:12px}.ds-mon{font-size:11.5px}
+  .ds-emblem{width:70px;height:56px}.ds-butterfly{width:64px;height:46px}
+  .ds-deco{width:46px;height:9px;margin-top:0}
+  .ds-almanac{margin-top:4px;padding-top:4px;font-size:9px}
+  .ds-quote{margin-top:5px;padding:10px 10px 9px}
+  .ds-paper.ds-l3{padding:9px 11px 8px}
+  .ds-paper.ds-l3 .ds-quote{padding:11px 12px 10px;margin-top:5px}
+  .ds-quote-mark{margin-bottom:2px;height:8px}
+  .ds-quote p{font-size:13px;line-height:1.62;letter-spacing:.5px}
+  .ds-paper.ds-l3 .ds-quote p{line-height:1.7;letter-spacing:.7px}
+  .ds-quote-rule{margin-top:5px}
+  .ds-signoff{margin-top:4px;font-size:8.5px}
+  .ds-seal{width:21px;height:21px;font-size:10px;right:11px;bottom:7px}
+  .ds-paper.ds-l2 .ds-seal{bottom:7px}
+  .ds-paper.ds-l4 .ds-seal{top:70px;right:52px}
+  .ds-paper.ds-l4 .ds-date-row{min-height:58px;padding:3px 9px}
+  .ds-paper.ds-l2 .ds-date-row{min-height:62px}
+  .ds-actions{margin-top:4px}
 }
 @media(max-height:620px){
   .ds-quote{padding:10px 10px 10px}
@@ -7693,7 +7739,6 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
   .ds-emblem{width:66px;height:54px}.ds-butterfly{width:62px;height:45px}
 }
 .cover.v2-editorial.has-bdc .ds-host{margin-top:6px}
-/* 首页有了每日藏笺后，适当收紧封面中上部，让签到与保存按钮首屏可见 */
 .cover.v2-editorial.has-ds .cov-inner{padding-top:calc(66px + env(safe-area-inset-top))!important;padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
 .cover.v2-editorial.has-ds .v-emblem{height:84px;margin-bottom:6px}
 .cover.v2-editorial.has-ds .v-emblem .bf{width:64px}
@@ -7705,7 +7750,6 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
 .cover.v2-editorial.has-ds .v-line{display:none}
 .cover.v2-editorial.has-ds .v-entry{padding:11px 20px}
 .cover.v2-editorial.has-ds .v-bot{margin-top:10px}
-/* 特殊纪念日主题独占首页视觉，当天不叠加每日藏笺 */
 html[data-anv] .ds-host{display:none!important}
 @media(max-height:760px){
   .cover.v2-editorial.has-ds .v-emblem{height:66px;margin-bottom:4px}
@@ -7744,9 +7788,9 @@ html[data-anv] .ds-host{display:none!important}
       <div class="butterfly-line" aria-hidden="true"><i>🦋</i><i class="b2">🦋</i><i class="b3">🦋</i><i class="b2">🦋</i><i>🦋</i></div>
     </div>
   </div>
-  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:27</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div id="dailySignHost" class="ds-host"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
+  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:39</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div id="dailySignHost" class="ds-host"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
 </div>
-<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:27</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
+<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:39</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
@@ -9632,7 +9676,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-28 20:27";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-28 20:39";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -11895,7 +11939,7 @@ var DIARY_PEN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var PIC_DIARY="./img/p30.webp";
 
 function renderHome(){
-  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:27</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div id="dailySignHost" class="ds-host"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
+  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.28</b><em data-ver-time>20:39</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div id="dailySignHost" class="ds-host"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
   if($("btnCoverShare")) $("btnCoverShare").onclick=function(){ $("coverShareMask").classList.add("show"); };
   if($("btnCoverDiary")) $("btnCoverDiary").onclick=function(){ location.hash="diary"; };
 }
@@ -37476,77 +37520,415 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   window.__AFEI_DAILY_SIGN__ = true;
   var KEY='afei_daily_sign_v1';
   var QUOTES=[
-    ['第一年你对着夜色开麦，','不知道有没有人在听。','四年后，来了，就再没走。'],
-    ['四个冬天，','有人肯一直唱，','就有人肯一直听。'],
-    ['把你的歌听成了自己的心事，','这大概就是陪伴的意思。'],
-    ['素未谋面，','却把你的每一句都记了很久。'],
-    ['今天也谢谢你，','把普通的一天唱得不一样。'],
-    ['有些声音不用见面，','隔着屏幕也能稳稳接住人。'],
-    ['你唱得认真，','我们听得认真，','这就够了。'],
-    ['不赶时间的时候，','就把这一首慢慢听完吧。'],
-    ['来小馆的人，','都带着一点想被温柔对待的心。'],
-    ['愿你开麦时从容，','收麦时被记得。'],
-    ['四年不是一瞬，','是许多个夜晚，一次都没缺席。'],
-    ['有些喜欢很安静，','但从来没停过。'],
-    ['你不必每首都唱得完美，','我们本来就喜欢你本来的样子。'],
-    ['歌会散场，','可回味会留很久。'],
-    ['今天的风很轻，','适合把阿飞的歌再听一遍。'],
-    ['世界很吵，','还好有一把声音是熟悉的。'],
-    ['从第一首到第四年，','我们都在同一段旋律里。'],
-    ['你负责唱，','我们负责一直在。'],
-    ['被认真听见的那一刻，','再普通的句子也会发亮。'],
-    ['不用急着长大，','慢慢来，我们等得起。'],
-    ['每一次开麦，','都是一次重新相逢。'],
-    ['四年了，','「谢谢」两个字还是想亲口说。'],
-    ['把日子过成歌，','把歌听成日子。'],
-    ['有些约定不必说出口，','明天见，就是最稳的承诺。'],
-    ['你一开口，','心就慢慢定了下来。'],
-    ['隔着人群，','也能一眼认出你的声音。'],
-    ['今天也把最好的位置，','留给阿飞。'],
-    ['不喧哗的喜欢最长久，','像一直在的背景音。'],
-    ['你唱过的每一句，','都有人替你记着。'],
-    ['四年同行，','是我们一起写下的最长副歌。'],
-    ['辛苦的时候，','就听一首阿飞，歇一歇。'],
-    ['唱给谁听不重要，','重要的是，有人一直认真在听。'],
-    ['这一程不快，','但每一里都算数。'],
-    ['有人从冬天听到冬天，','这件事本身就很浪漫。'],
-    ['不必成为谁的光，','做那个被安心听见的人就好。'],
-    ['今晚的歌单里，','留一首给慢慢陪着你的人。'],
-    ['四年，够把陌生听成熟悉，','够把喜欢听成习惯。'],
-    ['你往前唱，','我们跟得上。'],
-    ['偶尔安静也没关系，','我们不会走远。'],
-    ['一句「来了」，','比任何漂亮话都让人安心。'],
-    ['把掌声留到最后一秒，','把陪伴留到明年今日。'],
-    ['你不必总唱给我们听，','也请好好照顾自己。'],
-    ['所有没说出口的喜欢，','都藏在一次次点开的播放里。'],
-    ['这一路的回声，','比掌声更久。'],
-    ['今天也愿你在自己的节奏里，','唱得自在。'],
-    ['四年相伴，','最动人的不是高光，是平常。'],
-    ['有人在唱，有人在听，','这就是最好的时候。'],
-    ['把心事交给旋律，','它会替你轻轻放好。'],
-    ['每一次重逢，','都像第一回那样认真。'],
-    ['谢谢你没有走散，','我们也一直都在。'],
-    ['今天适合说一句：','四周年快乐，往后还听。'],
-    ['再多一年，','再多一首，','再多一次一起。'],
-    ['你唱的是歌，','我们听的是被陪着的感觉。'],
-    ['安静的夜里，','熟悉的声音最有力量。'],
-    ['不必追问明天，','反正明天还会见。'],
-    ['四年攒下的不是数字，','是每一次都在的笃定。'],
-    ['想把这些日子，','一页一页都收好。'],
-    ['你只管往前走，','回头总能看见我们。'],
-    ['今日一签：','认真听歌，认真被爱。'],
-    ['阿飞，','慢慢唱，我们慢慢听。'],
-    ['从初见到现在，','喜欢没有变淡，只变深了。'],
-    ['把每一次开麦，','都当作礼物收好。'],
-    ['愿你被温柔包围，','也愿你自在如初。'],
-    ['四年很长，','长到足够把陪伴写成习惯。'],
-    ['好歌不怕重听，','好的人不怕久处。'],
-    ['今天也把心事，','寄存在这一段旋律里。'],
-    ['我们在的地方，','永远留着一个位置给你。'],
-    ['不用多说什么，','听见你，就已经很好。'],
-    ['时间会替我们作证，','谁一直没走。'],
-    ['唱到哪一年，','就陪到哪一年。']
+  ["第一年你对着夜色开麦，","不知道有没有人在听。","四年后，来了，就再没走。"],
+  ["四个冬天，","有人肯一直唱，","就有人肯一直听。"],
+  ["把你的歌听成了自己的心事，","这大概就是陪伴的意思。"],
+  ["素未谋面，","却把你的每一句都记了很久。"],
+  ["今天也谢谢你，","把普通的一天唱得不一样。"],
+  ["有些声音不用见面，","隔着屏幕也能稳稳接住人。"],
+  ["你唱得认真，","我们听得认真，","这就够了。"],
+  ["不赶时间的时候，","就把这一首慢慢听完吧。"],
+  ["来小馆的人，","都带着一点想被温柔对待的心。"],
+  ["愿你开麦时从容，","收麦时被记得。"],
+  ["四年不是一瞬，","是许多个夜晚，一次都没缺席。"],
+  ["有些喜欢很安静，","但从来没停过。"],
+  ["你不必每首都唱得完美，","我们本来就喜欢你本来的样子。"],
+  ["歌会散场，","可回味会留很久。"],
+  ["今天的风很轻，","适合把阿飞的歌再听一遍。"],
+  ["世界很吵，","还好有一把声音是熟悉的。"],
+  ["从第一首到第四年，","我们都在同一段旋律里。"],
+  ["你负责唱，","我们负责一直在。"],
+  ["被认真听见的那一刻，","再普通的句子也会发亮。"],
+  ["不用急着长大，","慢慢来，我们等得起。"],
+  ["每一次开麦，","都是一次重新相逢。"],
+  ["四年了，","「谢谢」两个字还是想亲口说。"],
+  ["把日子过成歌，","把歌听成日子。"],
+  ["有些约定不必说出口，","明天见，就是最稳的承诺。"],
+  ["你一开口，","心就慢慢定了下来。"],
+  ["隔着人群，","也能一眼认出你的声音。"],
+  ["今天也把最好的位置，","留给阿飞。"],
+  ["不喧哗的喜欢最长久，","像一直在的背景音。"],
+  ["你唱过的每一句，","都有人替你记着。"],
+  ["四年同行，","是我们一起写下的最长副歌。"],
+  ["辛苦的时候，","就听一首阿飞，歇一歇。"],
+  ["唱给谁听不重要，","重要的是，有人一直认真在听。"],
+  ["这一程不快，","但每一里都算数。"],
+  ["有人从冬天听到冬天，","这件事本身就很浪漫。"],
+  ["不必成为谁的光，","做那个被安心听见的人就好。"],
+  ["今晚的歌单里，","留一首给慢慢陪着你的人。"],
+  ["四年，够把陌生听成熟悉，","够把喜欢听成习惯。"],
+  ["你往前唱，","我们跟得上。"],
+  ["偶尔安静也没关系，","我们不会走远。"],
+  ["一句「来了」，","比任何漂亮话都让人安心。"],
+  ["把掌声留到最后一秒，","把陪伴留到明年今日。"],
+  ["你不必总唱给我们听，","也请好好照顾自己。"],
+  ["所有没说出口的喜欢，","都藏在一次次点开的播放里。"],
+  ["这一路的回声，","比掌声更久。"],
+  ["今天也愿你在自己的节奏里，","唱得自在。"],
+  ["四年相伴，","最动人的不是高光，是平常。"],
+  ["有人在唱，有人在听，","这就是最好的时候。"],
+  ["把心事交给旋律，","它会替你轻轻放好。"],
+  ["每一次重逢，","都像第一回那样认真。"],
+  ["谢谢你没有走散，","我们也一直都在。"],
+  ["今天适合说一句：","四周年快乐，往后还听。"],
+  ["再多一年，","再多一首，","再多一次一起。"],
+  ["你唱的是歌，","我们听的是被陪着的感觉。"],
+  ["安静的夜里，","熟悉的声音最有力量。"],
+  ["不必追问明天，","反正明天还会见。"],
+  ["四年攒下的不是数字，","是每一次都在的笃定。"],
+  ["想把这些日子，","一页一页都收好。"],
+  ["你只管往前走，","回头总能看见我们。"],
+  ["今日一签：","认真听歌，认真被爱。"],
+  ["阿飞，","慢慢唱，我们慢慢听。"],
+  ["从初见到现在，","喜欢没有变淡，只变深了。"],
+  ["把每一次开麦，","都当作礼物收好。"],
+  ["愿你被温柔包围，","也愿你自在如初。"],
+  ["四年很长，","长到足够把陪伴写成习惯。"],
+  ["好歌不怕重听，","好的人不怕久处。"],
+  ["今天也把心事，","寄存在这一段旋律里。"],
+  ["我们在的地方，","永远留着一个位置给你。"],
+  ["不用多说什么，","听见你，就已经很好。"],
+  ["时间会替我们作证，","谁一直没走。"],
+  ["唱到哪一年，","就陪到哪一年。"],
+  ["清晨的第一件事，","是把你的歌单翻开。"],
+  ["耳机戴上的那一秒，","世界就柔和了一点。"],
+  ["你不必解释沉默，","我们懂什么时候该安静。"],
+  ["一句轻轻的问候，","比热闹更让人记得住。"],
+  ["风把窗推开，","刚好放进一首熟悉的歌。"],
+  ["有些日子没什么大事，","有你的声音就算好日子。"],
+  ["你唱到哪儿，","我们的目光就跟到哪儿。"],
+  ["不追热度的时候，","才发现最喜欢的是这一把声音。"],
+  ["把忙碌暂放一边，","先听完这一句再走。"],
+  ["你认真准备的每一场，","都有人认真赴约。"],
+  ["真正的陪伴，","是允许彼此慢一点。"],
+  ["今天不必特别努力，","好好听一首歌就够了。"],
+  ["你偶尔的俏皮，","总能让一整天都松下来。"],
+  ["把喜欢放在心里，","不声张，也不退场。"],
+  ["有人问起为什么，","答案其实很简单：听习惯了。"],
+  ["一段旋律能把人带回去，","带回第一次听见的那个晚上。"],
+  ["你声音里的温度，","不用刻意也能被听见。"],
+  ["小小的确幸，","是打开列表刚好是你。"],
+  ["路还长，","我们不着急，一首一首往下听。"],
+  ["你不用一直发光，","安静的时候我们也喜欢。"],
+  ["每一次收麦后的那句再见，","都像约好了下一次。"],
+  ["把今天的疲惫，","交给一段慢下来的调子。"],
+  ["有人把你的歌设成循环，","一放就是好几年。"],
+  ["喜欢不是一时兴起，","是反复听也不腻。"],
+  ["你唱得越从容，","我们听得越安心。"],
+  ["给平凡的日子，","留一个会响起旋律的角落。"],
+  ["有些话不方便说，","就借你的歌替我们说。"],
+  ["别怕偶尔跑调，","真实性比完美更动人。"],
+  ["你一开嗓，","连空气都变得好说话。"],
+  ["今天允许自己，","只做一会儿被歌陪着的人。"],
+  ["隔着屏幕递过去的心意，","也会稳稳落到你手里。"],
+  ["四年里攒下的默契，","不用多讲就都懂。"],
+  ["把掌声收好，","把温柔留久一点。"],
+  ["你往前走的样子，","我们一直看在眼里。"],
+  ["偶尔停下来歇口气，","身后始终有人接着。"],
+  ["不是每首都要被记住，","但每首都被认真听过。"],
+  ["今天的风向刚好，","适合想念一个熟悉的声音。"],
+  ["把想说的话写进备注，","等下一次开麦再送给你。"],
+  ["你不必迎合谁，","我们喜欢的本来就是你。"],
+  ["一段旧了的旋律，","也能把今天照得很软。"],
+  ["有人从深夜听到清晨，","把你的歌当成了陪伴。"],
+  ["热闹散去以后，","留下的才是最真的喜欢。"],
+  ["那些没来得及说的晚安，","都藏在歌里了。"],
+  ["你唱得慢一点，","我们也就慢一点。"],
+  ["今天不赶路，","只赶一场和你的相逢。"],
+  ["你偶尔低头看谱的样子，","也被我们悄悄记着。"],
+  ["把所有温柔的念头，","都留给下一首。"],
+  ["喜欢一个人唱歌，","也喜欢他认真生活的样子。"],
+  ["你不必次次都精彩，","只要还在，我们就安心。"],
+  ["日子一页页翻过去，","歌单却一直没换过主角。"],
+  ["把生活调成轻一点的声音，","再听你唱一遍。"],
+  ["你开口前的那一秒安静，","也很值得等。"],
+  ["四周年之后，","每一个明天都还值得期待。"],
+  ["愿你被听见，","也愿你被好好珍惜。"],
+  ["有人在的地方，","歌声就不会孤单。"],
+  ["今天也把「辛苦了」，","轻轻递给你。"],
+  ["把屏幕调暗一点，","把心事放轻一点。"],
+  ["你的歌陪我们走过，","许多说不出口的时刻。"],
+  ["不用刻意找话题，","一起听歌就已经很近。"],
+  ["你每一次认真起头，","都像重新递来一份邀请。"],
+  ["有些陪伴不占时间，","却占了好多好多年。"],
+  ["把最好的耳机，","留给最熟悉的旋律。"],
+  ["今天适合安静，","适合把一首歌听两遍。"],
+  ["你不必成为谁的答案，","做自己就足够被喜欢。"],
+  ["天色慢慢暗下来，","熟悉的声音慢慢亮起来。"],
+  ["把小小的欢喜，","藏进今天这一行里。"],
+  ["有人一直在听，","这件事，请你务必相信。"],
+  ["唱完这一首，","明天我们还在。"],
+  ["把日子过慢一点，","才来得及把每句都听清。"],
+  ["你不经意的一句口语，","会被我们笑很久。"],
+  ["喜欢是细水长流，","不是一瞬间的热闹。"],
+  ["今天也谢谢你，","愿意把时间唱给我们。"],
+  ["等一阵风，","等一首歌，","等你再次开麦。"],
+  ["把心里那点柔软，","妥帖地放在歌里。"],
+  ["你不用总证明自己，","我们早就认得你。"],
+  ["走过四季，","最安心的还是这句熟悉的前奏。"],
+  ["有人陪你从第一年，","也会陪你往后的每一年。"],
+  ["把纷繁关在门外，","先听你唱完这一句。"],
+  ["你轻轻一哼，","我们就知道下一句是什么。"],
+  ["有些默契不用练习，","是听多了自然长出来的。"],
+  ["今天也替自己，","留一段不被打扰的时光。"],
+  ["你唱的是别人的故事，","我们听出的是自己的心事。"],
+  ["把遗憾放轻一点，","把喜欢放久一点。"],
+  ["不用急着翻到下一页，","这一首值得多停一会儿。"],
+  ["愿你开麦时有底气，","收麦时有归处。"],
+  ["你偶尔的沉默，","也是一种温柔的留白。"],
+  ["把今天的好心情，","系在这一段旋律上。"],
+  ["有人把你唱过的句子，","抄进了自己的本子。"],
+  ["你不必样样兼顾，","好好唱歌就很好。"],
+  ["四年过去，","「一直听」三个字依然算数。"],
+  ["夜色温柔的时候，","最适合把音量调到刚好。"],
+  ["把你的歌带在路上，","再远也不觉得空。"],
+  ["你每一次回来，","都像把一个约定兑现。"],
+  ["有些喜欢不用宣之于口，","点开播放就是答案。"],
+  ["今天也请把肩膀放松，","听一段熟得不能再熟的调子。"],
+  ["你认真生活的一点点，","我们都看得到。"],
+  ["把掌声留得轻一点，","免得惊扰了这一句。"],
+  ["有人把你的歌单，","排进了每一个普通的周二。"],
+  ["你不必总在状态里，","歇一歇也没关系。"],
+  ["把世界的音量调低，","把你的声音调高一点。"],
+  ["今天想对你说：","慢慢来，不急。"],
+  ["你唱过的季节，","都变成了我们记忆里的坐标。"],
+  ["有些安心很具体，","就是知道明天你还会来。"],
+  ["把想家的时候，","交给一首你唱过的歌。"],
+  ["你不用刻意哄谁，","认真唱就已经很打动人。"],
+  ["四年的回声，","还在一句一句往回走。"],
+  ["给今天留一个温柔的结尾，","就从这一首开始。"],
+  ["有人隔着很远，","也把这一段听得清清楚楚。"],
+  ["你偶尔换一首冷门的，","我们反而更欢喜。"],
+  ["把「谢谢你」说轻一点，","怕惊动这份安静。"],
+  ["你不必每次都完美，","平常的样子最可爱。"],
+  ["把手机放远一点，","把耳朵交给你。"],
+  ["今天也允许自己，","被一首歌好好接住。"],
+  ["有人从学生时代听到现在，","把你的歌听成了年轮。"],
+  ["你轻声说话的时候，","和唱歌一样让人安心。"],
+  ["把每一个普通的傍晚，","都交给熟悉的旋律。"],
+  ["喜欢不需要理由，","需要的是一次次没缺席。"],
+  ["你往前一步，","我们就往前一步。"],
+  ["把今天的小确幸，","记成这一行短短的字。"],
+  ["有些温柔不响亮，","却能把一整天托住。"],
+  ["你不必解释为什么停，","我们等你回来就好。"],
+  ["把耳机分一半给风，","另一半留给你的歌。"],
+  ["四年之后，","「在听」这件事依旧没变。"],
+  ["愿你每次登台，","都遇见肯认真听的人。"],
+  ["把没说出口的祝福，","折进今天这一签里。"],
+  ["你唱得越自在，","我们听得越松弛。"],
+  ["有人把你的名字，","轻轻写在了歌单第一行。"],
+  ["今天的月亮不忙，","正好听你唱一首。"],
+  ["把琐碎放一放，","先陪你走完这一段。"],
+  ["你不必用力讨好，","本来的样子就很好。"],
+  ["有些日子需要一点甜，","你的声音刚好。"],
+  ["把窗子留一条缝，","让旋律顺着风进来。"],
+  ["你偶尔笑场，","比正式的版本更让人记住。"],
+  ["四年同路，","最珍贵的不是热闹，是安稳。"],
+  ["把今天的力气，","留给一首值得反复听的歌。"],
+  ["你不必走得太快，","我们一直跟得上。"],
+  ["有人把你的歌，","当成了每天出门前的仪式。"],
+  ["把心事摊开晾一晾，","再听你把它唱软。"],
+  ["你认真说的一句「谢谢大家」，","能被记很久。"],
+  ["把安静留给自己，","把歌声留给此刻。"],
+  ["喜欢是慢慢攒起来的，","一天一点，攒了四年。"],
+  ["你不必永远站在高处，","平平常常也很好听。"],
+  ["今天也把目光，","落在最熟悉的那把声音上。"],
+  ["把烦恼折小一点，","才装得下这一首歌。"],
+  ["有人从深夜的单曲循环，","听到了第四年的今天。"],
+  ["你一开口，","原本散着的心就慢慢聚拢。"],
+  ["把「明天见」说得像约定，","我们就会一直来。"],
+  ["四年里最动人的，","是你从没把认真收回去。"],
+  ["给今天一点留白，","给喜欢一点余地。"],
+  ["你不必把每首唱成经典，","唱成陪伴就已经足够。"],
+  ["把混响调轻一点，","让心跳听得见。"],
+  ["有人把你的歌，","带去了很远的地方。"],
+  ["你轻轻收尾的那一下，","总让人舍不得切下一首。"],
+  ["把今天的好天气，","和人一起分享。"],
+  ["慢一点也没关系，","好歌都值得等。"],
+  ["你不必总被理解，","被认真听着就已经很好。"],
+  ["把一句「我在」，","说得比什么都稳。"],
+  ["四年过去，","最喜欢的位置还是没换人。"],
+  ["把脚步放慢，","别错过这一句轻轻的转音。"],
+  ["有人在你没开麦的日子，","也会把旧歌翻出来听。"],
+  ["你不必刻意制造惊喜，","认真本身就是惊喜。"],
+  ["把今天的温柔，","留给正在听歌的自己。"],
+  ["风把云吹得很慢，","歌也跟着慢下来。"],
+  ["你一认真，","连安静都变得有分量。"],
+  ["把小馆的门虚掩着，","谁来都能坐下听一会儿。"],
+  ["有些喜欢经得起重复，","越听越像老朋友。"],
+  ["你不必次次都圆满，","留一点余味反而更长。"],
+  ["今天也把心，","交给一段不用思考的旋律。"],
+  ["有人把你的歌，","听成了自己人生的背景。"],
+  ["你轻轻抬手的那一下，","我们记了四年。"],
+  ["把今天的念想，","写成这一行签文。"],
+  ["四年同行，","谢谢你把认真一直没放下。"],
+  ["愿你被世界温柔相待，","也愿我们一直有歌可听。"],
+  ["把拥挤的白天放下，","夜里只留一首歌。"],
+  ["你不必解释喜欢什么，","唱你喜欢的就好。"],
+  ["有些安心不用证明，","开麦的那一刻就都在了。"],
+  ["把「又见面了」，","说得比「第一次」更欢喜。"],
+  ["你唱过的每一个字，","都有人稳稳接住。"],
+  ["今天想给自己，","留一场不需要理由的聆听。"],
+  ["把脚步停在副歌前，","等那一句熟悉的进来。"],
+  ["你偶尔安静几天，","我们就把旧歌多听几遍。"],
+  ["四年攒下来的，","是彼此都不用催促的默契。"],
+  ["把最好的时段，","留给最想听的人。"],
+  ["你不必成为话题，","成为陪伴就够了。"],
+  ["有人在计算器上，","算不出喜欢有多久。"],
+  ["把今天的云，","折成一张小小的书签。"],
+  ["你一开口，","连路过的风都慢了半拍。"],
+  ["有些温柔不必大声，","轻轻的就够了。"],
+  ["把耳机戴好，","今天也和阿飞见一面。"],
+  ["你不必总给自己打分，","我们喜欢的是全部的你。"],
+  ["四年之后，","「还在」比「多好」更让人安心。"],
+  ["把一句话反复听，","听成了四个春夏秋冬。"],
+  ["你唱的时候，","我们把自己的事轻轻放下了。"],
+  ["把平淡过成值得，","只需要一首刚好合适的歌。"],
+  ["有人在深夜里回复：","「我也在听。」"],
+  ["你不必担心冷场，","我们一直都在接话。"],
+  ["把今天的星光，","借一点给正在开麦的你。"],
+  ["四年很短，","短到像刚听完一首；也很长，","长到装下那么多夜晚。"],
+  ["把「喜欢」放轻，","轻到只够自己听见，","又久到不会消散。"],
+  ["你不必每次都漂亮收尾，","我们喜欢你认真到最后一个字。"],
+  ["把日子翻到下一页，","页角还留着上一首的余温。"],
+  ["有人把你的声音，","设成了每天醒来的第一件事。"],
+  ["你轻轻念一句开场，","一整天就有了着落。"],
+  ["把今天的小小心愿，","托给这一段旋律。"],
+  ["四年相伴，","最想说的还是那句：","还好一直是你。"],
+  ["把呼吸放慢，","把音量调到刚好，","听你把这一句唱完。"],
+  ["你不必解释沉默，","沉默里也有我们懂的话。"],
+  ["有人在你身后，","把每一次来都当成值得。"],
+  ["把傍晚的光收好，","留着配这一首慢歌。"],
+  ["你偶尔换种风格，","像给老朋友换了件新衣。"],
+  ["喜欢不是追着跑，","是安安稳稳坐下来听。"],
+  ["把「好久不见」，","说给每一次重新开麦的你。"],
+  ["四年过去，","我们的歌单里，","你的位置没动过。"],
+  ["你唱得越松弛，","我们跟着越放松。"],
+  ["把今天攒下的温柔，","一句一句还给你。"],
+  ["有人把耳机借给朋友，","说：","「你听听这个人。」"],
+  ["你不必急着证明什么，","时间已经替你说了。"],
+  ["把清晨的雾，","留给还没散去的余音。"],
+  ["四年里最踏实的，","是知道不用刻意找，","你也还在。"],
+  ["把「晚安」说得轻些，","明天还要接着听。"],
+  ["你一认真，","再普通的词也变得好听。"],
+  ["把今天写成一行，","放进属于你的这一页。"],
+  ["有人从第一年听到现在，","把陪伴听成了习惯。"],
+  ["你不必总站在最前面，","安安静静也很好听。"],
+  ["把想说的话交给旋律，","它替我们保管得很好。"],
+  ["四年之后，","依然愿意为一句新歌停下手上的事。"],
+  ["把风声、人声都调低，","只留你这一句。"],
+  ["你轻轻一笑，","连歌都跟着软了。"],
+  ["有些喜欢很结实，","四年也没磨掉一点边角。"],
+  ["把今天的好心情，","存进这一张小小的笺里。"],
+  ["你不必次次都给答案，","我们只是想听你唱。"],
+  ["有人把你的歌，","听成了自己最稳的靠背。"],
+  ["把「再唱一首」，","留到下一次见面再说。"],
+  ["四年同行，","谢谢你从没把门关上。"],
+  ["把世界的喧嚣搁在门外，","今晚只听你。"],
+  ["你不用总想着照顾谁，","也让自己被好好照顾。"],
+  ["把这一刻记下来：","有人在唱，有人在听，","就够了。"],
+  ["春天的第一阵暖风，","适合把旧歌单重新排一遍。"],
+  ["下雨的午后不用出门，","有你的声音就够热闹。"],
+  ["雪落下来的时候，","想把这一首分享给所有人。"],
+  ["天晴得刚好，","连副歌都听起来更亮一点。"],
+  ["黄昏把窗边染软，","你刚好唱到最温柔的一句。"],
+  ["清晨醒得早，","就顺手点开你的第一首。"],
+  ["周末不必安排什么，","把一整个下午交给歌。"],
+  ["走在路上的时候，","耳机里是你，脚步就稳了。"],
+  ["把今天拍下来的云，","配一段你唱过的慢板。"],
+  ["手账里贴着的票根，","记着我们见过的每一场。"],
+  ["手机屏幕暗下去之前，","最后停留的还是你的页面。"],
+  ["麦克风握在手里，","你把认真握成了习惯。"],
+  ["一句简单的开场，","像老朋友推门进来。"],
+  ["你偶尔把歌词念错，","我们笑着替你记下。"],
+  ["反应过来时才发觉，","已经跟着哼了整整一遍。"],
+  ["把音量调小一点，","让歌像从很远的地方漫过来。"],
+  ["夜深了，","剩下的人和剩下的歌都不多，","刚刚好。"],
+  ["有些旋律不用记词，","光是前奏就够安心。"],
+  ["你唱到高音时，","我们跟着悄悄屏住呼吸。"],
+  ["你唱到低处时，","心也跟着慢慢落下来。"],
+  ["把还没写完的信，","留到听完这一首再继续。"],
+  ["窗台上的杯子还温着，","歌也还没凉。"],
+  ["一首歌的最短距离，","是从耳机到心里。"],
+  ["你不必把每场都做到满，","留一点轻松给我们。"],
+  ["有人把你的名字，","念得很轻，像怕打扰。"],
+  ["把今天走过的路，","用一句歌词做个结尾。"],
+  ["风吹过街角，","刚好把你的声音送过来。"],
+  ["四年的日历翻过去，","歌单却始终停在那一页。"],
+  ["你认真较真的样子，","比任何修饰都好看。"],
+  ["不问下一首是什么，","反正每一首都值得等。"],
+  ["把「喜欢」说得很小声，","小声到只够自己听见。"],
+  ["有人在你开麦前，","已经把其他事都收好了。"],
+  ["你把一句唱轻，","我们把一整天放软。"],
+  ["把拥挤的地铁，","走成一段有配乐的路。"],
+  ["安静的房间里，","一段旋律就能撑起整个傍晚。"],
+  ["你不必总记得我们，","记得把歌唱好就好。"],
+  ["可我们偏偏，","把你每一句都记得很牢。"],
+  ["今天没有什么要紧事，","只想好好听你唱完。"],
+  ["把窗外的车声隔远，","近一点听你。"],
+  ["有人把你的歌，","当成写给自己的回信。"],
+  ["你收尾时轻轻点头，","像把这一场妥帖收好。"],
+  ["把「再来一次」，","藏进下一次的期待里。"],
+  ["四年里换过好多首单曲循环，","最常回来的还是你。"],
+  ["天凉的时候，","熟悉的声音格外暖。"],
+  ["把外套裹紧一点，","把歌单再往下拉一点。"],
+  ["你偶尔分享一句日常，","我们像收到一张明信片。"],
+  ["平淡的话经你一说，","也变得有了一份温柔。"],
+  ["把今天没说出口的谢谢，","交给旋律替我们讲。"],
+  ["你唱得慢，","是怕我们跟不上吗，","其实刚刚好。"],
+  ["有人在人群里低头，","只为了把这一句听清。"],
+  ["把热闹关小，","把心意放大一点。"],
+  ["你不必次次都准时，","等一会儿也值得。"],
+  ["四年过去，","「等一下」也变成了一个温柔的词。"],
+  ["把手机举高一点，","像想把这一刻留得更久。"],
+  ["你轻轻笑了，","这一签就写好了。"],
+  ["唱完收麦，","记得好好喝口水，好好休息。"],
+  ["把屏幕里的光，","当作今晚最稳的陪伴。"],
+  ["有人把歌单名，","悄悄改成了你的名字。"],
+  ["你不必知道每一个人的故事，","你的歌已经替我们兜住了。"],
+  ["把今天所有零碎的欢喜，","收进同一段旋律里。"],
+  ["等风停，","等歌完，","等下一次你说「晚上好」。"],
+  ["四年不是终点，","是我们还愿意继续听的理由。"],
+  ["今天也把最好的耳朵，","留给你。"],
+  ["把想说的话折起来，","放进下一首的前奏。"],
+  ["你一认真，","时间就慢下来一点点。"],
+  ["有人从春天听到冬天，","把你的歌听成了四季。"],
+  ["把微凉的夜色，","换成一杯温热的水，","再听你一遍。"],
+  ["你不必总给惊喜，","「照常在」就已经很惊喜。"],
+  ["把今天的温柔额度，","全部用在你这一首上。"],
+  ["四年之后，","我们依然愿意坐在第一排。"],
+  ["把没来得及道别的傍晚，","补上一句「明天见」。"],
+  ["你唱到某个字时，","像轻轻碰了一下心口。"],
+  ["把耳机线理顺，","把日子也理顺一点。"],
+  ["有人在深夜打字：","「今天也被你救了一下。」"],
+  ["你不必替谁解答，","唱着就很好。"],
+  ["把风、把云、把这一签，","都寄给正在开麦的你。"]
+];
+  /* 七套浅色高级色板：低饱和、宣纸质感，绝不刺眼 */
+  var THEMES=[
+    {name:'暖金宣纸',p1:'#FFFDF9',p2:'#F7EFE1',gold:'#A57C4B',ink:'#5B4738',day:'#6B4A34',qink:'#4E3C30',
+     seal:'#B0574A',sealb:'rgba(176,87,74,.72)',line:'rgba(186,153,106,.55)',line2:'rgba(186,153,106,.28)',
+     qline:'rgba(186,153,106,.26)',dot:'rgba(169,136,92,.09)',bf1:'#D3BA92',bf2:'#B39466',bf3:'#96764E'},
+    {name:'樱粉晨雾',p1:'#FFFBFB',p2:'#F8EDF0',gold:'#B27A88',ink:'#5A444C',day:'#7A5561',qink:'#513D45',
+     seal:'#C06A6A',sealb:'rgba(192,106,106,.72)',line:'rgba(190,145,155,.55)',line2:'rgba(190,145,155,.28)',
+     qline:'rgba(190,145,155,.28)',dot:'rgba(178,122,136,.09)',bf1:'#E4C4CC',bf2:'#C796A3',bf3:'#AB7887'},
+    {name:'月白青瓷',p1:'#FBFEFC',p2:'#EDF4F0',gold:'#74968B',ink:'#3E544D',day:'#4C6B60',qink:'#364B45',
+     seal:'#B56B5E',sealb:'rgba(181,107,94,.72)',line:'rgba(140,175,160,.55)',line2:'rgba(140,175,160,.28)',
+     qline:'rgba(140,175,160,.28)',dot:'rgba(116,150,139,.09)',bf1:'#BDD6CC',bf2:'#8FB4A7',bf3:'#6F9689'},
+    {name:'藕荷烟紫',p1:'#FDFBFF',p2:'#F2EDF7',gold:'#8C79A6',ink:'#4A4258',day:'#5F5175',qink:'#423B52',
+     seal:'#B96A72',sealb:'rgba(185,106,114,.72)',line:'rgba(160,145,185,.55)',line2:'rgba(160,145,185,.28)',
+     qline:'rgba(160,145,185,.28)',dot:'rgba(140,121,166,.09)',bf1:'#D3C6E4',bf2:'#AF9BC9',bf3:'#8E79AB'},
+    {name:'琥珀秋光',p1:'#FFFDF7',p2:'#F8F0DF',gold:'#B08445',ink:'#57412D',day:'#745334',qink:'#4B3826',
+     seal:'#BC5E47',sealb:'rgba(188,94,71,.72)',line:'rgba(196,155,95,.58)',line2:'rgba(196,155,95,.3)',
+     qline:'rgba(196,155,95,.3)',dot:'rgba(176,132,69,.09)',bf1:'#E3C795',bf2:'#C7A15E',bf3:'#A67F41'},
+    {name:'霜蓝静霁',p1:'#FAFCFF',p2:'#EDF2F8',gold:'#718AAE',ink:'#3D4C60',day:'#4D6382',qink:'#364357',
+     seal:'#B46966',sealb:'rgba(180,105,102,.72)',line:'rgba(140,165,195,.55)',line2:'rgba(140,165,195,.28)',
+     qline:'rgba(140,165,195,.28)',dot:'rgba(113,138,174,.09)',bf1:'#C4D4E8',bf2:'#95AECB',bf3:'#748EAF'},
+    {name:'苔绿微光',p1:'#FCFDF9',p2:'#EFF3E8',gold:'#7D9468',ink:'#43523B',day:'#566B4C',qink:'#3B4934',
+     seal:'#B86A54',sealb:'rgba(184,106,84,.72)',line:'rgba(155,175,130,.55)',line2:'rgba(155,175,130,.28)',
+     qline:'rgba(155,175,130,.28)',dot:'rgba(125,148,104,.09)',bf1:'#CFDCBE',bf2:'#A3BA8E',bf3:'#829B6C'}
   ];
+  var SEALS=['签','飞','念','伴'];
   var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
   var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
   var SX=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
@@ -37556,10 +37938,20 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   function pad(n){return (n<10?'0':'')+n;}
   function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
   function lsSet(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+  /* 按当年确定性洗牌：一年 366 天绝不取到同一条签文，跨年顺序也更换 */
+  function yearOrder(y){
+    var a=[],i;for(i=0;i<QUOTES.length;i++)a.push(i);
+    var seed=((y*2654435761)^0x9E3779B9)>>>0;
+    function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+    for(i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
   function dateInfo(now){
     now=now||new Date();
     var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
     var key=y+'-'+pad(m)+'-'+pad(d);
+    var doy=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/86400000);
+    var dayNum=Math.floor(Date.UTC(y,m-1,d)/86400000);
     var ly=y,lmonth='',lday='';
     try{
       var parts=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{year:'numeric',month:'long',day:'numeric'}).formatToParts(now);
@@ -37573,9 +37965,14 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     var lm={'一月':'正月','十一月':'冬月','十二月':'腊月'}[lmonth]||lmonth;
     var ld=/^\d+$/.test(lday)?(CN_DAY[parseInt(lday,10)-1]||lday):lday;
     var lunar=(lm&&ld)?(lm+ld):(m+'月'+d+'日');
-    var dayNum=Math.floor(Date.UTC(y,m-1,d)/86400000);
-    return {key:key,year:y,month:m,day:d,monthCN:MONTHS[m-1],gz:gz,lunar:lunar,week:WEEK[now.getDay()],dayNum:dayNum,
-      quote:QUOTES[((dayNum%QUOTES.length)+QUOTES.length)%QUOTES.length]};
+    var order=yearOrder(y);
+    return {key:key,year:y,month:m,day:d,doy:doy,dayNum:dayNum,monthCN:MONTHS[m-1],gz:gz,lunar:lunar,week:WEEK[now.getDay()],
+      quote:QUOTES[order[doy%QUOTES.length]],
+      theme:(dayNum*5+3)%THEMES.length,
+      layout:(dayNum*3+1)%5,
+      deco:(dayNum*2+2)%3,
+      seal:(dayNum+2)%SEALS.length,
+      no:doy+1};
   }
   function checkin(key){
     var st=lsGet()||{last:'',days:0,total:0};
@@ -37588,11 +37985,10 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     lsSet(st);
     return st;
   }
-  /* 与首页封面同源的烫金蝴蝶线稿 */
-  function butterflySVG(){
-    return '<svg class="ds-butterfly" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  function butterflySVG(th,flip){
+    return '<svg class="ds-butterfly" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"'+(flip?' style="transform:scaleX(-1)"':'')+'>'+
       '<defs><linearGradient id="dsg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse">'+
-      '<stop offset="0" stop-color="#D3BA92"/><stop offset=".5" stop-color="#B39466"/><stop offset="1" stop-color="#96764E"/></linearGradient></defs>'+
+      '<stop offset="0" stop-color="'+th.bf1+'"/><stop offset=".5" stop-color="'+th.bf2+'"/><stop offset="1" stop-color="'+th.bf3+'"/></linearGradient></defs>'+
       '<g stroke="url(#dsg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+
       '<path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#dsg1)" fill-opacity=".08"/>'+
       '<path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#dsg1)" fill-opacity=".06"/>'+
@@ -37607,33 +38003,51 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
       '<path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/>'+
       '<path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/>'+
       '<path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g>'+
-      '<path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#B39466" stroke-width="1"/>'+
-      '<circle cx="60" cy="27.6" r="2.2" fill="#B39466" stroke-width=".8"/>'+
+      '<path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="'+th.bf2+'" stroke-width="1"/>'+
+      '<circle cx="60" cy="27.6" r="2.2" fill="'+th.bf2+'" stroke-width=".8"/>'+
       '<path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg>';
   }
-  function waveSVG(){
-    return '<svg class="ds-wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-      '<path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  function decoSVG(kind,th){
+    if(kind===1){
+      return '<svg class="ds-deco" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+        '<path d="M4 12V3l11-2v9" stroke="'+th.gold+'" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<ellipse cx="2" cy="12.2" rx="2.6" ry="2" fill="'+th.gold+'"/><ellipse cx="13" cy="10.2" rx="2.6" ry="2" fill="'+th.gold+'"/>'+
+        '<path d="M30 3.5l1.2 2.6 2.8 1.1-2.8 1.1L30 11l-1.2-2.7-2.8-1.1 2.8-1.1Z" fill="'+th.gold+'" opacity=".75"/>'+
+        '<path d="M46 8.5l.9 1.9 2  .8-2 .8-.9 1.9-.9-1.9-2-.8 2-.8Z" fill="'+th.gold+'" opacity=".55"/></svg>';
+    }
+    if(kind===2){
+      return '<svg class="ds-deco" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+        '<path d="M1 8c7-6 13 6 20 0s13-6 20 0 12 4 18-1" stroke="'+th.gold+'" stroke-width="1.3" stroke-linecap="round"/>'+
+        '<path d="M1 12c7-5 13 5 20 0s13-5 20 0 12 3 18-1" stroke="'+th.gold+'" stroke-width=".7" opacity=".55" stroke-linecap="round"/></svg>';
+    }
+    return '<svg class="ds-deco" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="'+th.gold+'" stroke-width="1.3" stroke-linecap="round"/></svg>';
   }
-  function quoteMarkSVG(){
+  function quoteMarkSVG(th){
     return '<svg class="ds-quote-mark" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-      '<path d="M1 15C1 7 5 2.5 12 1M16 15C16 7 20 2.5 27 1" stroke="#C4A77C" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      '<path d="M1 15C1 7 5 2.5 12 1M16 15C16 7 20 2.5 27 1" stroke="'+th.gold+'" stroke-width="1.2" stroke-linecap="round"/></svg>';
   }
   var current=null;
   function cardHTML(info,st){
-    return '<div class="ds-paper" id="dsPaper">'+
+    var th=THEMES[info.theme];
+    var flip=(info.layout===2||info.layout===4);
+    var style='--ds-p1:'+th.p1+';--ds-p2:'+th.p2+';--ds-gold:'+th.gold+';--ds-ink:'+th.ink+
+      ';--ds-day:'+th.day+';--ds-qink:'+th.qink+';--ds-seal:'+th.seal+';--ds-sealb:'+th.sealb+
+      ';--ds-line:'+th.line+';--ds-line2:'+th.line2+';--ds-qline:'+th.qline+';--ds-dot:'+th.dot+
+      ';--ds-corner:'+th.line;
+    return '<div class="ds-paper ds-l'+info.layout+'" id="dsPaper" style="'+style+'">'+
         '<i class="ds-corner tl"></i><i class="ds-corner tr"></i><i class="ds-corner bl"></i><i class="ds-corner br"></i>'+
         '<div class="ds-head"><i></i><span class="ds-head-tx">每 日 一 签</span><i></i></div>'+
         '<div class="ds-date-row">'+
           '<div class="ds-date"><b class="ds-day">'+info.day+'</b>'+
             '<div class="ds-md"><span class="ds-year">'+info.year+'</span><span class="ds-mon">'+info.monthCN+'</span></div></div>'+
-          '<div class="ds-emblem">'+butterflySVG()+waveSVG()+'</div>'+
+          '<div class="ds-emblem">'+butterflySVG(th,flip)+decoSVG(info.deco,th)+'</div>'+
         '</div>'+
         '<div class="ds-almanac"><b>'+info.gz+'</b> &nbsp;·&nbsp; '+info.lunar+' &nbsp;·&nbsp; '+info.week+'</div>'+
-        '<div class="ds-quote">'+quoteMarkSVG()+'<p>'+info.quote.join('\n')+'</p>'+
+        '<div class="ds-quote">'+quoteMarkSVG(th)+'<p>'+info.quote.join('\n')+'</p>'+
           '<div class="ds-quote-rule"><em>✦</em></div></div>'+
-        '<div class="ds-signoff">AFLY\'S MELODY HOUSE</div>'+
-        '<div class="ds-seal">签</div>'+
+        '<div class="ds-signoff">AFLY\'S MELODY HOUSE · NO.'+pad(info.no)+'</div>'+
+        '<div class="ds-seal">'+SEALS[info.seal]+'</div>'+
       '</div>'+
       '<div class="ds-actions"><span class="ds-streak">今日已签 · 连续 <b>'+st.days+'</b> 天</span>'+
         '<button type="button" class="ds-save" id="dsSave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.6" cy="6" r="1"/><path d="M2.6 11.6 6 8.4l2.4 2.2 2-1.8 3 2.8"/></svg>保存今日签</button></div>';
@@ -37644,7 +38058,7 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     var info=dateInfo(), st=checkin(info.key);
     current={info:info,st:st};
     host.innerHTML=cardHTML(info,st);
-    try{ var cov=document.querySelector('.cover'); if(cov) cov.classList.add('has-ds'); }catch(e){}
+    ensureHost();
     var btn=document.getElementById('dsSave');
     if(btn) btn.addEventListener('click',saveImage);
   }
@@ -37670,64 +38084,74 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   }
   function saveImage(){
     if(!current) return;
-    var info=current.info, st=current.st;
+    var info=current.info, st=current.st, th=THEMES[info.theme], L=info.layout;
     var W=720,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;
     var x=c.getContext('2d');
-    x.fillStyle='#FFFDF9';x.fillRect(0,0,W,H);
-    x.fillStyle='rgba(169,136,92,.10)';
+    x.fillStyle=th.p1;x.fillRect(0,0,W,H);
+    x.fillStyle=th.dot;
     for(var yy=0;yy<H;yy+=16)for(var xx=0;xx<W;xx+=16){x.beginPath();x.arc(xx,yy,1,0,Math.PI*2);x.fill();}
-    /* 双层烫金细线框 */
-    roundRect(x,34,34,652,1012,26);x.strokeStyle='rgba(186,153,106,.72)';x.lineWidth=2;x.stroke();
-    roundRect(x,46,46,628,988,20);x.strokeStyle='rgba(186,153,106,.32)';x.lineWidth=1.2;x.stroke();
-    /* 四角角饰 */
-    x.strokeStyle='rgba(169,136,92,.8)';x.lineWidth=2;
+    /* 双层细线框与角饰 */
+    roundRect(x,34,34,652,1012,26);x.strokeStyle=th.line;x.lineWidth=2;x.stroke();
+    roundRect(x,46,46,628,988,20);x.strokeStyle=th.line2;x.lineWidth=1.2;x.stroke();
+    x.strokeStyle=th.gold;x.lineWidth=2;
     [[54,54,1,1],[666,54,-1,1],[54,1026,1,-1],[666,1026,-1,-1]].forEach(function(p){
       x.beginPath();x.moveTo(p[0]+p[2]*18,p[1]);x.lineTo(p[0],p[1]);x.lineTo(p[0],p[1]+p[3]*18);x.stroke();
     });
-    /* 顶部眉标 */
-    x.strokeStyle='rgba(186,153,106,.5)';x.lineWidth=1.2;
+    /* 眉标 */
+    x.strokeStyle=th.line;x.lineWidth=1.2;
     x.beginPath();x.moveTo(96,112);x.lineTo(244,112);x.moveTo(476,112);x.lineTo(624,112);x.stroke();
-    x.fillStyle='#A57C4B';x.font='700 26px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
+    x.fillStyle=th.gold;x.font='700 26px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
     x.fillText('每  日  一  签',360,121);
-    /* 日期：大号日 + 独立清晰的年份与月份 */
-    x.textAlign='left';x.fillStyle='#6B4A34';x.font='700 138px Georgia,"Times New Roman",serif';
-    x.fillText(String(info.day),88,292);
-    x.fillStyle='#A57C4B';x.font='700 30px Georgia,serif';x.fillText(String(info.year),266,210);
-    x.fillStyle='#5B4738';x.font='700 28px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,266,252);
-    /* 蝴蝶线稿（由 DOM SVG 绘制） */
+    /* 日期区随版式变化 */
+    if(L===2){
+      x.textAlign='center';x.fillStyle=th.gold;x.font='700 28px Georgia,serif';x.fillText(String(info.year)+'   '+info.monthCN,360,206);
+      x.fillStyle=th.day;x.font='700 132px Georgia,serif';x.fillText(String(info.day),360,324);
+    }else if(L===1){
+      x.textAlign='center';x.fillStyle=th.day;x.font='700 120px Georgia,serif';x.fillText(String(info.day),250,294);
+      x.fillStyle=th.gold;x.font='700 30px Georgia,serif';x.textAlign='left';x.fillText(String(info.year),356,216);
+      x.fillStyle=th.ink;x.font='700 28px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,356,258);
+    }else{
+      if(L===4){roundRect(x,78,160,564,176,16);x.fillStyle='rgba(255,255,255,.42)';x.fill();x.strokeStyle=th.line2;x.lineWidth=1.5;x.stroke();}
+      x.textAlign='left';x.fillStyle=th.day;x.font='700 138px Georgia,"Times New Roman",serif';x.fillText(String(info.day),88,292);
+      x.fillStyle=th.gold;x.font='700 30px Georgia,serif';x.fillText(String(info.year),266,210);
+      x.fillStyle=th.ink;x.font='700 28px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,266,252);
+    }
     var svgEl=document.querySelector('#dsPaper .ds-butterfly');
-    var waveEl=document.querySelector('#dsPaper .ds-wave');
+    var decoEl=document.querySelector('#dsPaper .ds-deco');
     var p=loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="276" viewBox="0 0 120 92">'+
       (svgEl?svgEl.innerHTML:'')+'</svg>')).then(function(im){
-        try{x.drawImage(im,430,168,210,161);}catch(e){}
-        if(waveEl) return loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 60 15">'+
-          (waveEl.innerHTML||'')+'</svg>')).then(function(w){try{x.drawImage(w,468,332,132,33);}catch(e){}});
+        try{
+          if(L===1) x.drawImage(im,432,176,196,150);
+          else if(L===2) x.drawImage(im,470,166,180,138);
+          else x.drawImage(im,430,168,210,161);
+        }catch(e){}
+        if(decoEl) return loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 60 15">'+
+          (decoEl.innerHTML||'')+'</svg>')).then(function(w){try{x.drawImage(w,468,332,132,33);}catch(e){}});
       }).catch(function(){});
-    /* 农历 */
-    x.strokeStyle='rgba(186,153,106,.28)';x.lineWidth=1;
+    x.strokeStyle=th.line2;x.lineWidth=1;
     x.beginPath();x.moveTo(88,352);x.lineTo(632,352);x.stroke();
-    x.textAlign='center';x.fillStyle='#A57C4B';x.font='600 22px "Noto Serif SC","Songti SC",serif';
+    x.textAlign='center';x.fillStyle=th.gold;x.font='600 22px "Noto Serif SC","Songti SC",serif';
     x.fillText(info.gz+'  ·  '+info.lunar+'  ·  '+info.week,360,392);
     /* 签文白卡 */
     roundRect(x,78,430,564,410,20);x.fillStyle='rgba(255,255,255,.92)';x.fill();
-    x.strokeStyle='rgba(186,153,106,.34)';x.lineWidth=1.5;x.stroke();
-    x.fillStyle='#C4A77C';x.font='600 24px "Noto Serif SC","Songti SC",serif';x.fillText('“',360,492);
-    x.fillStyle='#4E3C30';x.font='600 33px "Noto Serif SC","Songti SC",serif';
+    x.strokeStyle=th.qline;x.lineWidth=1.5;x.stroke();
+    x.fillStyle=th.gold;x.font='600 24px "Noto Serif SC","Songti SC",serif';x.fillText('“',360,492);
+    x.fillStyle=th.qink;x.font='600 33px "Noto Serif SC","Songti SC",serif';
     var lines=[];info.quote.forEach(function(t){lines=lines.concat(wrapText(x,t,476));});
     var lh=56,top=600-(lines.length-1)*lh/2;
     lines.forEach(function(t,i){x.fillText(t,360,top+i*lh);});
-    x.strokeStyle='rgba(186,153,106,.55)';x.lineWidth=1.2;
+    x.strokeStyle=th.line;x.lineWidth=1.2;
     x.beginPath();x.moveTo(300,782);x.lineTo(344,782);x.moveTo(376,782);x.lineTo(420,782);x.stroke();
-    x.fillStyle='#B9925A';x.font='600 16px serif';x.textAlign='center';x.fillText('✦',360,789);
+    x.fillStyle=th.gold;x.font='600 16px serif';x.textAlign='center';x.fillText('✦',360,789);
     /* 落款 */
-    x.fillStyle='#A57C4B';x.font='700 20px Georgia,serif';x.textAlign='center';
-    x.fillText("AFLY'S MELODY HOUSE",360,890);
-    x.font='700 18px "Noto Serif SC","Songti SC",serif';x.fillText('阿 飞 音 趣 小 馆',360,924);
-    /* 朱砂小印 */
-    x.save();x.translate(610,926);x.rotate(-.12);
-    roundRect(x,-20,-20,40,40,5);x.strokeStyle='rgba(176,87,74,.8)';x.lineWidth=2;x.stroke();
-    x.fillStyle='#B0574A';x.font='800 22px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
-    x.fillText('签',0,8);x.restore();
+    x.fillStyle=th.gold;x.font='700 20px Georgia,serif';x.textAlign='center';
+    x.fillText("AFLY'S MELODY HOUSE  ·  NO."+pad(info.no),360,890);
+    /* 朱砂小印，位置与版式呼应 */
+    var sx=(L===1||L===2)?110:(L===4?600:610), sy=(L===4?812:926);
+    x.save();x.translate(sx,sy);x.rotate(-.12);
+    roundRect(x,-20,-20,40,40,5);x.strokeStyle=th.sealb;x.lineWidth=2;x.stroke();
+    x.fillStyle=th.seal;x.font='800 22px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
+    x.fillText(SEALS[info.seal],0,8);x.restore();
     /* 签到信息 */
     x.fillStyle='#8A7156';x.font='500 18px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
     x.fillText('今日已签 · 连续 '+st.days+' 天 · '+info.key,360,988);
@@ -37758,26 +38182,27 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   function ensureHost(){
     var cov=document.querySelector('.cover.v2-editorial');
     if(!cov) return;
+    var anchor=document.getElementById('bdHomeCard');
+    /* 首页已有生日/纪念日专属卡时，让位不叠加，避免拥挤 */
+    var occupied=!!(anchor && anchor.offsetHeight>2);
+    try{ cov.classList.toggle('has-ds',!occupied); }catch(e){}
     var host=document.getElementById('dailySignHost');
     if(!host){
       host=document.createElement('div');host.id='dailySignHost';host.className='ds-host';
-      var anchor=document.getElementById('bdHomeCard');
       if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(host,anchor.nextSibling);
       else cov.appendChild(host);
     }
-    if(!host.firstChild) paint();
+    host.style.display=occupied?'none':'';
+    if(!host.firstChild && !occupied) paint();
   }
   function boot(){
     paint();
-    setInterval(ensureHost,350);
+    setInterval(ensureHost,120);
     var v=document.getElementById('view');
     if(v){
       var t=0;
       new MutationObserver(function(){
-        clearTimeout(t);t=setTimeout(function(){
-          var host=document.getElementById('dailySignHost');
-          if(host && !host.firstChild) paint();
-        },90);
+        clearTimeout(t);t=setTimeout(ensureHost,90);
       }).observe(v,{childList:true,subtree:true});
     }
     setInterval(function(){
