@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>音趣小馆 · 修复到最新版</title>
+<style>
+  html,body{margin:0;height:100%;background:#f7f2ee;color:#3c3038;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .box{max-width:420px;margin:0 auto;padding:18vh 26px 40px;text-align:center}
+  h1{font-size:21px;letter-spacing:.5px;margin:0 0 14px;font-weight:600}
+  p{font-size:14px;line-height:1.8;color:#6d5f69;margin:0 0 22px}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#8d6b77;color:#fff;text-decoration:none;font-size:15px}
+  .tip{font-size:12px;color:#9a8d96;margin-top:26px}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b08d6a;margin-right:8px;animation:b 1s infinite alternate}
+  @keyframes b{from{opacity:.3}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>正在把页面修复到最新版</h1>
+  <p><span class="dot"></span><span id="st">正在清理旧缓存，请稍候…</span></p>
+  <a class="btn" id="go" href="./index.html">立即进入小馆</a>
+  <p class="tip">本操作只清理网页缓存和旧的后台缓存程序，不会删除您的排档、留言、歌单等本地记录。</p>
+</div>
+<script>
+(async function(){
+  var st=document.getElementById('st');
+  try{
+    if('caches' in window){
+      var ks=await caches.keys();
+      await Promise.all(ks.map(function(k){ return caches.delete(k); }));
+    }
+  }catch(e){}
+  try{
+    if('serviceWorker' in navigator){
+      var rs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(function(r){ return r.unregister(); }));
+    }
+  }catch(e){}
+  st.textContent='已清理完成，正在打开最新版…';
+  setTimeout(function(){ location.replace('./index.html?v='+Date.now()); }, 1200);
+})();
+</script>
+</body>
+</html>
