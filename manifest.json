@@ -8,11 +8,18 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#F5EAD5",
   "theme_color": "#F7F1E3",
-  "categories": ["music", "entertainment", "lifestyle"],
+  "categories": [
+    "music",
+    "entertainment",
+    "lifestyle"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -40,28 +47,52 @@
       "short_name": "点歌",
       "description": "打开歌单点一首想听的歌",
       "url": "./index.html#picker",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "音乐盒",
       "short_name": "音乐盒",
       "description": "打开音乐盒继续听歌",
-      "url": "./index.html#wheel",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "url": "./index.html?open=music",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "留言花墙",
       "short_name": "留言",
       "description": "去花墙看看大家的留言",
       "url": "./index.html#messages",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "演出排挡",
       "short_name": "排挡",
       "description": "查看最近的演唱排挡",
       "url": "./index.html#setlist",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

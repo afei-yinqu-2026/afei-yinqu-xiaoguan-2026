@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><script id="safe-guard">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https://miaoda.feishu.cn https://sf3-scmcdn-cn.feishucdn.com; connect-src 'self' https://afei-yinqu-2026.github.io https://jsonstorage.com https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://testingcf.jsdelivr.net https://gcore.jsdelivr.net https://ipwho.is https://lrclib.net https://ae5402123fa7be889.app.workbuddy.host wss://ae5402123fa7be889.app.workbuddy.host; frame-src 'self' data: https://player.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'"><script id="cloud-vault">
+/* ===== 管理写密钥库（不随页面公开）=====
+   管理类云空间（自动发布 / 历史备份 / 权限名单 / 音乐盒歌单 / 更新模式）的写 Key 不再写死在页面里。
+   管理员（总管理员或受邀成员）在本机「后台 → 系统设置 → 管理密钥包」粘贴一次密钥包即可写入本机；
+   访客页面拿不到任何写 Key，只能读取公开只读数据。 */
+(function(){
+  var K='afei_cloud_vault_v1';
+  var NAMES={auto:'自动发布',hist:'历史备份',rbac:'权限名单',bgm:'音乐盒歌单',maint:'更新模式'};
+  function read(){ try{ var o=JSON.parse(localStorage.getItem(K)||'null'); return (o&&o.keys&&typeof o.keys==='object')?o.keys:{}; }catch(e){ return {}; } }
+  function get(n){ var k=read()[n]; return (typeof k==='string')?k.trim():''; }
+  function set(n,v){ var k=read(); if(v) k[n]=String(v); else delete k[n]; try{ localStorage.setItem(K, JSON.stringify({v:1, keys:k})); }catch(e){} }
+  function merge(obj){
+    if(!obj||typeof obj!=='object') return 0;
+    var src=(obj.keys&&typeof obj.keys==='object')?obj.keys:obj, k=read(), n=0;
+    for(var i=0;i<Object.keys(NAMES).length;i++){
+      var x=Object.keys(NAMES)[i];
+      if(typeof src[x]==='string' && src[x].trim()){ k[x]=src[x].trim(); n++; }
+    }
+    if(n){ try{ localStorage.setItem(K, JSON.stringify({v:1, keys:k})); }catch(e){} }
+    return n;
+  }
+  function count(){ var k=read(), n=0; for(var x in NAMES){ if(k[x]) n++; } return n; }
+  function clear(){ try{ localStorage.removeItem(K); }catch(e){} }
+  window.CloudVault={get:get,set:set,merge:merge,count:count,clear:clear,NAMES:NAMES};
+})();
+</script><script id="safe-guard">
 /* 手机低配 / 弱网自救：脚本连续报错或首屏长时间空白时给出「刷新重试 / 省流模式」入口，避免彻底白屏卡死。
    省流模式只跳过 5MB 内嵌音乐与 3MB 内嵌游戏的解析，其余功能全部保留。 */
 (function(){
@@ -119,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 10:13"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 15:05"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -128,7 +153,6 @@
 <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png">
 <link rel="apple-touch-icon" sizes="120x120" href="./apple-touch-icon-120.png">
 <link rel="apple-touch-icon-precomposed" href="./apple-touch-icon.png">
-<link rel="preload" as="image" href="./img/p02.webp" fetchpriority="high">
 <link rel="manifest" href="./manifest.json?v=4"><meta name="apple-mobile-web-app-title" content="音趣小馆"><meta name="application-name" content="音趣小馆"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script type="application/json" id="__srcmap">{"gen":"d3b72785","file":"index.html","entries":[]}</script>
 <meta charset="UTF-8" data-inspector-id="html:d3b72785:2">
 <script>(function(){try{var m=localStorage.getItem("afei_theme_mode_v1"),e=localStorage.getItem("afei_eye"),t=localStorage.getItem("afei_theme");if(m!=="eye"&&m!=="dark"&&m!=="light"){if(e==="0")m=(t==="dark"?"dark":"light");else if(t==="dark"&&e!=="1")m="dark";else m="eye";}var d=document.documentElement;d.setAttribute("data-theme",m==="dark"?"dark":"light");d.setAttribute("data-eye",m==="eye"?"on":"off");}catch(e){}})();</script>
@@ -6880,7 +6904,7 @@ body.lk-full .lk-fx{z-index:8}
    云端一个小开关控制：管理员开启后，访客打开网页即显示俏皮提示，不会撞上半更新/卡顿的页面；
    管理员关闭后，正在等待的访客会自动刷新到最新版。检查带超时、失败静默，绝不拖慢首屏。 */
 (function(){
-  var BIN="https://jsonstorage.com/opxErP4KazxZ-C";
+  var BIN="https://jsonstorage.com/bNtWVhwr5ujjjd";
   var OWNER_KEY="afei_owner_device_v1";
   var LINES=[
     "为了让您有更好的体验，管理员正在更新中~ 请耐心等待~ 🫶",
@@ -7767,7 +7791,7 @@ html[data-anv] .ds-host{display:none!important}
           <button type="button" id="btnFull" class="tm-item" aria-label="全屏查看（隐藏浏览器栏）" title="全屏查看（隐藏浏览器栏）"><span class="tm-ic" id="tmFullIc"></span><span class="tm-tx"><b id="tmFullName">全屏查看</b><small>隐藏浏览器栏</small></span></button>
           <button type="button" id="btnInstallApp" class="tm-item" aria-label="安装到桌面" title="把音趣小馆装到桌面"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 9.8 12 14.3l4.5-4.5"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/></svg></span><span class="tm-tx"><b>安装到桌面</b><small>像 App 一样全屏打开</small></span></button>
           <button type="button" id="btnShareApp" class="tm-item" aria-label="分享音趣小馆" title="把音趣小馆分享给朋友"><span class="tm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7 15.7 6.4M8.3 13.3l7.4 4.3"/></svg></span><span class="tm-tx"><b>分享给小蝴蝶</b><small>把音趣小馆发给朋友</small></span></button>
-          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.26</span> <span data-ver-time>16:49</span></small></span><span class="tm-ver-go">检查</span></button>
+          <button type="button" id="btnMenuVer" class="tm-item tm-ver" aria-label="检查版本更新" title="点击检查新版本"><span class="tm-ic" aria-hidden="true">版</span><span class="tm-tx"><b>当前版本</b><small><span data-ver-date>2026.12.29</span> <span data-ver-time>15:05</span></small></span><span class="tm-ver-go">检查</span></button>
         </div>
       </div>
     </div>
@@ -7776,9 +7800,9 @@ html[data-anv] .ds-host{display:none!important}
       <div class="butterfly-line" aria-hidden="true"><i>🦋</i><i class="b2">🦋</i><i class="b3">🦋</i><i class="b2">🦋</i><i>🦋</i></div>
     </div>
   </div>
-  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.29</b><em data-ver-time>10:13</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
+  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.29</b><em data-ver-time>15:05</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
 </div>
-<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.29</b><em data-ver-time>10:13</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
+<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2026.12.29</b><em data-ver-time>15:05</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
@@ -8059,12 +8083,15 @@ var CLOUD_STATE_KEY = "afei_cloud_state_v1";
 var CLOUD_DEBUG = false;
 
 /* ===== 管理员自动发布：管理员模式下改完自动保存并写进云端，所有人刷新就是最新 ===== */
-var AUTO_CLOUD_DEFAULT={id:"znlJiLOJc1V4Ys", key:"NDU_sCo1Jdn2mxOV-PJMuL4J9rzY_xz-", url:"https://jsonstorage.com/znlJiLOJc1V4Ys"};
+/* 自动发布空间：访客只读；写 Key 不再写死在页面，由管理员本机密钥包（CloudVault）提供 */
+var AUTO_CLOUD_DEFAULT={id:"Oj-mWyfG0Zwtc2", url:"https://jsonstorage.com/Oj-mWyfG0Zwtc2"};
+var AUTO_CLOUD_OLD_IDS=["znlJiLOJc1V4Ys"];
+function vaultKey(n){ try{ return (window.CloudVault&&CloudVault.get)?CloudVault.get(n):""; }catch(e){ return ""; } }
 var KEY_AUTOCLOUD="afei_auto_cloud_v1";     /* 重建后的新空间地址存本机；飞.json 也带一份，访客打开自动跟上 */
 function autoCloudLoad(){
   var c=null; try{ c=JSON.parse(localStorage.getItem(KEY_AUTOCLOUD)||"null"); }catch(e){}
-  if(c && c.id && c.key && c.url) return {id:c.id,key:c.key,url:c.url};
-  return {id:AUTO_CLOUD_DEFAULT.id,key:AUTO_CLOUD_DEFAULT.key,url:AUTO_CLOUD_DEFAULT.url};
+  if(c && c.id && c.url && AUTO_CLOUD_OLD_IDS.indexOf(c.id)<0) return {id:c.id,key:(c.key||vaultKey("auto")||""),url:c.url};
+  return {id:AUTO_CLOUD_DEFAULT.id,key:(vaultKey("auto")||""),url:AUTO_CLOUD_DEFAULT.url};
 }
 function autoCloudSave(c){ try{ localStorage.setItem(KEY_AUTOCLOUD, JSON.stringify({id:c.id,key:c.key,url:c.url})); }catch(e){} }
 var AUTO_CLOUD=autoCloudLoad();
@@ -8072,17 +8099,24 @@ var KEY_AUTOPUB="afei_autopub_v1";
 var _autoPubTimer=null, _autoPubBusy=false, _autoPubAgain=false, _autoPubRetry=0, _autoPubLastToast=0;
 function autoPubState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(KEY_AUTOPUB)||"null"); }catch(e){} return s&&typeof s==="object"?s:null; }
 function autoPubMark(o){ try{ localStorage.setItem(KEY_AUTOPUB, JSON.stringify(o)); }catch(e){} }
+function autoPubKey(){ try{ return (AUTO_CLOUD&&AUTO_CLOUD.key)||vaultKey("auto")||""; }catch(e){ return ""; } }
+var _vaultToastAt=0;
+function vaultKeyTip(){
+  try{ if(Date.now()-_vaultToastAt<8000) return; _vaultToastAt=Date.now(); toast("云端同步需要管理密钥包：请在「管理 → 系统设置 → 管理密钥包」粘贴（见修复说明）"); }catch(e){}
+}
 function autoPubPut(payload){
-  return fetch(AUTO_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":AUTO_CLOUD.key},body:JSON.stringify(payload)})
+  var pk=autoPubKey();
+  if(!pk){ vaultKeyTip(); return Promise.reject(new Error("no-vault-key")); }
+  return fetch(AUTO_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":pk},body:JSON.stringify(payload)})
     .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
 }
 
 /* ===== 云端历史备份（独立于主空间；每次同步前把"覆盖前的旧数据"留一份，最多 5 份，可一键回滚）=====
    主空间被空数据/误操作覆盖后，从这里找回。免费单 bin 上限 100KB，故历史单独一个 bin。
    历史空间地址随飞.json 一起发布，重建后访客/管理员都能跟随。 */
-var HIST_CLOUD_DEFAULT={id:"fMTI2APhMQbbJR", key:"2saBSy1ndsfqA5YGZou3eXKxlbXrhau1", url:"https://jsonstorage.com/fMTI2APhMQbbJR"};
-var HIST_URL="https://jsonstorage.com/fMTI2APhMQbbJR";
-var HIST_KEY="2saBSy1ndsfqA5YGZou3eXKxlbXrhau1";
+var HIST_CLOUD_DEFAULT={id:"zog4D3bPKoIME8", url:"https://jsonstorage.com/zog4D3bPKoIME8"};
+var HIST_URL="https://jsonstorage.com/zog4D3bPKoIME8";
+/* 历史空间写 Key 见 CloudVault("hist")，不再写死在页面 */
 var HIST_MAX=5;
 var HIST_FAIL_NOTE="afei_hist_fail_v1";
 function histBrief(keys){
@@ -8099,7 +8133,9 @@ function histGet(){
   }).catch(function(){ return {versions:[]}; });
 }
 function histPut(doc){
-  return fetch(HIST_URL,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":HIST_KEY},body:JSON.stringify(doc)})
+  var hk=vaultKey("hist");
+  if(!hk) return Promise.reject(new Error("no-vault-key"));
+  return fetch(HIST_URL,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":hk},body:JSON.stringify(doc)})
     .then(function(r){ if(!r.ok) throw new Error("http-"+r.status); return true; });
 }
 /* 同步前留底：把"即将被覆盖的旧云端"存一份。内容完全相同则跳过，避免刷屏。失败不阻断主同步。 */
@@ -8369,7 +8405,8 @@ function autoPubFlush(){
     var pend=String(loadJSON(KEY_ADMIN_DIRTY,"")||"");
     if(!_validStamp(pend)) return;
     var p=cloudPayload(); p.t=_nowStamp(); p.auto=1;
-    fetch(AUTO_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":AUTO_CLOUD.key},body:JSON.stringify(p),keepalive:true});
+    var _pk=autoPubKey(); if(!_pk) return;
+    fetch(AUTO_CLOUD.url,{method:"PUT",headers:{"Content-Type":"application/json","X-Bin-Key":_pk},body:JSON.stringify(p),keepalive:true});
   }catch(e){}
 }
 try{
@@ -8445,6 +8482,7 @@ function autoCloudRebuild(){
   return autoCloudCreate().then(function(cfg){
     /* 切到新地址：内存 + 本机都更新，之后所有同步/读取都走新空间 */
     AUTO_CLOUD=cfg; autoCloudSave(cfg);
+    try{ if(window.CloudVault) CloudVault.set("auto", cfg.key); }catch(e){}
     /* 立刻把本机完整数据写进新空间（覆盖式），确保新空间一建好就是最新内容 */
     var p=cloudPayload(); p.t=_nowStamp(); p.auto=1;
     return autoPubPut(p).then(function(){
@@ -8468,7 +8506,7 @@ function cloudPayload(){
     /* 按项同步的时间戳：标记每项最后确认时间，供多设备/多版本判断"谁最后改了" */
     fm: fieldMtimeLoad(),
     /* 当前自动同步空间地址随飞.json 发布：访客读到后自动切换，重建空间也能全员跟上 */
-    autoCloud: {id:AUTO_CLOUD.id, key:AUTO_CLOUD.key, url:AUTO_CLOUD.url},
+    autoCloud: {id:AUTO_CLOUD.id, url:AUTO_CLOUD.url},   /* 写 Key 不下发，访客只能读 */
     keys: {
       afei_games_v1: loadJSON("afei_games_v1",null),
       afei_game_tpl: loadJSON("afei_game_tpl","wheel"),
@@ -8529,9 +8567,12 @@ function applyCloudData(p){
   /* 云端数据若带了新的自动同步空间地址（重建后），本机跟着切换到新地址，全员一致 */
   try{
     var ac=p.autoCloud;
-    if(ac && ac.id && ac.key && ac.url && ac.id!==AUTO_CLOUD.id){
-      var cfg={id:ac.id,key:ac.key,url:ac.url};
-      AUTO_CLOUD=cfg; autoCloudSave(cfg);
+    if(ac && ac.id && ac.url && ac.id!==AUTO_CLOUD.id){
+      /* 新空间地址全体跟随；写 Key 只留在管理员本机（本地配置或密钥包），访客不持有 */
+      var _ak=ac.key||vaultKey("auto")||"";
+      var cfg={id:ac.id,key:_ak,url:ac.url};
+      AUTO_CLOUD=cfg;
+      if(_ak) autoCloudSave(cfg);
     }
   }catch(e){}
   var WRITABLE=["afei_games_v1","afei_game_tpl","afei_setlist_v1","afei_chron_v1","afei_extra_v1","afei_profile_v1","afei_solo_v1","afei_zhoubian_v1","afei_zb_items_v1","afei_zb_imgs_v1","afei_songtags_v1","afei_msgs_pub_v1","afei_msgcloud_v1","afei_lastupd_v1"];
@@ -9664,7 +9705,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 10:13";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 15:05";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -10480,7 +10521,71 @@ function bindCtxMenu(el){
 }
 
 /* ================= 管理员 ================= */
-function hashPw(s){ var h=0,i,str="afei$"+s; for(i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return "h"+h.toString(36)+"_"+str.length; }
+/* 旧版弱哈希（仅用于兼容老设备上已存密码的校验，校验通过后自动升级为 p2 强哈希） */
+function hashPwOld(s){ var h=0,i,str="afei$"+s; for(i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return "h"+h.toString(36)+"_"+str.length; }
+/* ===== 管理者密码哈希 v2：SHA-256 + 随机盐 + 4000 轮迭代（纯前端同步实现，无需改登录流程） ===== */
+function _sha256hex(str){
+  function rotr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes=[],i,c;
+  for(i=0;i<str.length;i++){
+    c=str.charCodeAt(i);
+    if(c<128) bytes.push(c);
+    else if(c<2048){ bytes.push(192|(c>>6),128|(c&63)); }
+    else if(c<55296||c>=57344){ bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63)); }
+    else { i++; c=65536+(((c&1023)<<10)|(str.charCodeAt(i)&1023)); bytes.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63)); }
+  }
+  var bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  var hi=Math.floor(bitLen/4294967296), lo=bitLen>>>0;
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  var W=new Array(64);
+  for(var off=0;off<bytes.length;off+=64){
+    for(i=0;i<16;i++) W[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];
+    for(i=16;i<64;i++){
+      var s0=rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3);
+      var s1=rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10);
+      W[i]=(W[i-16]+s0+W[i-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c2=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25), ch=(e&f)^((~e)&g);
+      var t1=(h+S1+ch+K[i]+W[i])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22), maj=(a&b)^(a&c2)^(b&c2);
+      var t2=(S0+maj)|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c2; c2=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c2)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  var out='';
+  for(i=0;i<8;i++) out+=('00000000'+((H[i]>>>0).toString(16))).slice(-8);
+  return out;
+}
+function _pwSalt(){ var a=new Uint8Array(12); try{ crypto.getRandomValues(a); }catch(e){ for(var i=0;i<12;i++) a[i]=Math.floor(Math.random()*256); } var s=''; for(var j=0;j<12;j++) s+=('0'+a[j].toString(16)).slice(-2); return s; }
+function _pwIter(p,salt,n){ var h=_sha256hex(salt+'|'+p); for(var i=1;i<n;i++) h=_sha256hex(h+'|'+salt); return h; }
+function pwMake(p){ var s=_pwSalt(), n=4000; return 'p2$'+s+'$'+n+'$'+_pwIter(p,s,n); }
+function pwVerify(p, stored){
+  stored=String(stored||''); p=String(p==null?'':p);
+  if(stored.indexOf('p2$')===0){
+    var a=stored.split('$'); if(a.length!==4) return false;
+    var n=parseInt(a[2],10)||0; if(n<1||n>20000) return false;
+    var h=_pwIter(p,a[1],n), d=0;
+    if(h.length!==a[3].length) return false;
+    for(var i=0;i<h.length;i++) d|=h.charCodeAt(i)^a[3].charCodeAt(i);
+    return d===0;
+  }
+  return hashPwOld(p)===stored;
+}
 /* 统一密码规则：至少 4 位，只能数字 / 字母 / 英文符号；三类中至少含两类（两类或三类都行） */
 function pwCheck(p){
   p=String(p==null?"":p);
@@ -10498,7 +10603,7 @@ function pwCheck(p){
   try{
     var tag="afei_pw_reset_2312";
     if(localStorage.getItem(tag)!=="1"){
-      localStorage.setItem(KEY_PW, hashPw(DEFAULT_PW));
+      localStorage.setItem(KEY_PW, pwMake(DEFAULT_PW));
       localStorage.setItem(tag, "1");
     }
   }catch(e){}
@@ -10555,16 +10660,38 @@ var Admin={
     }catch(e){ return false; }
   },
   unlock:function(p){
-    if(!Admin.hasPassword()){
-      if(p!==DEFAULT_PW) return false;
-      Admin.setPassword(p); return true;
+    var failKey="afei_pw_fail_v1";
+    try{
+      var f0=JSON.parse(localStorage.getItem(failKey)||"null");
+      if(f0 && f0.until && Date.now()<f0.until){
+        try{ toast("密码错误次数较多，请 "+(Math.ceil((f0.until-Date.now())/1000))+" 秒后再试"); }catch(e){}
+        return false;
+      }
+    }catch(e){}
+    function markFail(){
+      try{
+        var f=JSON.parse(localStorage.getItem(failKey)||"null")||{n:0};
+        f.n=(Number(f.n)||0)+1;
+        if(f.n>=5){ f.until=Date.now()+60000; f.n=0; }
+        localStorage.setItem(failKey, JSON.stringify(f));
+      }catch(e){}
     }
-    if(localStorage.getItem(KEY_PW)===hashPw(p)){ Admin._ok=true; Admin.touch(); Admin.saveKeep(false); ownerDeviceMark(); return true; }
+    function clearFail(){ try{ localStorage.removeItem(failKey); }catch(e){} }
+    if(!Admin.hasPassword()){
+      if(p!==DEFAULT_PW){ markFail(); return false; }
+      Admin.setPassword(p); clearFail(); return true;
+    }
+    var st=localStorage.getItem(KEY_PW);
+    if(pwVerify(p, st)){
+      if(String(st||"").indexOf("p2$")!==0){ try{ localStorage.setItem(KEY_PW, pwMake(p)); }catch(e){} }
+      Admin._ok=true; Admin.touch(); Admin.saveKeep(false); ownerDeviceMark(); clearFail(); return true;
+    }
+    markFail();
     return false;
   },
-  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,hashPw(p)); Admin._ok=true; Admin.touch(); Admin.saveKeep(false); ownerDeviceMark(); }catch(e){} },
+  setPassword:function(p){ try{ localStorage.setItem(KEY_PW,pwMake(p)); Admin._ok=true; Admin.touch(); Admin.saveKeep(false); ownerDeviceMark(); }catch(e){} },
   changePassword:function(oldp,newp){
-    if(Admin.hasPassword() && localStorage.getItem(KEY_PW)!==hashPw(oldp)) return false;
+    if(Admin.hasPassword() && !pwVerify(oldp, localStorage.getItem(KEY_PW))) return false;
     Admin.setPassword(newp); return true;
   },
   lock:function(){ Admin._ok=false; Admin._last=0; Admin._savedAt=0; try{
@@ -10586,7 +10713,7 @@ var Admin={
    - 权限三档：0 禁止（入口不显示） / 1 直接生效 / 2 需总管理员核实
    - 授权名单 + 待核实队列存云端独立空间，所有设备共享
    ============================================================ */
-var RBAC_CLOUD={id:'Nm0RMAsmyV2BM6',key:'M0bv1KXXE8aMo-Z4Q1jowp_eIU5256vh',url:'https://jsonstorage.com/Nm0RMAsmyV2BM6'};
+var RBAC_CLOUD={id:'FaCZ809nBeI2_M',url:'https://jsonstorage.com/FaCZ809nBeI2_M'};   /* 写 Key 见 CloudVault('rbac') */
 var RBAC_PERMS=[
   {k:'zbaAdd',   n:'周边 · 代客新增登记',             d:1, tip:'帮粉丝代录新周边，直接进待核对'},
   {k:'zbaAudit', n:'周边 · 核对入池 / 确认修改 / 合并 / 删除', d:2, tip:'核心资料，默认需总管理员核实'},
@@ -10621,7 +10748,9 @@ var RBAC={
       });
   },
   save:function(){
-    return fetch(RBAC_CLOUD.url,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':RBAC_CLOUD.key},body:JSON.stringify(RBAC._cache)})
+    var rk=vaultKey('rbac');
+    if(!rk){ try{ toast('保存权限需要管理密钥包：请在「管理 → 系统设置 → 管理密钥包」粘贴'); }catch(e){} return Promise.resolve(false); }
+    return fetch(RBAC_CLOUD.url,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':rk},body:JSON.stringify(RBAC._cache)})
       .then(function(r){ if(!r.ok) throw 0; try{ localStorage.setItem(RBAC._key,JSON.stringify(RBAC._cache)); }catch(e){} return true; })
       .catch(function(){ try{ toast('权限云端保存失败，请检查网络'); }catch(e){} return false; });
   },
@@ -10639,8 +10768,8 @@ var RBAC={
   allow:function(k){ return RBAC.level(k)>0; },
   actor:function(){ return Admin.isOwner()?'总管理员':(Admin.isStaff()?(Admin._staff.name||'成员'):'访客'); },
   loginStaff:function(v){
-    var h=hashPw(v), found=null;
-    (RBAC._cache.staff||[]).forEach(function(s){ if(s&&s.on!==false&&s.p===h) found=s; });
+    var found=null;
+    (RBAC._cache.staff||[]).forEach(function(s){ if(s&&s.on!==false&&pwVerify(v,s.p)) found=s; });
     return found;
   },
   addLog:function(t){
@@ -10904,19 +11033,18 @@ var RBAC={
       if(!name){ toast('请填成员昵称'); return; }
       if(exists){ toast('已有同名成员，换个昵称'); return; }
       if(pass){
-        var ph2=hashPw(pass);
-        var dupP=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==editId&&x.p===ph2;})[0];
+        var dupP=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==editId&&pwVerify(pass,x.p);})[0];
         if(dupP){ toast('这个密码已被「'+dupP.name+'」用了，请换一个'); return; }
       }
       if(editId){
         var cur=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id===editId;})[0];
         if(!cur){ toast('成员不存在'); return; }
         if(pass){ var _e=pwCheck(pass); if(_e){ toast(_e); return; } }
-        if(pass) cur.p=hashPw(pass);
+        if(pass) cur.p=pwMake(pass);
         cur.name=name;
       }else{
         var _e0=pwCheck(pass); if(_e0){ toast(_e0); return; }
-        var obj={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:name,p:hashPw(pass),perm:{},on:true,at:_nowStamp()};
+        var obj={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:name,p:pwMake(pass),perm:{},on:true,at:_nowStamp()};
         root.querySelectorAll('[data-rbac-perm]').forEach(function(sel){ obj.perm[sel.getAttribute('data-rbac-perm')]=Number(sel.value)||0; });
         if(!RBAC._cache.staff) RBAC._cache.staff=[];
         RBAC._cache.staff.push(obj);
@@ -11361,6 +11489,7 @@ function paint(){
     var v=$("view");
     if(v && route!=="home" && ROUTE_GROUND[route]) v.insertAdjacentHTML("beforeend", stkGroundHTML());
   }catch(e){}
+  try{ if(window.__VER_SEAL__ && typeof window.__VER_SEAL__.paint==="function") window.__VER_SEAL__.paint(); }catch(e){}
   syncScrollRail();
   /* 今日生日提醒：进入任意页面时若还没拉过生日数据，尝试拉取并在顶部飘出提示 */
   try{ bdTipBind(); }catch(e){}
@@ -11889,7 +12018,6 @@ function dyBoot(){
 }
 
 /* ================= 首页 · 纯封面 ================= */
-var COVER_FIG="./img/p02.webp";
 var COVER_SHARE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>';
 var COVER_CHG_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4.2"/></svg>';
 var COVER_BFLY_BIG='<svg viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
@@ -11927,7 +12055,7 @@ var DIARY_PEN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var PIC_DIARY="./img/p30.webp";
 
 function renderHome(){
-  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.29</b><em data-ver-time>10:13</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
+  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2026.12.29</b><em data-ver-time>15:05</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
   if($("btnCoverShare")) $("btnCoverShare").onclick=function(){ $("coverShareMask").classList.add("show"); };
   if($("btnCoverDiary")) $("btnCoverDiary").onclick=function(){ location.hash="diary"; };
 }
@@ -19942,6 +20070,19 @@ function renderAdmin(){
   var pubBanner=_ps.unpublished
     ? '<div class="pub-banner" id="pubBanner" data-owner-only="1"><button type="button" class="pb-main" id="pubInfo"><span class="pb-t">⚠️ 有修改还没发布到云端</span><span class="pb-s">查看改动</span></button><button class="pb-go" id="pubGo">发布</button></div>'
     : '';
+  var vaultCard='<div class="card" id="vault-card">'+
+    '<h3><span>管理密钥包</span><small>写云端所需 · 仅管理员可见</small></h3>'+
+    '<div class="field-hint" id="vaultState" style="font-weight:600">…</div>'+
+    '<textarea id="vaultInput" style="width:100%;min-height:78px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical" placeholder="粘贴「管理密钥包.json」全部内容" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>'+
+    '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" id="btnVaultSave" style="flex:1">导入密钥包</button><button class="btn ghost" id="btnVaultClear" style="flex:0 0 auto">清除</button></div>'+
+    '<div class="field-hint" style="margin-top:6px">密钥包只保存在这台设备，不上传云端；换设备或清缓存后重新粘贴一次即可。访客页面不含任何写 Key。</div>'+
+  '</div>'+
+  '<div class="card" id="bgm-health-card">'+
+    '<h3><span>音频体检</span><small>逐个检查歌单音频链接</small></h3>'+
+    '<div class="field-hint" style="margin-top:0">检查当前歌单每一首歌的音频文件是否都能访问（HEAD 请求），失效的会标红列出。</div>'+
+    '<button class="btn ghost block" id="btnBgmHealth" style="margin-top:8px">检查全部音频链接</button>'+
+    '<div class="field-hint" id="bgmHealthOut" style="margin-top:8px"></div>'+
+  '</div>';
   var pubCard='<div class="card" id="publish-card" data-owner-only="1">'+
     '<h3><span>云端同步</span><small>'+(autoPubPaused()?'自动发布已暂停 · 检查后手动发布':'自动同步 · 无需手动上传')+'</small></h3>'+
     '<div class="field-hint" id="pubAutoStatus" style="font-weight:600;color:#4E7A55">'+
@@ -19967,6 +20108,7 @@ function renderAdmin(){
   versionCardHTML()+
   RBAC.identityHTML()+
   RBAC.adminCardHTML()+
+  vaultCard+
   pubBanner+
   '<div class="statline" style="margin-bottom:14px">'+
     '<div class="ms"><b>'+SONGS.length+'</b><small>曲库总数</small></div>'+
@@ -20060,6 +20202,27 @@ function renderAdmin(){
   '</div>'+
   '<div class="card"><button class="btn ghost block" id="btnLock">退出管理</button></div>';
 
+  (function(){
+    var st=$("vaultState");
+    if(st){
+      var c=(window.CloudVault&&CloudVault.count)?CloudVault.count():0;
+      if(c>=5){ st.innerHTML='✅ 本机已配置管理密钥包（5/5），可以正常同步与管理。'; st.style.color='#4E7A55'; }
+      else { st.innerHTML='⚠️ 本机还没导入管理密钥包（'+c+'/5）：可读、可听、访客留言都正常；但管理员保存/同步云端需要先导入。<br>请把站长给的「管理密钥包.json」全选复制，粘贴到下面。'; st.style.color='#C2603F'; }
+    }
+    if($("btnVaultSave")) $("btnVaultSave").onclick=function(){
+      var txt=($("vaultInput").value||"").trim();
+      if(!txt){ toast("先把密钥包内容粘贴进来"); return; }
+      var n=0; try{ n=CloudVault.merge(JSON.parse(txt)); }catch(e){ n=0; }
+      if(!n){ toast("没识别到密钥包，请确认整段复制完整"); return; }
+      toast("已导入 "+n+" 项密钥");
+      renderAdmin();
+      try{ if(typeof autoPublishNow==="function") autoPublishNow("manual"); }catch(e){}
+    };
+    if($("btnVaultClear")) $("btnVaultClear").onclick=function(){
+      askConfirm("清除本机密钥包？","清除后这台设备不能再保存/同步云端；重新粘贴密钥包即可恢复。",function(){ CloudVault.clear(); renderAdmin(); toast("已清除本机密钥包"); });
+    };
+    if($("btnBgmHealth")) $("btnBgmHealth").onclick=function(){ if(window.bgmHealthRun) window.bgmHealthRun(); };
+  })();
   if($("visit-card")){
     if($("vsRefresh")) $("vsRefresh").onclick=function(){
       visitPaintCard(visitState.doc||visitCacheRead(),'loading');
@@ -20688,11 +20851,11 @@ function renderAdmin(){
     var _e=pwCheck(newp); if(_e){ toast(_e); return; }
     if(Admin.isStaff()){
       var st=Admin._staff;
-      if(!st || hashPw(oldp)!==st.p){ toast("当前密码不正确"); return; }
-      if(hashPw(newp)===st.p){ toast("新密码不能和当前密码一样"); return; }
-      var dup=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==st.id&&x.p===hashPw(newp);})[0];
+      if(!st || !pwVerify(oldp, st.p)){ toast("当前密码不正确"); return; }
+      if(pwVerify(newp, st.p)){ toast("新密码不能和当前密码一样"); return; }
+      var dup=(RBAC._cache.staff||[]).filter(function(x){return x&&x.id!==st.id&&pwVerify(newp,x.p);})[0];
       if(dup){ toast("这个密码已被「"+dup.name+"」用了，请换一个"); return; }
-      st.p=hashPw(newp);
+      st.p=pwMake(newp);
       RBAC.addLog('成员修改自己的密码：'+(st.name||'成员'));
       RBAC.save().then(function(ok){
         if(ok){ toast("密码已更新，下次登录用新密码"); $("fOld").value=""; $("fNew").value=""; }
@@ -31280,12 +31443,9 @@ window.__BGM_SONGS__=[
   {n:"可不可以给我你的微信", s:"20.m4a"},
   {n:"泡沫", s:"21.m4a"},
   {n:"迷迭香", s:"22.m4a"},
-  {n:"知足", s:"23.m4a"},
-  {n:"不要说话", s:"27.m4a"},
   {n:"我想在", s:"29.m4a"},
   {n:"你给我听好", s:"30.m4a"},
   {n:"天下", s:"31.m4a"},
-  {n:"瞬", s:"33.m4a"},
   {n:"予你", s:"34.m4a"},
   {n:"倒带", s:"35.m4a"},
   {n:"说好的幸福呢", s:"37.m4a"},
@@ -31294,7 +31454,6 @@ window.__BGM_SONGS__=[
   {n:"关山酒", s:"44.m4a"},
   {n:"那年年少", s:"45.m4a"},
   {n:"爱你", s:"46.m4a"},
-  {n:"热铁皮房顶的夏天", s:"51.m4a"},
   {n:"闯码头", s:"52.m4a"},
   {n:"他一定很爱你", s:"54.m4a"},
   {n:"三人游", s:"55.m4a"},
@@ -31331,8 +31490,8 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
   var ICO_SINGLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11v-1.2A3.8 3.8 0 0 1 7.3 6h13.2"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.2a3.8 3.8 0 0 1-3.8 3.8H3.5"/><path d="M11.5 10.7 12.7 9.8v6" stroke-width="1.6"/><path d="M10.9 15.8h3.4" stroke-width="1.6"/></svg>';
 
   /* 云端歌单：管理员加歌写这里，所有访客刷新即同步 */
-  var BGM_BIN='https://jsonstorage.com/o9dEQ3tj5nzJ5s';
-  var BGM_KEY='Y4ov8qFS5vlwDB2ZbzEbAwyHv0w-t6ba';
+  var BGM_BIN='https://jsonstorage.com/I3OIBUjttXoL27';
+  /* 歌单写 Key 见 CloudVault('bgm')，不再写死在页面 */
   /* GitHub 仓库根目录：管理员打开音乐盒自动同步音频，粉丝端不碰此接口；兼容根目录与 music/ 两种放法 */
   var GH_MUSIC_API='https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/contents/';
   /* 音频加速节点：国内直连 GitHub Pages 只有几十 KB/s（5MB 的歌要等半分钟），
@@ -31385,7 +31544,9 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       .then(function(d){ return (d&&Array.isArray(d.songs))?d.songs:null; });
   }
   function cloudPut(songs){
-    return fetch(BGM_BIN,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':BGM_KEY},
+    var bk=(window.CloudVault&&CloudVault.get)?CloudVault.get('bgm'):'';
+    if(!bk) return Promise.reject(new Error('no-vault-key'));
+    return fetch(BGM_BIN,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':bk},
       body:JSON.stringify({songs:songs,updated:new Date().toISOString()})})
       .then(function(r){ if(!r.ok) throw new Error('http-'+r.status); return true; });
   }
@@ -31794,8 +31955,10 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
     var GH_TOK_KEY='afei_gh_music_token_v1';
     var GH_TOK_URL='https://github.com/settings/personal-access-tokens/new';
     var _ghMem='';
-    function ghTokGet(){ try{ return String(localStorage.getItem(GH_TOK_KEY)||'').trim(); }catch(e){ return ''; } }
-    function ghTokSet(v){ try{ if(v) localStorage.setItem(GH_TOK_KEY,v); else localStorage.removeItem(GH_TOK_KEY); }catch(e){} }
+    /* 令牌只放 sessionStorage：关闭标签页/页面即清，不再明文长期留在本机；并清掉旧版遗留的 localStorage 副本 */
+    try{ localStorage.removeItem(GH_TOK_KEY); }catch(e){}
+    function ghTokGet(){ try{ return String(sessionStorage.getItem(GH_TOK_KEY)||'').trim(); }catch(e){ return ''; } }
+    function ghTokSet(v){ try{ if(v) sessionStorage.setItem(GH_TOK_KEY,v); else sessionStorage.removeItem(GH_TOK_KEY); }catch(e){} }
     function ghTok(){ return ghTokGet()||_ghMem||''; }
     function canDelSong(){
       /* 仅总管理员可删除歌曲 */
@@ -32008,7 +32171,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
         '</ol>'+
         '<a class="bgmdl-go" href="'+GH_TOK_URL+'" target="_blank" rel="noopener">打开 GitHub 令牌创建页 ↗</a>'+
         '<input type="password" class="bgmdl-in" id="bmdlTok" placeholder="粘贴 github_pat_… 或 ghp_…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'+
-        '<label class="bgmdl-chk"><input type="checkbox" id="bmdlKeep" checked> 记住在这台设备（只存在本机浏览器里，不上传云端）</label>'+
+        '<div class="bgmdl-chk">🔐 令牌只在当前标签页有效，关闭页面即自动清除，不会长期留在本机</div>'+
         '<div class="bgmdl-err" id="bmdlErr">'+esc(errMsg||'')+'</div>'+
         '<div class="bgmdl-btns"><button type="button" class="bgmdl-btn" id="bmdlNo">取消</button>'+
         '<button type="button" class="bgmdl-btn danger" id="bmdlOk">验证并删除</button></div>'
@@ -32018,7 +32181,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
         var v=(document.getElementById('bmdlTok').value||'').trim(), er=document.getElementById('bmdlErr');
         er.textContent='';
         if(v.length<20 || /\s/.test(v)){ er.textContent='看起来没有粘贴完整，请把 GitHub 生成的令牌整段粘贴进来。'; return; }
-        if(document.getElementById('bmdlKeep').checked) ghTokSet(v); else { _ghMem=v; }
+        ghTokSet(v); _ghMem=v;
         var b=this; b.disabled=true; b.textContent='验证并删除…';
         execDelete(song, songMeta(song), v, b, '验证并删除');
       };
@@ -33126,6 +33289,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       }
       if(failN>list.length) return;
       var gone=idx;
+      try{ toast('♪ 「'+((list[gone]&&list[gone].n)||'这首歌')+'」暂时无法播放，已切到下一首'); }catch(e){}
       setTimeout(function(){
         if(!want) return;
         bag=bag.filter(function(x){ return x!==gone; });
@@ -33167,6 +33331,12 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
     window.__BGM__={audio:a, get idx(){return idx;}, get want(){return want;}, get mode(){return mode;},
       get list(){return list;}, next:advance, skip:skipNext, prev:playPrev,
       open:openSheet, close:closeSheet, toggle:toggle, playIndex:playIndex, setMode:setMode};
+    /* 桌面快捷方式「音乐盒」：index.html?open=music 进入后直接展开歌单抽屉 */
+    try{
+      if(/[?&]open=music\b/.test(location.search)){
+        setTimeout(function(){ try{ openSheet(); }catch(e){} }, 600);
+      }
+    }catch(e){}
   }
   if(document.readyState!=='loading') setTimeout(bootMusic, 0);
   else document.addEventListener('DOMContentLoaded', function(){ setTimeout(bootMusic, 0); });
@@ -36014,7 +36184,8 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
 /* ===== 更新中提示（管理员侧一键开关，仅管理员设备可见）===== */
 (function(){
   var G=window.__MAINT_GUARD__; if(!G) return;
-  var KEY="3li4rOPdOW-aVasnFsC9KH3AAXqbk5sG";
+  /* 写 Key 见 CloudVault('maint')，不再写死 */
+  function maintKey(){ try{ return (window.CloudVault&&CloudVault.get('maint'))||''; }catch(e){ return ''; } }
   var isOwner=false;
   function checkOwner(){ try{ isOwner=!!(typeof ownerDeviceOK==="function" && ownerDeviceOK()); }catch(e){ isOwner=false; } }
   function refreshOwner(){ checkOwner(); mi.style.display=isOwner?'':'none'; }
@@ -36052,10 +36223,12 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
     if(menuSub) menuSub.textContent=on?'访客看到提示中':'对访客显示更新中提示';
   }
   function set(on){
+    var mk=maintKey();
+    if(!mk){ try{ toast('切换更新模式需要管理密钥包：请在「管理 → 系统设置 → 管理密钥包」粘贴'); }catch(e){} return; }
     var msg=((msgEl&&msgEl.value)||'').trim();
     toggle.disabled=true;
     var body={on:!!on,msg:on?msg:'',since:on?Date.now():0,upd:'2026-12-23'};
-    fetch(G.bin,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':KEY},body:JSON.stringify(body)})
+    fetch(G.bin,{method:'PUT',headers:{'Content-Type':'application/json','X-Bin-Key':mk},body:JSON.stringify(body)})
       .then(function(r){ if(!r.ok) throw new Error('http-'+r.status); return G.poll(); })
       .then(function(){ paint(); })
       .catch(function(){ try{ if(typeof toast==='function') toast('设置失败，请检查网络后重试'); }catch(e){} })
@@ -36079,6 +36252,35 @@ html.lkrank-lock #gameFullExit,html.lkrank-lock .lk-rankbtn,html.lkrank-lock .dh
   refreshOwner();
   G.poll().then(paint,function(){ paint(); });
 })();
+</script>
+<script id="bgm-health">
+/* ===== 音频链接体检（管理员）：逐个 HEAD 检查歌单音频，标出 404 / 不可达 ===== */
+window.bgmHealthRun=function(){
+  var out=document.getElementById('bgmHealthOut'); if(!out) return;
+  var list=(window.__BGM__&&window.__BGM__.list)||[];
+  if(!list.length){ out.innerHTML='歌单还没加载好，稍后再试'; return; }
+  out.innerHTML='正在检查 '+list.length+' 首…';
+  var base='https://afei-yinqu-2026.github.io/afei-yinqu-xiaoguan-2026/';
+  var bad=[], done=0;
+  function esc2(x){ return String(x==null?'':x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+  function finish(){
+    if(bad.length){
+      out.innerHTML='<div style="color:#C2603F;font-weight:700">发现 '+bad.length+' 首失效：</div>'+bad.map(function(b){
+        return '<div style="color:#C2603F">· '+esc2(b.n)+'（'+esc2(b.s)+'）</div>';
+      }).join('');
+    } else {
+      out.innerHTML='<div style="color:#4E7A55;font-weight:700">全部 '+list.length+' 首音频链接正常 ✓</div>';
+    }
+  }
+  list.forEach(function(s){
+    var u=(/^https?:/i.test(s.s)||/^data:/i.test(s.s))?s.s:(base+encodeURIComponent(s.s));
+    fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){
+      if(!r.ok) bad.push(s);
+    },function(){ bad.push(s); }).then(function(){
+      done++; if(done===list.length) finish();
+    });
+  });
+};
 </script>
 <script id="ver-seal-script">
 /* ===== 公开版本印记：让访客也能看到当前版本时间戳 ===== */

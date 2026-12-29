@@ -7,9 +7,11 @@
    4) 改完版本号：VERSION 与 index.html 的 <meta name="app-ver"> 必须改成同一个时间。
    5) 子页面（listen / dhyj / dr-page）与首页共用这只离线壳：动任何一个页面，
       都必须同时升 VERSION 与各页 app-ver；版本号变了旧缓存才会整体换新。
-   6) 首页是两段：index.html = 极速启动壳（带 name="afei-kernel" 与 APP_SHA），
-      正文在 app.html（经 jsDelivr @固定SHA 拉取）。发版顺序：先推 app.html + sw.js，
-      拿到 commit SHA 后再改 index.html 壳里的 APP_SHA 与版本号第二次推送。
+   6) 现状（2026-12-29 起）：index.html 就是完整正文（不再是几 KB 启动壳，没有 APP_SHA /
+      afei-kernel，也不再经 jsDelivr 二次拉取）。app.html 与 plain.html 是同期同步的完整副本。
+      发版只需上传改动文件，并把版本号统一成同一个时间：index.html / app.html / plain.html 的
+      <meta name="app-ver"> 与 BUILD_UPD、各子页 app-ver、封面印章 data-ver-date / data-ver-time、
+      以及本文件的 VERSION。每版务必全部同步，否则离线壳会误判新旧、来回切版。
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
@@ -17,10 +19,10 @@
      绝不把 GitHub Pages 的 gzip 头带进已解码文本，避免 ERR_CONTENT_DECODING_FAILED 白屏；
    - 所有网络请求都有超时，网络慢/断都立刻回退到可用缓存或离线页，绝不让浏览器空白等待；
    - waitUntil 都在事件同步阶段登记，不会出现 InvalidStateError 导致响应失败；
-   - 新版本激活时先把旧缓存里的可用页面迁移过来，再尝试联网刷新，最后才清旧缓存；
+   - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-29 11:48';
+const VERSION = '2026-12-29 15:05';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -48,8 +50,8 @@ function isGoodHtml(txt) {
   if (!/id="view"/.test(txt)) return false;
   return true;
 }
-/* 轻壳入口：index.html 现在是极速启动壳（几 KB），完整页面在 app.html 经 CDN 拉取。
-   壳带 name="afei-kernel" 与同样的 app-ver，SW 把它也当合法首页缓存。 */
+/* 兼容旧版「轻壳」入口（几 KB 的 index.html，带 name="afei-kernel"）。
+   现在 index.html 已是完整正文，保留这段判断只为避免旧缓存里的轻壳被误判成坏缓存。 */
 function isGoodShell(txt) {
   if (!txt || txt.length < 600 || txt.length > 120000) return false;
   if (!/<\/html>/i.test(txt)) return false;
@@ -232,26 +234,14 @@ self.addEventListener('activate', event => {
     try { await self.clients.claim(); } catch (e) {}
     let migrated = null;
     try { migrated = await readDocFromAnyCache(); } catch (e) {}
-    /* 激活即主动联网拉最新首页；拉不到就先把旧版好页面搬进新缓存 */
-    let freshTxt = null;
+    /* 先迁移：把旧壳里可用的首页/子页搬进新缓存，升级瞬间断网也能打开 */
     try {
-      freshTxt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 8000);
-    } catch (e) {}
-    try {
-      const freshOk = isGoodPage(freshTxt);
-      const migOk = !!migrated;
-      /* 线上 CDN 偶发旧缓存时，不让更旧的覆盖本地更新的 */
-      const useFresh = freshOk && (!migOk || verNewer(verOf(freshTxt), verOf(migrated)));
-      if (useFresh) {
-        const cache = await caches.open(CACHE);
-        await writeDoc(cache, freshTxt);
-      } else if (migOk) {
+      if (migrated) {
         const cache = await caches.open(CACHE);
         const have = await readDoc(cache);
         if (!have) await writeDoc(cache, migrated);
       }
     } catch (e) {}
-    /* 迁移旧壳里的子页缓存（先搬再删，升级瞬间断网也能打开听歌页/游戏页） */
     try { const c = await caches.open(CACHE); await migrateSubs(c); } catch (e) {}
     /* 迁移完成后再清旧壳缓存 */
     try {
@@ -263,8 +253,20 @@ self.addEventListener('activate', event => {
       }
     } catch (e) {}
     await cleanCache();
+    /* 最后再后台补拉最新首页（不阻塞激活；拿到更新版本才覆盖，并通知页面切版） */
+    try {
+      const cache = await caches.open(CACHE);
+      const cur = await readDoc(cache);
+      const freshTxt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 8000);
+      /* 线上 CDN 偶发旧缓存时，不让更旧的覆盖本地更新的 */
+      if (isGoodPage(freshTxt) && (!cur || verNewer(verOf(freshTxt), verOf(cur)))) {
+        await writeDoc(cache, freshTxt);
+      }
+    } catch (e) {}
     /* 通知页面时带上「实际页面版本」，避免 SW 版本号与页面不一致来回切版 */
-    const fv = verOf(isGoodPage(freshTxt) ? freshTxt : ''), mv = verOf(migrated || '');
+    let finalTxt = null;
+    try { const c = await caches.open(CACHE); finalTxt = await readDoc(c); } catch (e) {}
+    const fv = verOf(finalTxt || ''), mv = verOf(migrated || '');
     let notifyVer = (fv && mv) ? (verNewer(fv, mv) ? fv : mv) : (fv || mv || VERSION);
     await notifyNew(notifyVer);
   })());
@@ -335,7 +337,8 @@ async function refreshIndex(cache, oldTxt) {
   } catch (e) {}
 }
 
-/* 打开首页（含 PWA 启动）：缓存优先秒开，后台再静默换成新版；全程不白屏 */
+/* 打开首页（含 PWA 启动）：缓存优先秒开；后台静默拉新版并缓存，版本变化时通知页面切版；
+   只有带 ?__fresh= / ?v= 强制刷新时才网络优先（最长 12 秒，失败回退缓存），全程不白屏。 */
 function handleNavigate(event, url) {
   const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
   const work = (async () => {
@@ -344,7 +347,7 @@ function handleNavigate(event, url) {
     if (forced) {
       const oldTxt = await readDoc(cache);
       const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-      if (isGoodPage(txt) && verNewer(verOf(txt), verOf(oldTxt))) {
+      if (isGoodPage(txt) && (!oldTxt || verNewer(verOf(txt), verOf(oldTxt)))) {
         try { await writeDoc(cache, txt); } catch (e) {}
         return { res: htmlRes(txt), bg: null };
       }
@@ -356,13 +359,16 @@ function handleNavigate(event, url) {
       return { res: offlinePage(), bg: null };
     }
     const cachedTxt = await readDoc(cache);
-    /* 首页即完整正文：联网时优先取最新正文，一次加载到位，不再有启动壳二次拉取 */
+    if (cachedTxt) {
+      /* 秒开：直接回缓存，不等网络；后台刷新失败保持现状，成功且版本变化时通知切版 */
+      return { res: htmlRes(cachedTxt), bg: refreshIndex(cache, cachedTxt) };
+    }
+    /* 首次打开（本机还没有缓存）：只能联网取，失败给可重试的离线页 */
     const fresh = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-    if (isGoodPage(fresh) && (!cachedTxt || verNewer(verOf(fresh), verOf(cachedTxt)))) {
+    if (isGoodPage(fresh)) {
       try { await writeDoc(cache, fresh); } catch (e) {}
       return { res: htmlRes(fresh), bg: null };
     }
-    if (cachedTxt) return { res: htmlRes(cachedTxt), bg: null };
     const txt = await fetchText(INDEX_URL, 12000);
     if (isGoodPage(txt)) {
       try { await writeDoc(cache, txt); } catch (e) {}
