@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 16:16"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 16:51"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -978,6 +978,7 @@ input,select{font-family:inherit}
 .detail-list .ditem{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px dashed var(--line);padding:8px 2px;font-size:12.5px}
 .detail-list .ditem .dtime{color:var(--muted);font-size:11px;flex:0 0 auto}
 .cnt-link{color:var(--accent);cursor:pointer;border-bottom:1px dashed var(--accent);padding-bottom:1px}
+.idle-go{margin-left:8px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:var(--accent);font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}
 .sd-acts{margin-left:8px;display:inline-flex;gap:4px}
 .sd-edit{padding:10px;border:1px dashed #F4C6D3;border-radius:14px;background:rgba(255,255,255,.8);margin-bottom:10px}
 .sd-row{display:flex;gap:8px;margin-bottom:8px}
@@ -7812,7 +7813,7 @@ html[data-anv] .ds-host{display:none!important}
   <button class="tab" data-go="zhoubian"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tb_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="tb_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="tb_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.6" ry="1.9" fill="var(--accent)" opacity=".18"/><path d="M9.4 15.6h17.2a2.4 2.4 0 0 1 2.4 2.4v8a3.2 3.2 0 0 1-3.2 3.2H10.2a3.2 3.2 0 0 1-3.2-3.2v-8a2.4 2.4 0 0 1 2.4-2.4Z" fill="url(#tb_gA)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="url(#tb_gR)"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="none" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1"/><rect x="4.9" y="9.7" width="26.2" height="6.5" rx="2.8" fill="url(#tb_gB)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="9.85" width="5" height="6.2" rx=".9" fill="url(#tb_gR)"/><path d="M15.9 10.6v5" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/><path d="M18 11.1C18 11.1 15.9 4.3 11.2 4.1 8 4 6.3 7.3 8.4 9.8 10.3 12.1 14.2 12.1 18 11.1Z" fill="url(#tb_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M18 11.1c0 0 2.1-6.8 6.8-7 3.2-.1 4.9 3.2 2.8 5.7-1.9 2.3-5.8 2.3-9.6 1.3Z" fill="url(#tb_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M11.2 6.8c1.3-.6 2.9-.2 4 1.1" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".85" stroke-linecap="round"/><path d="M24.8 6.8c-1.3-.6-2.9-.2-4 1.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".85" stroke-linecap="round"/><circle cx="18" cy="11" r="2.35" fill="var(--gold)" stroke="var(--ic-line)" stroke-width="1.35"/><circle cx="17.3" cy="10.3" r=".62" fill="#fff" opacity=".85"/><path d="M11.2 17.9c.1-1.2 1-2.1 2.2-2.3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.05" stroke-linecap="round"/><path d="M24.9 19.3c.9.1 1.6.8 1.8 1.8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/><path d="M30.6 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.6" r="1" fill="var(--accent)" opacity=".6"/></svg></span>周边</button>
   <button class="tab" data-go="messages"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tb_mA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-sand-2)"/></linearGradient><linearGradient id="tb_mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-sand-1)"/><stop offset="1" stop-color="var(--ic-sand-3)"/></linearGradient><linearGradient id="tb_mH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.3" rx="10.8" ry="1.9" fill="var(--accent)" opacity=".18"/><rect x="5.1" y="11" width="25.8" height="17.8" rx="4" fill="url(#tb_mA)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M6.8 12h22.4a1.1 1.1 0 0 1 .66 1.98L18.64 21.8a1.15 1.15 0 0 1-1.28 0L6.14 13.98A1.1 1.1 0 0 1 6.8 12Z" fill="url(#tb_mB)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M7.8 27.7l7.3-6.4M28.2 27.7l-7.3-6.4" stroke="var(--ic-line)" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M18 25c-.6-.6-4.7-3.2-4.7-5.9a2.8 2.8 0 0 1 4.7-1.9 2.8 2.8 0 0 1 4.7 1.9c0 2.7-4.1 5.3-4.7 5.9Z" fill="url(#tb_mH)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><ellipse cx="15.9" cy="18.8" rx=".72" ry="1.15" fill="#fff" opacity=".78" transform="rotate(-28 15.9 18.8)"/><path d="M30.6 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.4" cy="7" r="1" fill="var(--accent)" opacity=".6"/></svg></span>花墙</button>
 
-  <button class="tab" data-go="stats"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="18" width="5" height="12" rx="2" fill="var(--accent)"/><rect x="15.5" y="12" width="5" height="18" rx="2" fill="var(--gold)"/><rect x="24" y="7" width="5" height="23" rx="2" fill="var(--accent)"/><path d="M6 31h24" stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg></span>统计</button>
+  <button class="tab" data-go="stats"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="18" width="5" height="12" rx="2" fill="var(--accent)"/><rect x="15.5" y="12" width="5" height="18" rx="2" fill="var(--gold)"/><rect x="24" y="7" width="5" height="23" rx="2" fill="var(--accent)"/><path d="M6 31h24" stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg></span>活动</button>
 </nav>
 <div class="bgm-float" id="bgmFloat">
       <div class="bgm-dock" id="bgmDock" role="group" aria-label="阿飞音乐盒">
@@ -9118,7 +9119,7 @@ function zbQty(x){ var n=parseInt(x&&x.qty,10); return (n>1&&n<=999)?n:1; }
 function zbQtyTag(x){ var n=zbQty(x); return n>1?('<span class="zb-qty">×'+n+'</span>'):""; }
 function zbQtyVal(id){ var el=$(id||"zbF_qty"); var n=parseInt(el&&el.value,10); if(!(n>=1)) n=1; if(n>999) n=999; return n; }
 var zbList=loadJSON(KEY_ZB,null); if(!Array.isArray(zbList)) zbList=[]; zbList.forEach(zbRecFix);
-var zbMe=""; try{ zbMe=sessionStorage.getItem(KEY_ZB_ME)||""; localStorage.removeItem(KEY_ZB_ME); }catch(e){}
+var zbMe=""; try{ sessionStorage.removeItem(KEY_ZB_ME); localStorage.removeItem(KEY_ZB_ME); }catch(e){}
 var zbMeFull=false;   /* 个人视图：是否显示完整收货信息（默认打码） */
 var zbMeOpen=false;   /* 个人视图：收货信息是否展开 */
 var zbMeTab="";       /* 个人视图：周边明细当前查看 未发货/已发货 */
@@ -9705,7 +9706,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 16:16";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 16:51";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -14506,6 +14507,20 @@ if(!pickState.history) pickState.history=[];
 if(!pickState.drawn) pickState.drawn={};
 if(!pickState.counts) pickState.counts={};
 function savePick(){ saveJSON(KEY_PICK,pickState); }
+/* 从「记录 → 最久没唱」点「去点歌」：切到点歌台并把这首设为当前曲 */
+function goPickSong(nm){
+  var s=null, want=String(nm||'').replace(/[《》]/g,'');
+  for(var i=0;i<SONGS.length;i++){ if(String(SONGS[i].name).replace(/[《》]/g,'')===want){ s=SONGS[i]; break; } }
+  if(s){
+    pickState.genre=s.genre;
+    pickState.current={name:s.name, genre:s.genre};
+    if(pickState.history.indexOf(s.name)<0) pickState.history.unshift(s.name);
+    pickState.history=pickState.history.slice(0,30);
+    savePick();
+    go('picker');
+    setTimeout(function(){ try{ toast('已切到点歌台：'+s.name); }catch(e){} },320);
+  } else { go('picker'); }
+}
 function poolOf(g){ return SONGS.filter(function(s){ return g==="全部"||s.genre===g; }); }
 function remaining(){ return poolOf(pickState.genre).filter(function(s){ return !pickState.drawn[s.name]; }); }
 function genreChipsHTML(active){
@@ -17287,7 +17302,7 @@ function renderSetlist(){
   }).join("") : '<div class="empty">本月还没有演唱记录</div>';
   var idleList=idleTop;
   var idleTopHTML=idleTop.length? idleList.map(function(s,i){
-    return '<div class="grow"><span class="rank">'+(i+1)+'</span><span class="nm">'+esc(s)+'</span><small><span class="cnt-link" data-song="'+esc(s)+'">上次 '+esc(lastDate[s])+' · 已隔 '+idleDays(lastDate[s])+' 天</span></small></div>';
+    return '<div class="grow"><span class="rank">'+(i+1)+'</span><span class="nm">'+esc(s)+'</span><small><span class="cnt-link" data-song="'+esc(s)+'">上次 '+esc(lastDate[s])+' · 已隔 '+idleDays(lastDate[s])+' 天</span></small><button type="button" class="idle-go" data-idlego="'+esc(s)+'">去点歌 ›</button></div>';
   }).join("") : '<div class="empty">还没有曲目记录</div>';
   // 按场次/档位分组：同一日期 + 同一时间为一个档，一轮/二轮属于同一档
   var gmap={};
@@ -17350,7 +17365,7 @@ function renderSetlist(){
   }
 
   $("view").innerHTML=
-  pheroHTML(PIC_PARTY,"阿飞形象","SETLIST","排挡登记","记录每一场点歌排档")+
+  pheroHTML(PIC_PARTY,"阿飞形象","SETLIST","演唱记录","阿飞唱过的每一场、每一首")+
   diaryBannerHTML()+
   '<div class="chips">'+filterChips+'</div>'+
   (setFilter==="range"
@@ -17388,6 +17403,9 @@ function renderSetlist(){
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-setf]"),function(b){
     b.onclick=function(){ setFilter=b.dataset.setf; renderSetlist(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-idlego]"),function(b){
+    b.onclick=function(){ goPickSong(b.getAttribute("data-idlego")); };
   });
     var searchInput=$("setSearch");
   if(searchInput){
@@ -18218,7 +18236,7 @@ function renderZhoubian(){
   var switchBar='<div class="zb-role">'+
     (isAdmin
       ? '<button class="btn ghost" id="zbExitAdmin"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3a2.8 2.8 0 0 1 2.8 2.8v10.4A2.8 2.8 0 0 1 17 20h-3"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg>退出管理</button>'
-      : '<button class="btn ghost" id="zbAsAdmin"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>管理入口</button>')+
+      : '')+
     (isMe
       ? '<button class="btn ghost" id="zbSwitchMe"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.2"/><path d="M19.6 4.6v3.6h-3.6"/></svg>更换手机号</button>'
       : '<button class="btn '+(isAdmin?"ghost":"primary")+'" id="zbAsMe"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.9 19.6a7.1 7.1 0 0 1 14.2 0"/></svg>查我的周边</button>')+
@@ -18414,9 +18432,8 @@ function renderZhoubian(){
   var guest='<div class="card lockbox">'+
     '<div class="ico ico-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="lg_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="lg_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="lg_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.6" ry="1.9" fill="var(--accent)" opacity=".18"/><path d="M9.4 15.6h17.2a2.4 2.4 0 0 1 2.4 2.4v8a3.2 3.2 0 0 1-3.2 3.2H10.2a3.2 3.2 0 0 1-3.2-3.2v-8a2.4 2.4 0 0 1 2.4-2.4Z" fill="url(#lg_gA)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="url(#lg_gR)"/><rect x="15.5" y="10.2" width="5" height="18.7" rx=".9" fill="none" stroke="var(--ic-line)" stroke-opacity=".42" stroke-width="1"/><rect x="4.9" y="9.7" width="26.2" height="6.5" rx="2.8" fill="url(#lg_gB)" stroke="var(--ic-line)" stroke-width="1.55"/><rect x="15.5" y="9.85" width="5" height="6.2" rx=".9" fill="url(#lg_gR)"/><path d="M15.9 10.6v5" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/><path d="M18 11.1C18 11.1 15.9 4.3 11.2 4.1 8 4 6.3 7.3 8.4 9.8 10.3 12.1 14.2 12.1 18 11.1Z" fill="url(#lg_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M18 11.1c0 0 2.1-6.8 6.8-7 3.2-.1 4.9 3.2 2.8 5.7-1.9 2.3-5.8 2.3-9.6 1.3Z" fill="url(#lg_gR)" stroke="var(--ic-line)" stroke-width="1.35" stroke-linejoin="round"/><path d="M11.2 6.8c1.3-.6 2.9-.2 4 1.1" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".85" stroke-linecap="round"/><path d="M24.8 6.8c-1.3-.6-2.9-.2-4 1.1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".85" stroke-linecap="round"/><circle cx="18" cy="11" r="2.35" fill="var(--gold)" stroke="var(--ic-line)" stroke-width="1.35"/><circle cx="17.3" cy="10.3" r=".62" fill="#fff" opacity=".85"/><path d="M11.2 17.9c.1-1.2 1-2.1 2.2-2.3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.05" stroke-linecap="round"/><path d="M24.9 19.3c.9.1 1.6.8 1.8 1.8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/><path d="M30.6 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.6" r="1" fill="var(--accent)" opacity=".6"/></svg></div>'+
     '<h3 style="justify-content:center">查发货进度</h3>'+
-    '<p class="tip" style="margin:6px 0 18px">输手机号只查自己的（看已发货 / 未发货），看不到别人的。<br>新增或修改周边由管理员统一录入。</p>'+
+    '<p class="tip" style="margin:6px 0 18px">输入手机号 + 4 位查询码，只看自己的（已发货 / 未发货），看不到别人的。<br>收到的周边可在下方自己登记、自己改地址。</p>'+
     '<div class="zb-role">'+
-      '<button class="btn ghost" id="zbAsAdmin"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>管理入口</button>'+
       '<button class="btn primary" id="zbAsMe"><svg class="ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.9 19.6a7.1 7.1 0 0 1 14.2 0"/></svg>查我的周边</button>'+
     '</div>'+
   '</div>';
@@ -19375,10 +19392,16 @@ function bindZhoubianMe(mePhone){
 }
 
 /* —— 身份切换绑定 —— */
+function zbJumpLogin(){
+  var host=document.getElementById('zbaHost');
+  if(host && host.scrollIntoView){ try{ host.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+  var inp=document.getElementById('zbaQcInput')||document.getElementById('zbaFindInput');
+  if(inp){ setTimeout(function(){ try{ inp.focus(); }catch(e){} },320); }
+}
 function bindZhoubianSwitch(){
   if($("zbAsAdmin")) $("zbAsAdmin").onclick=function(){ openPw("管理周边需要输入管理密码"); };
   if($("zbExitAdmin")) $("zbExitAdmin").onclick=function(){ Admin.lock(); toast("已退出管理"); renderZhoubian(); };
-  if($("zbAsMe")) $("zbAsMe").onclick=function(){ openZbPhone(); };
+  if($("zbAsMe")) $("zbAsMe").onclick=function(){ var adm=false; try{ adm=!!(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()); }catch(e){} if(adm) openZbPhone(); else zbJumpLogin(); };
   if($("zbSwitchMe")) $("zbSwitchMe").onclick=function(){ openZbPhone(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-zbmefull]"),function(b){
     b.onclick=function(){ zbMeFull=!zbMeFull; if(zbMeFull) zbMeOpen=true; renderZhoubian(); };
@@ -29785,11 +29808,13 @@ function m3ProgressOf(goals){
   var KEY_MINE='afei_zba_mine_v1';     /* 访客本机：我提交过的申请 id 列表 */
   var KEY_SEEN='afei_zba_seen_v1';     /* 管理员本机：每条申请已读到的变更条数/标记 */
   var KEY_ME='afei_zba_me_v1';         /* 访客本机：找回用的手机号（换手机后输一次即可） */
+  var KEY_QC='afei_zba_qc_v1';         /* 访客本机：已通过验证的查询码哈希（只在本机记住） */
   var KIND='zbapply';
   var KEY_TRASH='afei_zba_trash_v1';   /* 管理员本机：最近删除的备份（防手滑） */
   var Z={list:[], loading:false, tab:'pending', showForm:false, mine:[], mineIds:[], seen:{}, inited:false,
     me:'', showFind:false, verAsk:null, _loginPhone:'', lastPull:0, err:false, _pending:null, editingId:null, prefill:null, forceNew:false,
-    rejAsk:null, delAsk:null, showProxy:false, moreAsk:null, showTrash:false, trash:[]};
+    rejAsk:null, delAsk:null, showProxy:false, moreAsk:null, showTrash:false, trash:[],
+    qcH:'', qcP:'', qcStep:'', qcPhone:'', _dupQc:'', _dupPhone:''};
 
   function $(id){ return document.getElementById(id); }
   function loadJSON(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
@@ -29867,7 +29892,7 @@ function m3ProgressOf(goals){
     return msgCloudPut(c,clean);
   }
   /* 新增一条登记 */
-  function addApply(data, proxy){
+  function addApply(data, proxy, qc){
     return cloudGet().then(function(list){
       var all=Array.isArray(list)?list:[];
       var by='';
@@ -29875,6 +29900,7 @@ function m3ProgressOf(goals){
       if(proxy && !by) by='总管理员';
       var rec={kind:KIND, id:'za'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),
         data:data, status:'pending', at:now(), reviewAt:'', history:[], by:by};
+      if(qc) rec.qc=String(qc);
       if(proxy) rec.src='管理员代录';
       all.push(rec);
       return cloudPutAll(all).then(function(){ return rec; });
@@ -30019,10 +30045,30 @@ function m3ProgressOf(goals){
   function loadMine(){ var a=loadJSON(KEY_MINE,[]); Z.mineIds=Array.isArray(a)?a:[]; }
   function saveMine(){ saveJSON(KEY_MINE,Z.mineIds); }
   function remember(id){ if(Z.mineIds.indexOf(id)<0){ Z.mineIds.push(id); if(Z.mineIds.length>60) Z.mineIds.shift(); saveMine(); } }
-  function loadMe(){ Z.me=ph(loadJSON(KEY_ME,'')); }
+  function loadMe(){
+    Z.me=ph(loadJSON(KEY_ME,''));
+    var q=loadJSON(KEY_QC,null);
+    Z.qcH=(q&&q.h)?String(q.h):''; Z.qcP=(q&&q.p)?phn(q.p):'';
+    if(Z.me && !(Z.qcH && Z.qcP===phn(Z.me))){ Z.me=''; }
+  }
   function saveMe(){ saveJSON(KEY_ME,Z.me); }
-  /* 判断某条登记是否属于"我"：本机 id 命中 或 手机号命中 */
+  function saveQc(p,h){ if(p&&h) saveJSON(KEY_QC,{p:phn(p),h:String(h)}); else { try{ localStorage.removeItem(KEY_QC); }catch(e){} } }
+  /* 查询码：4 位数字，和手机号一起做轻哈希后存在登记记录里（不存明文），挡住只输手机号的随手查询 */
+  function qcHash(phone,code){
+    var s='yqzb|'+phn(phone)+'|'+String(code||'');
+    var h=2166136261;
+    for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+    return ('0000000'+(h>>>0).toString(16)).slice(-8);
+  }
+  function trusted(){ return !!(Z.me && Z.qcH && Z.qcP===phn(Z.me)); }
+  function setLogin(phone,hash){
+    Z.me=phn(phone); Z.qcH=String(hash||''); Z.qcP=Z.qcH?Z.me:'';
+    saveMe(); saveQc(Z.me,Z.qcH);
+  }
+  function clearLogin(){ Z.me=''; Z.qcH=''; Z.qcP=''; Z.qcStep=''; Z.qcPhone=''; saveMe(); saveQc('',''); }
+  /* 判断某条登记是否属于"我"：本机已通过查询码、且 id 或手机号命中 */
   function isMine(x){
+    if(!trusted()) return false;
     if(Z.mineIds.indexOf(String(x.id))>=0) return true;
     var me=phn(Z.me);
     if(!me) return false;
@@ -30032,19 +30078,6 @@ function m3ProgressOf(goals){
   function myApplies(){
     return Z.list.filter(isMine)
       .sort(function(a,b){ return String(b.at||'').localeCompare(String(a.at||'')); });
-  }
-  /* 换手机找回：输入手机号 → 云端匹配 → 记住手机号 + 记住命中的 id */
-  function findByPhone(input){
-    var p=phn(input);
-    if(!p) return Promise.resolve({ok:false,msg:'请输入手机号'});
-    return pull().then(function(){
-      var hit=Z.list.filter(function(x){
-        var d=x.data||{}; return phn(d.phone)===p || phn(d.recvPhone)===p;
-      });
-      Z.me=p; saveMe();
-      hit.forEach(function(x){ remember(String(x.id)); });
-      return {ok:hit.length>0, count:hit.length, phone:p};
-    });
   }
   function loadSeen(){ var o=loadJSON(KEY_SEEN,{}); Z.seen=(o&&typeof o==='object')?o:{}; }
   function saveSeen(){ saveJSON(KEY_SEEN,Z.seen); }
@@ -30314,8 +30347,8 @@ function m3ProgressOf(goals){
       '</div>'+body+trashHTML()+'</div>';
   }
   function guestPanelHTML(){
-    var mine=myApplies();
-    var finding=(!Z.me)||(Z.showFind===true);
+    var mine=trusted()?myApplies():[];
+    var finding=(!trusted())||(Z.showFind===true);
     var mineHTML='';
     if(mine.length){
       mineHTML=mine.map(function(rec){
@@ -30336,18 +30369,30 @@ function m3ProgressOf(goals){
       '<button class="zba-submit" id="zbaOpenForm">'+(mine.length?'➕ 再登记一件周边（新增）':'✏️ 我要登记周边')+'</button>';
     var findBar='';
     if(finding){
-      findBar='<div class="zba-find zba-login">'+
-        '<div class="zba-find-hd">📱 '+(Z.me?'换一个手机号登录':'用手机号登录')+'</div>'+
-        '<div class="zba-find-row"><input id="zbaFindInput" inputmode="numeric" placeholder="输入你的手机号" value="">'+
-        '<button id="zbaFindDo">登录</button></div>'+
-        '<div class="zba-find-tip">登录后直接看到自己的全部周边登记（自己填的、阿飞帮忙录的都算）。只在本机记住登录，不会改动登记内容。</div>'+
-        (Z.verAsk?('<div class="zba-verbox">'+
-          '<div class="vb-t">⬆️ 不是最新版，请先更新</div>'+
-          '<div class="vb-s">当前版本 '+esc(Z.verAsk.cur||'')+'，线上最新 '+esc(Z.verAsk.remote||'')+'。更新到最新版后再登录，才能看到自己的最新登记。</div>'+
-          '<button type="button" class="vb-go" id="zbaVerDo">立即更新到最新版</button>'+
-          '<button type="button" class="vb-skip" id="zbaVerSkip">先不更新，直接登录</button></div>'):'')+
-        (Z.me?'<button class="zba-find-switch" id="zbaFindClose">取消，用回 '+esc(maskPh(Z.me))+'</button>':'')+
-      '</div>';
+      if(Z.qcStep && Z.qcPhone){
+        findBar='<div class="zba-find zba-login">'+
+          '<div class="zba-find-hd">🔒 '+(Z.qcStep==='set'?'第一次登录 · 设置查询码':'请输入查询码')+'</div>'+
+          '<div class="zba-find-tip">'+(Z.qcStep==='set'
+            ? '手机号 '+esc(maskPh(Z.qcPhone))+' 还没设查询码。请自设 4 位数字，以后查登记、改地址都要用；别人只输手机号看不到你的信息。'
+            : '手机号 '+esc(maskPh(Z.qcPhone))+' 已设过查询码，输入后才能看到自己的登记。')+'</div>'+
+          '<div class="zba-find-row"><input id="zbaQcInput" inputmode="numeric" maxlength="4" placeholder="4 位数字查询码" value="" autocomplete="off">'+
+          '<button id="zbaQcDo">'+(Z.qcStep==='set'?'设置并登录':'确认')+'</button></div>'+
+          '<button class="zba-find-switch" id="zbaQcBack">返回，换个手机号</button>'+
+        '</div>';
+      } else {
+        findBar='<div class="zba-find zba-login">'+
+          '<div class="zba-find-hd">📱 '+(Z.me?'换一个手机号登录':'用手机号登录')+'</div>'+
+          '<div class="zba-find-row"><input id="zbaFindInput" inputmode="numeric" maxlength="11" placeholder="输入你的手机号" value="">'+
+          '<button id="zbaFindDo">登录</button></div>'+
+          '<div class="zba-find-tip">用手机号 + 查询码登录，只看自己的登记（自己填的、阿飞帮忙录的都算）。只在本机记住，不会改动登记内容。</div>'+
+          (Z.verAsk?('<div class="zba-verbox">'+
+            '<div class="vb-t">⬆️ 不是最新版，请先更新</div>'+
+            '<div class="vb-s">当前版本 '+esc(Z.verAsk.cur||'')+'，线上最新 '+esc(Z.verAsk.remote||'')+'。更新到最新版后再登录，才能看到自己的最新登记。</div>'+
+            '<button type="button" class="vb-go" id="zbaVerDo">立即更新到最新版</button>'+
+            '<button type="button" class="vb-skip" id="zbaVerSkip">先不更新，直接登录</button></div>'):'')+
+          (Z.me?'<button class="zba-find-switch" id="zbaFindClose">取消，用回 '+esc(maskPh(Z.me))+'</button>':'')+
+        '</div>';
+      }
     } else {
       findBar='<div class="zba-whoami"><span>✅ 已登录 <b>'+esc(maskPh(Z.me))+'</b></span>'+
         '<span class="zba-whoami-btns"><button type="button" id="zbaFindOpen">换号</button><button type="button" id="zbaLogout">退出</button></span></div>';
@@ -30355,7 +30400,7 @@ function m3ProgressOf(goals){
     return '<div class="card zba-card">'+
       '<div class="zba-hd"><span class="zba-ico">📝</span><div><h3>我的周边登记</h3><p>自己填、自己改 · 阿飞核对</p></div>'+
         '<button class="zba-refresh" id="zbaRefresh">'+(Z.loading?'…':'↻ 刷新')+'</button></div>'+
-      '<p class="zba-note">收到的周边自己登记，不用再加微信发消息。地址/电话变了，直接在下面改，阿飞核对时能看到你改了什么。<b>用手机号登录就能看到自己的登记。</b></p>'+
+      '<p class="zba-note">收到的周边自己登记，不用再加微信发消息。地址/电话变了，直接在下面改，阿飞核对时能看到你改了什么。<b>用手机号 + 4 位查询码登录，就能看到自己的登记。</b></p>'+
       findBar+
       (mine.length?('<div class="zba-mylist">'+mineHTML+'</div>'):mineHTML)+
       '<div style="margin-top:12px">'+form+'</div></div>';
@@ -30365,7 +30410,8 @@ function m3ProgressOf(goals){
     var v=function(k){ return esc(p[k]||''); };
     return '<div class="zba-form">'+
       '<div class="zba-grid">'+
-        '<div class="field"><label>'+(proxy?'手机号（必填）':'手机号')+'</label><input id="zfa_phone" inputmode="numeric" placeholder="'+(proxy?'对方的手机号':'你的手机号')+'" value="'+v('phone')+'"></div>'+
+        '<div class="field"><label>'+(proxy?'手机号（必填）':'手机号')+'</label><input id="zfa_phone" inputmode="numeric" placeholder="'+(proxy?'对方的手机号':'你的手机号')+'" value="'+(v('phone')||esc(Z.me||''))+'"'+(proxy?'':' autocomplete="off"')+'></div>'+
+        (proxy?'':'<div class="field"><label>4 位查询码（自己设）</label><input id="zfa_qcode" inputmode="numeric" maxlength="4" placeholder="如 0929，查登记时要用" autocomplete="off"></div>')+
         '<div class="field"><label>姓名 / 称呼</label><input id="zfa_name" placeholder="如：小圆" value="'+v('name')+'"></div>'+
         '<div class="field"><label>抖音名</label><input id="zfa_douyin" placeholder="抖音昵称" value="'+v('douyin')+'"></div>'+
         '<div class="field"><label>抖音 ID</label><input id="zfa_douyinId" placeholder="抖音号" value="'+v('douyinId')+'"></div>'+
@@ -30379,6 +30425,7 @@ function m3ProgressOf(goals){
         '<div class="field full"><label>备注（选填）</label><input id="zfa_note" placeholder="如：这个月开的会员" value="'+v('note')+'"></div>'+
       '</div>'+
       '<div class="zba-formtip">'+(proxy?'这是<b>管理员代录</b>：以对方手机号为准，提交后单独进入「待核对」，对方刷新可见并可修改收件信息；不会覆盖任何已有记录。':'这是<b>新增一条周边登记</b>，会单独进入「待核对」，不会覆盖已核对过的记录。如果只是改地址/电话，请点上方那条的「修改收件信息」。')+'</div>'+
+      '<div class="field-hint" style="margin-top:6px">查询码是以后查/改自己登记的 4 位数字，请自己记牢；这个手机号已设过查询码的，请填原来的。</div>'+
       '<div id="zbaDupWarn"></div>'+
       '<button class="zba-submit" id="zbaSubmit">'+(proxy?'✅ 提交代录登记':'📤 提交新增登记')+'</button>'+
       (proxy?'<button type="button" class="zba-cancel-btn" id="zbaProxyCancel">取消</button>':'')+'</div>';
@@ -30497,7 +30544,7 @@ function m3ProgressOf(goals){
     var fOpen=$('zbaFindOpen'); if(fOpen) fOpen.onclick=function(){ Z.showFind=true; Z.verAsk=null; mount(); setTimeout(function(){ var i=$('zbaFindInput'); if(i) i.focus(); },60); };
     var fClose=$('zbaFindClose'); if(fClose) fClose.onclick=function(){ Z.showFind=false; Z.verAsk=null; mount(); };
     var lOut=$('zbaLogout'); if(lOut) lOut.onclick=function(){
-      Z.me=''; Z.mineIds=[]; saveMe(); saveMine();
+      Z.mineIds=[]; saveMine(); clearLogin();
       Z.showFind=false; Z.verAsk=null; Z.editingId=null; Z.showForm=false; mount();
       toast('已退出登录');
     };
@@ -30515,10 +30562,13 @@ function m3ProgressOf(goals){
     };
     var vSkip=$('zbaVerSkip'); if(vSkip) vSkip.onclick=function(){
       var p=Z._loginPhone||''; Z.verAsk=null; mount();
-      if(p){ var b=$('zbaFindDo'); if(b){ b.disabled=true; b.textContent='登录中…'; } loginWith(p).catch(function(){ if(b){ b.disabled=false; b.textContent='登录'; } toast('登录失败，请检查网络后重试'); }); }
+      if(p){ var b=$('zbaFindDo'); if(b){ b.disabled=true; b.textContent='登录中…'; } loginWith(p,'').then(handleLoginResult).catch(function(){ if(b){ b.disabled=false; b.textContent='登录'; } toast('登录失败，请检查网络后重试'); }); }
     };
     var fDo=$('zbaFindDo'); if(fDo) fDo.onclick=doFind;
     var fInput=$('zbaFindInput'); if(fInput) fInput.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); doFind(); } };
+    var qDo=$('zbaQcDo'); if(qDo) qDo.onclick=doQcSubmit;
+    var qIn=$('zbaQcInput'); if(qIn) qIn.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); doQcSubmit(); } };
+    var qBack=$('zbaQcBack'); if(qBack) qBack.onclick=function(){ Z.qcStep=''; Z.qcPhone=''; mount(); setTimeout(function(){ var i=$('zbaFindInput'); if(i){ try{ i.focus(); }catch(e){} } },60); };
     /* 子管理员权限可见性：禁止项不显示入口 */
     if(typeof RBAC!=='undefined' && Admin.isStaff()){
       if(!RBAC.allow('zbaAudit')){
@@ -30532,22 +30582,53 @@ function m3ProgressOf(goals){
       }
     }
   }
-  function loginWith(p){
-    return findByPhone(p).then(function(r){
-      Z.showFind=false; Z.verAsk=null; mount();
-      if(r.ok){
-        toast('登录成功，找到 '+r.count+' 条你的登记');
-        var box=document.querySelector('.zba-mylist');
-        if(box && box.scrollIntoView){ try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+  function handleLoginResult(r){
+    var btn=$('zbaFindDo'); if(btn){ btn.disabled=false; btn.textContent='登录'; }
+    if(!r) return;
+    if(r.bad){ toast(r.msg||'查询码不对，请再试一次'); mount(); return; }
+    if(r.need){ mount(); setTimeout(function(){ var i=$('zbaQcInput'); if(i){ try{ i.focus(); }catch(e){} } },80); return; }
+    Z.showFind=false; Z.qcStep=''; mount();
+    if(r.ok){
+      toast('登录成功，找到 '+r.count+' 条你的登记');
+      var box=document.querySelector('.zba-mylist');
+      if(box && box.scrollIntoView){ try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+    } else {
+      toast('已登录，这个手机号还没有登记，可在下面登记');
+    }
+  }
+  function loginWith(p, code){
+    var phone=phn(p);
+    if(!phone) return Promise.resolve({ok:false,bad:true,msg:'请输入手机号'});
+    return pull().then(function(){
+      var hits=Z.list.filter(function(x){
+        var d=x.data||{}; return phn(d.phone)===phone || phn(d.recvPhone)===phone;
+      });
+      var coded='';
+      hits.forEach(function(x){ if(!coded && x.qc) coded=String(x.qc); });
+      if(coded){
+        if(!code){ Z.qcPhone=phone; Z.qcStep='need'; return {ok:false,need:true}; }
+        if(qcHash(phone,code)!==coded){ return {ok:false,bad:true,msg:'查询码不对，请再试一次'}; }
       } else {
-        toast('已登录，这个手机号还没有登记，可在下面登记');
+        if(!code){ Z.qcPhone=phone; Z.qcStep='set'; return {ok:false,need:true}; }
+        if(!/^\d{4}$/.test(String(code))){ return {ok:false,bad:true,msg:'查询码要 4 位数字'}; }
+        coded=qcHash(phone,code);
       }
+      var needWrite=false;
+      hits.forEach(function(x){ if(String(x.qc||'')!==coded){ x.qc=coded; needWrite=true; } });
+      var save=needWrite?cloudPutAll(Z.list):Promise.resolve();
+      return save.then(function(){
+        Z.qcStep=''; Z.qcPhone='';
+        setLogin(phone, coded);
+        hits.forEach(function(x){ remember(String(x.id)); });
+        return {ok:hits.length>0, count:hits.length};
+      });
     });
   }
   function doFind(){
     var inp=$('zbaFindInput'), p=phn(inp?inp.value:'');
     if(!p){ toast('请输入手机号'); return; }
-    Z._loginPhone=p;
+    if(!/^1\d{10}$/.test(p)){ toast('请填写正确的 11 位手机号'); return; }
+    Z._loginPhone=p; Z.qcStep=''; Z.qcPhone='';
     var btn=$('zbaFindDo'); if(btn){ btn.disabled=true; btn.textContent='登录中…'; }
     Z.verAsk=null;
     latestVer().then(function(remote){
@@ -30561,11 +30642,20 @@ function m3ProgressOf(goals){
         return;
       }
       Z.verAsk=null;
-      return loginWith(p);
+      return loginWith(p,'').then(handleLoginResult);
     }).catch(function(){
       if(btn){ btn.disabled=false; btn.textContent='登录'; }
       toast('登录失败，请检查网络后重试');
     });
+  }
+  function doQcSubmit(){
+    var phone=Z.qcPhone||Z._loginPhone;
+    if(!phone) return;
+    var inp=$('zbaQcInput'), code=String(inp?inp.value:'').replace(/\D/g,'');
+    if(!/^\d{4}$/.test(code)){ toast(Z.qcStep==='set'?'请设置 4 位数字查询码':'请输入 4 位查询码'); return; }
+    var btn=$('zbaQcDo'); if(btn){ btn.disabled=true; btn.textContent='确认中…'; }
+    loginWith(phone, code).then(function(r){ if(btn){ btn.disabled=false; btn.textContent=Z.qcStep==='set'?'设置并登录':'确认'; } handleLoginResult(r); })
+      .catch(function(){ if(btn){ btn.disabled=false; btn.textContent='确认'; } toast('登录失败，请检查网络后重试'); });
   }
   function collectEdit(id){
     var data={};
@@ -30670,7 +30760,7 @@ function m3ProgressOf(goals){
     if(go) go.onclick=function(){
       var id=go.getAttribute('data-zba-goto'), inp=$('zfa_phone');
       var claim=phn(inp?inp.value:'')||phn((dup.data||{}).phone)||phn((dup.data||{}).recvPhone);
-      if(claim){ Z.me=claim; saveMe(); }          /* 认领：本机记住手机号，这条立刻出现在「我的登记」 */
+      if(claim){ if(Z._dupQc && phn(Z._dupPhone)===phn(claim)) setLogin(claim, Z._dupQc); else { Z.me=claim; saveMe(); } }  /* 认领：本机已验证查询码，这条立刻出现在「我的登记」 */
       remember(String(id));
       Z.showFind=false; Z.showForm=false; Z.editingId=String(id); Z.prefill=null; Z.forceNew=false; mount();
       var c=$('zbaMine-'+Z.editingId);
@@ -30686,15 +30776,30 @@ function m3ProgressOf(goals){
     if(!phone){ toast('请填手机号'); return; }
     var data={phone:phone, name:v('zfa_name'), douyin:v('zfa_douyin'), douyinId:v('zfa_douyinId'),
       recvPhone:ph(v('zfa_recvPhone')), recvAddr:v('zfa_recvAddr'), item:v('zfa_item')||'周边', note:v('zfa_note')};
+    var qc='';
+    if(!proxy){
+      var codeIn=String(v('zfa_qcode')||'').replace(/\D/g,'');
+      var existQc='';
+      Z.list.forEach(function(x){ if(!existQc && x.qc){ var dd=x.data||{}; if(phn(dd.phone)===phone || phn(dd.recvPhone)===phone) existQc=String(x.qc); } });
+      if(trusted() && phn(Z.me)===phone){ qc=Z.qcH; }
+      else if(existQc){
+        if(!/^\d{4}$/.test(codeIn) || qcHash(phone,codeIn)!==existQc){ toast('这个手机号已设过查询码，请填原来的 4 位查询码'); return; }
+        qc=existQc;
+      } else {
+        if(!/^\d{4}$/.test(codeIn)){ toast('请先自设 4 位数字查询码（查登记时要用）'); return; }
+        qc=qcHash(phone,codeIn);
+      }
+      Z._dupQc=qc; Z._dupPhone=phone;
+    }
     if(!force && !proxy){
       var dup=findDupForSubmit(data);
       if(dup){ showDupWarn(dup); return; }
     }
     var btn=$('zbaSubmit'); if(btn){ btn.disabled=true; btn.textContent='提交中…'; }
-    addApply(data, proxy).then(function(rec){
+    addApply(data, proxy, qc).then(function(rec){
       if(!proxy){
         try{ if(typeof RBAC!=='undefined') RBAC.notify('周边 · 代客新增登记'+(data.name?('：'+data.name):'')); }catch(e){}
-        if(phone){ Z.me=phone; saveMe(); }
+        if(phone){ setLogin(phone, qc); Z.qcStep=''; Z.qcPhone=''; }
         remember(String(rec.id));
       }
       if(proxy){ Z.showProxy=false; Z.tab='pending'; toast('已代录'+(data.name?('「'+data.name+'」'):'')+'，对方刷新可见，核对后入池'); }
@@ -30740,7 +30845,7 @@ function m3ProgressOf(goals){
       confirmed:Z.list.filter(function(x){return x.status==='confirmed' && !inReview(x);}).length,
       seen:JSON.parse(JSON.stringify(Z.seen)),
       list:Z.list.map(function(x){return {id:x.id,status:x.status,data:x.data,review:x.review||null,history:(x.history||[]).slice()};})}; },
-    findByPhone:function(p){ return findByPhone(p).then(function(r){ return {r:r,state:window.__ZBA_TEST__.state()}; }); },
+    loginWith:function(p,c){ return loginWith(p,c||'').then(function(r){ return {r:r,state:window.__ZBA_TEST__.state()}; }); },
     setMe:function(p){ Z.me=ph(p); saveMe(); return window.__ZBA_TEST__.state(); },
     clearMe:function(){ Z.me=''; saveMe(); return window.__ZBA_TEST__.state(); },
     clear:function(){ return cloudGet().then(function(all){ var keep=(all||[]).filter(function(x){return !(x&&x.kind===KIND);}); return cloudPutAll(keep).then(function(){ Z.list=[]; Z.mineIds=[]; Z.seen={}; Z.me=''; saveMine(); saveSeen(); saveMe(); return pull(); }); }); },
@@ -33969,7 +34074,7 @@ function renderStats(){
   _stView="visitor";
   var m=me();
   v.innerHTML=
-    pheroHTML(PIC_PARTY,"统计形象","MY RECORDS","统计","活动核验 · 仅自己可见")+
+    pheroHTML(PIC_PARTY,"统计形象","MY ACTIVITY","活动核验","只属于你的参与记录 · 仅自己可见")+
     (m? visitorHome(m) : enrollGate());
   bindVisitor();
   hydrateShots();
@@ -33990,7 +34095,7 @@ function enrollGate(){
 function regForm(){
   return '<div class="st-lock" style="padding:14px 6px 14px">'+
     '<h3>首次参与请先登记</h3>'+
-    '<p>填写抖音昵称、抖音号与手机号，用于查看你自己的审核结果。<br>信息仅用于本次活动核验，不会展示给其他访客。</p></div>'+
+    '<p>填写抖音昵称、抖音号与手机号，用于查看你自己的审核结果。<br>信息只用于本次活动核验与结果发放，不会展示给其他访客，也不会用于其他用途。</p></div>'+
     '<div class="st-field"><label>抖音昵称</label><input id="enNick" placeholder="如：小蝴蝶"></div>'+
     '<div class="st-row2">'+
       '<div class="st-field"><label>抖音号</label><input id="enDy" placeholder="抖音号"></div>'+
