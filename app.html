@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 11:05"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 11:26"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9664,7 +9664,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 11:05";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 11:26";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -25200,7 +25200,9 @@ function m3ProgressOf(goals){
     if(w<=0) return;
     var cols=st.cfg.cols;
     var t=Math.floor((w-(cols-1)*gap)/cols);
-    t=Math.max(24, Math.min(60, t));
+    /* 电脑端放宽上方块上限，棋盘跟着宽屏放大 */
+    var tCap = (window.matchMedia && window.matchMedia('(min-width:1024px) and (hover:hover)').matches) ? 96 : 60;
+    t=Math.max(24, Math.min(tCap, t));
     var stage=$('lkStage');
     if(stage){
       stage.style.setProperty('--lk-t', t+'px');
@@ -27053,7 +27055,9 @@ function m3ProgressOf(goals){
     cv.width = cw;
     cv.height = ch;
     if(JP.ctx) JP.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    JP.u = clamp(Math.min(w * 0.122, h * 0.115), 32, 58);
+    /* 电脑端放宽单位上限，场地加宽后方块同步放大 */
+    var uCap = (window.matchMedia && window.matchMedia('(min-width:1024px) and (hover:hover)').matches) ? 76 : 58;
+    JP.u = clamp(Math.min(w * 0.122, h * 0.115), 32, uCap);
   }
 
   /* ---------- 绘制辅助 ---------- */
@@ -38619,21 +38623,180 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   /* 4. 周边：内容少的页面整体垂直居中，上下留白对称 */
   body:has(#zbaHost) #view{align-content:center;min-height:calc(100vh - 150px)}
 
-  /* 5. 全屏游戏：消消乐收成居中卡片，棋盘放大；合成/翻翻乐加花笺装帧 */
+  /* 5. 全屏游戏：电脑端按桌面尺寸排布（内容纵向居中，超屏可滚动） */
+  body.lk-full #view{display:flex;flex-direction:column}
+  body.lk-full #view > .link-stage,
+  body.lk-full #view > .wheel-stage,
+  body.lk-full #view > .board-stage,
+  body.lk-full #view > .mg-stage,
+  body.lk-full #view > .mm-stage,
+  body.lk-full #view > .jp-stage,
+  body.lk-full #view > .bmd-wrap,
+  body.lk-full #view > .card{margin-top:auto;margin-bottom:auto}
+  body.lk-full #view > .mg-stage,
+  body.lk-full #view > .mm-stage,
+  body.lk-full #view > .jp-stage,
+  body.lk-full #view > .bmd-wrap{width:100%}
+
+  /* 5.1 消消乐：左棋盘 + 右侧花笺控制台 */
   body.lk-full .link-stage{
     top:26px;bottom:26px;left:50%;right:auto;
     width:min(680px,calc(100vw - 56px));height:auto;transform:translateX(-50%);
     border-radius:30px;border:1px solid var(--line);
     box-shadow:0 40px 90px -50px rgba(92,66,138,.55);
-    padding:20px 26px 22px;--lk-t:56px;
+    padding:20px 26px 22px;
   }
-  body.lk-full #mgStage,
-  body.lk-full #mmStage{
-    border-radius:28px;
-    box-shadow:0 0 0 1px var(--line),0 0 0 8px rgba(255,255,255,.42),0 36px 70px -46px rgba(92,66,138,.45);
+  body.lk-full .link-stage:has(.lk-solo){
+    top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;flex-wrap:wrap;align-items:flex-start;align-content:center;
+    justify-content:center;column-gap:40px;row-gap:14px;
+    width:min(972px,calc(100vw - 80px));height:664px;padding:30px 40px;
   }
+  body.lk-full .link-stage:has(.lk-lobby){
+    top:50%;bottom:auto;height:auto;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;justify-content:center;padding:44px 28px 46px;
+  }
+  body.lk-full .link-stage:has(.lk-lobby) .lk-top{padding:0 14px}
+  body.lk-full .link-stage:has(.lk-solo) #lkBody,
+  body.lk-full .link-stage:has(.lk-solo) .lk-solo{display:contents}
+  body.lk-full .link-stage:has(.lk-solo) .lk-boardwrap{
+    order:1;flex:none;width:min(560px,calc(100vw - 500px));margin:0;padding:14px 10px;border-radius:26px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-top{order:2;flex:none;width:292px;flex-direction:column;align-items:stretch;gap:10px;padding:0}
+  body.lk-full .link-stage:has(.lk-solo) .lk-modes{display:grid;grid-template-columns:1fr 1fr}
+  body.lk-full .link-stage:has(.lk-solo) .lk-mode{font-size:13.5px;padding:9px 0;letter-spacing:1.6px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-topright{width:100%;justify-content:space-between}
+  body.lk-full .link-stage:has(.lk-solo) .lk-rankbtn{
+    position:static;height:34px;padding:0 13px 0 10px;font-size:12px;border-radius:999px;box-shadow:none;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  body.lk-full .link-stage:has(.lk-solo) .lk-bar{
+    order:3;flex:none;width:292px;margin:0;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);
+    box-shadow:0 14px 30px -26px rgba(92,66,138,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+  body.lk-full .link-stage:has(.lk-solo) .lk-lv,
+  body.lk-full .link-stage:has(.lk-solo) .lk-mv,
+  body.lk-full .link-stage:has(.lk-solo) .lk-score{font-size:13px;letter-spacing:.6px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-lv b,
+  body.lk-full .link-stage:has(.lk-solo) .lk-mv b{font-size:24px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-goals{order:4;flex:none;width:292px;justify-content:flex-start;padding:0 2px;min-height:0}
+  body.lk-full .link-stage:has(.lk-solo) .lk-goal{height:40px;padding:3px 13px 3px 3px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-goal-av,
+  body.lk-full .link-stage:has(.lk-solo) .lk-gicon{width:32px;height:32px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-goal b{font-size:15px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-acts{order:5;flex:none;width:292px;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:0}
+  body.lk-full .link-stage:has(.lk-solo) .lk-act{height:48px;width:100%;justify-content:center;font-size:14.5px;border-radius:15px;gap:8px}
+  body.lk-full .link-stage:has(.lk-solo) .lk-act svg{width:18px;height:18px}
+
+  /* 5.2 合成小阿飞：左画布 + 右侧信息栏 */
+  body.lk-full .mg-stage{
+    --mg-h:min(760px,calc(100vh - 140px));
+    display:flex;flex-direction:column;flex-wrap:wrap;align-items:flex-start;align-content:center;
+    justify-content:center;column-gap:48px;row-gap:18px;
+    height:var(--mg-h);max-width:980px;padding:0;
+  }
+  body.lk-full .mg-stage .mg-wrap{order:1;flex:none;height:100%;width:calc(var(--mg-h) * 0.6923);margin:0;border-radius:24px}
+  body.lk-full .mg-stage .mg-canvas{height:100%;width:100%}
+  body.lk-full .mg-stage .mg-top{order:2;flex:none;width:300px;flex-direction:column;align-items:flex-start;gap:14px;margin:0}
+  body.lk-full .mg-stage .mg-head h3{font-size:22px;letter-spacing:1px}
+  body.lk-full .mg-stage .mg-head p{font-size:11.5px}
+  body.lk-full .mg-stage .mg-emoji{width:50px;height:50px;font-size:27px;border-radius:16px}
+  body.lk-full .mg-stage .mg-ico{height:38px;min-width:38px;border-radius:12px}
+  body.lk-full .mg-stage .mg-hud{order:3;flex:none;width:300px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  body.lk-full .mg-stage .mg-stat{min-height:68px;border-radius:15px}
+  body.lk-full .mg-stage .mg-stat.next{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:12px;min-height:56px}
+  body.lk-full .mg-stage .mg-stat.next em{flex:none}
+  body.lk-full .mg-stage .mg-stat b{font-size:20px}
+  body.lk-full .mg-stage .mg-tip{order:4;flex:none;width:300px;margin:0;text-align:left;font-size:11.5px;line-height:1.8}
+  body.lk-full .mg-stage .mg-chain{order:5;flex:none;width:300px;margin:0;justify-content:flex-start;font-size:10.5px}
+  body.lk-full .mg-stage .mg-over-in{max-width:344px;padding:26px 24px 20px;border-radius:24px}
+  body.lk-full .mg-stage .mg-over-in h4{font-size:21px}
+  body.lk-full .mg-stage .mg-over-btns button{height:44px;font-size:14px}
+
+  /* 5.3 阿飞翻翻乐：左牌阵 + 右侧面板 */
+  body.lk-full .mm-stage{
+    --mm-h:min(624px,calc(100vh - 180px));
+    display:flex;flex-direction:column;flex-wrap:wrap;align-items:flex-start;align-content:center;
+    justify-content:center;column-gap:48px;row-gap:14px;height:max(var(--mm-h),420px);max-width:1000px;padding:0;
+  }
+  body.lk-full .mm-stage .mm-board{order:1;flex:none;margin:0;gap:10px;grid-auto-rows:1fr;height:100%}
+  body.lk-full .mm-stage .mm-board.c4{width:560px}
+  body.lk-full .mm-stage .mm-board.c5{width:678px}
+  body.lk-full .mm-stage:has(.mm-board.c4):not(:has(.mm-card:nth-child(13))){--mm-h:480px}
+  body.lk-full .mm-stage .mm-card{aspect-ratio:auto;height:100%}
+  body.lk-full .mm-stage .mm-face{border-radius:16px}
+  body.lk-full .mm-stage .mm-mark{font-size:34px}
+  body.lk-full .mm-stage .mm-no{font-size:10px}
+  body.lk-full .mm-stage .mm-top{order:2;flex:none;width:300px;flex-direction:column;align-items:flex-start;gap:14px;margin:0}
+  body.lk-full .mm-stage .mm-head h3{font-size:22px;letter-spacing:1px}
+  body.lk-full .mm-stage .mm-head p{font-size:11.5px}
+  body.lk-full .mm-stage .mm-emoji{width:50px;height:50px;font-size:28px;border-radius:16px}
+  body.lk-full .mm-stage .mm-ico{height:38px;min-width:38px;border-radius:12px}
+  body.lk-full .mm-stage .mm-diffs{order:3;flex:none;width:300px;margin:0;padding:5px;border-radius:16px}
+  body.lk-full .mm-stage .mm-diff{height:38px;font-size:12px}
+  body.lk-full .mm-stage .mm-stats{order:4;flex:none;width:300px;margin:0}
+  body.lk-full .mm-stage .mm-stat{padding:12px 6px;border-radius:15px}
+  body.lk-full .mm-stage .mm-stat b{font-size:20px}
+  body.lk-full .mm-stage .mm-tip{order:5;flex:none;width:300px;margin:0;text-align:left;font-size:11px;line-height:1.75}
+
+  /* 5.4 跳一跳：加宽场地 */
+  body.lk-full .jp-top{max-width:900px}
+  body.lk-full .jp-arena{max-width:900px;height:clamp(430px,58vh,620px);border-radius:30px}
+  body.lk-full .jp-sc b{font-size:28px}
+  body.lk-full .jp-tip{font-size:12px;letter-spacing:1.2px;padding:9px 18px}
+
+  /* 5.5 蝴蝶园 / 掷骰：按视口等比放大棋盘与托盘 */
+  body.lk-full #view > .board-stage{max-width:min(960px,calc(100vw - 90px))}
+  body.lk-full .garden-stage,
+  body.lk-full .dice-head,
+  body.lk-full .dice-tray,
+  body.lk-full .board-cta,
+  body.lk-full .board-minor{max-width:min(900px,calc((100vh - 410px) * 1.3333))}
+  body.lk-full .dice-head{padding:0 4px;margin:0 0 10px}
+  body.lk-full .dh-l{font-size:10px;letter-spacing:3px;gap:9px}
+  body.lk-full .dh-r{font-size:11px}
+  body.lk-full .dh-r b{font-size:14px}
+  body.lk-full .dice-tray{min-height:66px;padding:9px 24px;gap:16px;border-radius:22px;margin-top:12px;justify-content:center}
+  body.lk-full .dice-tray .dt-info{flex:0 1 auto;min-width:180px}
+  body.lk-full .bd-die{width:48px;height:48px;border-radius:14px;padding:7px}
+  body.lk-full .bd-die i{width:6.6px;height:6.6px}
+  body.lk-full .dt-tip{font-size:11.5px;letter-spacing:1px}
+  body.lk-full .bd-song{font-size:20px}
+  body.lk-full .bd-song.muted{font-size:13px}
+  body.lk-full .board-cta{margin-top:12px}
+  body.lk-full .board-go{height:50px;font-size:15.5px}
+  body.lk-full .board-minor{font-size:12px;margin-top:6px}
+  body.lk-full .bd-modes{padding:4px;margin:0 0 12px}
+  body.lk-full .bd-mode{font-size:13px;padding:8px 22px}
+
+  /* 5.6 数字炸弹：电脑端排成 20×5 的宽键盘 */
+  body.lk-full #view > .bmd-wrap{max-width:min(1180px,calc(100vw - 100px))}
+  body.lk-full #view > .bmd-wrap .bomb-wrap{max-width:100%}
+  body.lk-full #view > .bmd-wrap .bomb-stage{padding:26px 26px 24px;border-radius:32px;--bmb-gap:6px}
+  body.lk-full #view > .bmd-wrap .bmb-board,
+  body.lk-full #view > .bmd-wrap .bmd-board{--bmb-gap:6px;padding:0}
+  body.lk-full #view > .bmd-wrap .bmb-tile,
+  body.lk-full #view > .bmd-wrap .bmd-tile{flex:0 0 calc((100% - 19 * var(--bmb-gap)) / 20);font-size:17px;border-radius:12px}
+  body.lk-full #view > .bmd-wrap .bmb-readout{padding:0 4px 14px}
+  body.lk-full #view > .bmd-wrap .bmd-top{padding:0 4px}
+  body.lk-full #view > .bmd-wrap .bmd-meta{font-size:12px}
+  body.lk-full #view > .bmd-wrap .bmd-mode{font-size:13px;padding:7px 20px}
+  body.lk-full #view > .bmd-wrap .bmd-wrap .bomb-stage.booming{min-height:440px}
+
+  /* 5.7 幸运转盘：大转盘居左，结果与按钮居右，管理卡同宽 */
+  body.lk-full #view > .wheel-stage{max-width:min(920px,calc(100vw - 90px))}
+  body.lk-full #view > .card{width:100%;max-width:min(920px,calc(100vw - 90px))}
+  body.lk-full .wy-toolbar{margin:0 4px 14px}
+  body.lk-full .wy-stage{
+    display:grid;grid-template-columns:342px 320px;grid-template-rows:auto auto;align-content:center;
+    justify-content:center;align-items:center;column-gap:44px;padding:26px 44px 34px;min-height:464px;
+  }
+  body.lk-full .wy-stage > .pk-kicker{grid-column:1;grid-row:1;align-self:end;margin:0 0 6px}
+  body.lk-full .wy-wheel{grid-column:1;grid-row:2;justify-self:center;margin:76px auto 42px;transform:scale(1.24);transform-origin:50% 50%}
+  body.lk-full .wy-result{grid-column:2;grid-row:1 / span 2;align-self:center;margin:0;min-height:0;text-align:center;transform:translateY(-58px)}
+  body.lk-full .wy-actions{grid-column:2;grid-row:1 / span 2;align-self:center;justify-content:center;margin:0;transform:translateY(52px)}
+  body.lk-full .wy-spin{min-width:236px;height:54px;font-size:14.5px}
 
   /* ===== 电脑端播放器：花笺唱机卡（替换 108px 小浮标） ===== */
+  /* 趣玩大厅整页是选游戏卡片，浮窗会压住右下卡片，进游戏后又会隐藏，这里一并收起 */
+  body:has(.gl-lobby) .bgm-desk{display:none!important}
   body:not(.is-home):not(.lk-full):not(.dhyj-on) .bgm-float{display:none!important}
   body:not(.is-home) .bgm-bar,body:not(.is-home) .bgm-pebble{display:none!important}
   .bgm-desk{display:none}
