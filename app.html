@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 16:55"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 17:08"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -7619,111 +7619,115 @@ body:has(.top-more-wrap.open) #bgmFloat,
 body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
 </style>
 <style id="ds-css">
-/* ===== 花墙页底部 · 阿飞每日藏笺（每日换色与版式） ===== */
-.ds-host{position:relative;z-index:2;width:100%;max-width:360px;margin:26px auto 10px}
+/* ===== 花墙页顶部 · 阿飞每日一签（浪漫请柬版） ===== */
+.ds-host{position:relative;z-index:2;width:100%;max-width:760px;margin:0 auto 16px}
 .ds-host:empty{display:none}
-.ds-paper{position:relative;border-radius:16px;padding:13px 14px 11px;color:var(--ds-ink,#5B4738);overflow:hidden;
-  background:radial-gradient(var(--ds-dot,rgba(169,136,92,.09)) .65px,transparent .65px) 0 0/8px 8px,
-    linear-gradient(155deg,var(--ds-p1,#FFFDF9) 0%,var(--ds-p2,#F7EFE1) 100%);
+.ds-paper{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px 17px;color:var(--ds-ink,#5B4738);
+  background:
+    radial-gradient(96% 82% at 100% 0%,var(--ds-blush,rgba(240,214,198,.55)) 0%,transparent 64%),
+    radial-gradient(82% 72% at 0% 100%,rgba(255,255,255,.86),transparent 58%),
+    linear-gradient(152deg,var(--ds-p1,#FFFDF9) 0%,var(--ds-p2,#F7EFE1) 100%);
   border:1px solid var(--ds-line,rgba(186,153,106,.55));
-  box-shadow:0 16px 36px -26px rgba(64,44,28,.5),inset 0 1px 0 rgba(255,255,255,.95)}
-.ds-paper::before{content:"";position:absolute;inset:4px;border-radius:12px;
-  border:1px solid var(--ds-line2,rgba(186,153,106,.28));pointer-events:none}
-.ds-corner{position:absolute;width:11px;height:11px;pointer-events:none;z-index:3;border-color:var(--ds-corner,rgba(169,136,92,.72));border-style:solid;border-width:0}
-.ds-corner.tl{left:7px;top:7px;border-left-width:1.2px;border-top-width:1.2px;border-radius:3px 0 0 0}
-.ds-corner.tr{right:7px;top:7px;border-right-width:1.2px;border-top-width:1.2px;border-radius:0 3px 0 0}
-.ds-corner.bl{left:7px;bottom:7px;border-left-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 0 3px}
-.ds-corner.br{right:7px;bottom:7px;border-right-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 3px 0}
-.ds-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:10px}
-.ds-head i{position:relative;display:block;flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.55)))}
-.ds-head i::after{content:"";position:absolute;right:0;top:-2.5px;width:5px;height:5px;transform:rotate(45deg);
-  background:var(--ds-gold,#A57C4B);opacity:.52}
+  box-shadow:0 30px 60px -44px rgba(64,44,28,.58),inset 0 1px 0 rgba(255,255,255,.95)}
+.ds-paper::before{content:"";position:absolute;inset:7px;border-radius:18px;z-index:1;pointer-events:none;
+  border:1px solid var(--ds-line2,rgba(186,153,106,.28))}
+.ds-paper::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(var(--ds-dot,rgba(169,136,92,.09)) .65px,transparent .65px) 0 0/9px 9px}
+.ds-corner{position:absolute;width:13px;height:13px;pointer-events:none;z-index:3;border-color:var(--ds-corner,rgba(169,136,92,.72));border-style:solid;border-width:0}
+.ds-corner.tl{left:9px;top:9px;border-left-width:1.2px;border-top-width:1.2px;border-radius:4px 0 0 0}
+.ds-corner.tr{right:9px;top:9px;border-right-width:1.2px;border-top-width:1.2px;border-radius:0 4px 0 0}
+.ds-corner.bl{left:9px;bottom:9px;border-left-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 0 4px}
+.ds-corner.br{right:9px;bottom:9px;border-right-width:1.2px;border-bottom-width:1.2px;border-radius:0 0 4px 0}
+.ds-bfly{position:absolute;z-index:2;right:8px;top:6px;width:50px;height:38px;opacity:.62;pointer-events:none;
+  animation:dsFloat 7.5s ease-in-out infinite;filter:drop-shadow(0 5px 8px rgba(140,100,70,.12))}
+@keyframes dsFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.ds-bfly{animation:none}}
+.ds-notes{position:absolute;z-index:1;right:-14px;bottom:28px;width:168px;height:84px;opacity:.34;pointer-events:none}
+.ds-head{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 38px}
+.ds-head i{display:block;flex:1;max-width:96px;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.55)))}
 .ds-head i:last-child{background:linear-gradient(270deg,transparent,var(--ds-line,rgba(186,153,106,.55)))}
-.ds-head i:last-child::after{right:auto;left:0}
-.ds-head-tx{display:inline-flex;align-items:center;gap:5px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;font-weight:700;
-  letter-spacing:2.4px;text-indent:2.4px;color:var(--ds-gold,#A57C4B);white-space:nowrap}
-.ds-head-mark{display:block;width:19px;height:19px;flex:0 0 auto}
-.ds-date-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:82px}
+.ds-head-cn{flex:0 0 auto;font-family:"Noto Serif SC","Songti SC",serif;font-size:11.5px;font-weight:700;
+  letter-spacing:3px;text-indent:3px;color:var(--ds-gold,#A57C4B);white-space:nowrap}
+.ds-head-cn em{font-style:normal;font-family:Georgia,serif;margin:0 2px;opacity:.8}
+.ds-main{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin-top:13px}
+.ds-left{min-width:0;display:flex;flex-direction:column;gap:9px}
+.ds-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ds-date{display:flex;align-items:flex-end;gap:11px;min-width:0}
-.ds-day{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:56px;font-weight:700;
-  line-height:.86;letter-spacing:-2px;color:var(--ds-day,#6B4A34)}
-.ds-md{display:flex;flex-direction:column;gap:3px;padding-bottom:3px}
-.ds-year{font-family:"Playfair Display",Georgia,serif;font-size:15px;font-weight:700;letter-spacing:2.2px;color:var(--ds-gold,#A57C4B);line-height:1}
-.ds-mon{font-family:"Noto Serif SC","Songti SC",serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--ds-ink,#5B4738);line-height:1.1}
-.ds-emblem{position:relative;flex:0 0 auto;width:96px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ds-motif{display:block;width:88px;height:64px}
-.ds-deco{display:block;width:60px;height:12px;margin-top:1px;opacity:.85}
-.ds-almanac{position:relative;z-index:2;margin-top:7px;padding-top:7px;text-align:center;
-  border-top:1px solid var(--ds-line2,rgba(186,153,106,.22));font-family:"Noto Serif SC","Songti SC",serif;
-  font-size:10.5px;font-weight:600;letter-spacing:.9px;color:var(--ds-gold,#A57C4B)}
-.ds-almanac b{font-weight:700;color:var(--ds-day,#8E6A42)}
-.ds-quote{position:relative;z-index:2;margin-top:9px;padding:20px 16px 18px;border-radius:11px;
-  background:rgba(255,255,255,.86);border:1px solid var(--ds-qline,rgba(186,153,106,.26));
-  box-shadow:0 6px 18px -16px rgba(80,60,40,.4);text-align:center;box-sizing:border-box}
-.ds-quote-mark{display:block;width:20px;height:12px;margin:0 auto 7px;opacity:.55}
-.ds-quote p{margin:0;font-family:"Noto Serif SC","Songti SC",serif;font-size:16px;font-weight:600;
-  line-height:1.95;letter-spacing:1px;color:var(--ds-qink,#4E3C30);white-space:pre-line}
-.ds-quote-rule{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;max-width:140px}
-.ds-quote-rule::before,.ds-quote-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
-.ds-quote-rule::after{background:linear-gradient(270deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
-.ds-quote-rule em{font-style:normal;font-size:9px;color:var(--ds-gold,#B9925A);letter-spacing:0}
-.ds-signoff{position:relative;z-index:2;margin-top:9px;padding-right:30px;text-align:center;white-space:nowrap;
-  font-family:Georgia,"Times New Roman",serif;font-size:9px;font-weight:700;
-  letter-spacing:1.4px;text-indent:1.4px;color:var(--ds-gold,#A57C4B)}
-.ds-seal{position:absolute;z-index:3;right:15px;bottom:11px;width:27px;height:27px;border-radius:4px;
-  display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;
-  font-size:13px;font-weight:800;color:var(--ds-seal,#B0574A);border:1.4px solid var(--ds-sealb,#B0574A);
-  transform:rotate(-7deg);opacity:.82;box-shadow:inset 0 0 0 2px rgba(176,87,74,.1)}
-.ds-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
-.ds-streak{font-size:10.5px;letter-spacing:.4px;color:#8A7156;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.ds-day{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:64px;font-weight:700;
+  line-height:.82;letter-spacing:-2px;color:var(--ds-day,#6B4A34)}
+.ds-md{display:flex;flex-direction:column;gap:4px;padding-bottom:5px}
+.ds-year{font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:700;letter-spacing:2.4px;color:var(--ds-gold,#A57C4B);line-height:1}
+.ds-mon{font-family:"Noto Serif SC","Songti SC",serif;font-size:14px;font-weight:700;letter-spacing:2.2px;color:var(--ds-ink,#5B4738);line-height:1.1}
+.ds-emblem{flex:0 0 auto;width:100px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ds-motif{display:block;width:98px;height:74px}
+.ds-deco{display:block;width:52px;height:11px;margin-top:-2px;opacity:.85}
+.ds-almanac{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;padding-top:9px;border-top:1px solid var(--ds-line2,rgba(186,153,106,.26));
+  font-family:"Noto Serif SC","Songti SC",serif;font-size:10.5px;font-weight:600;letter-spacing:1px;color:var(--ds-gold,#A57C4B)}
+.ds-almanac b{font-weight:700;color:var(--ds-day,#6B4A34)}
+.ds-almanac span+span::before{content:"·";margin-right:8px;opacity:.55}
+.ds-quote{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;
+  padding:18px 16px 14px;border-radius:16px;text-align:center;
+  background:rgba(255,255,255,.6);border:1px solid var(--ds-qline,rgba(186,153,106,.26));
+  box-shadow:0 12px 28px -26px rgba(80,60,40,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+.ds-quote-mark{display:block;width:22px;height:13px;margin:0 auto 5px;opacity:.55}
+.ds-quote p{margin:0;font-family:"Noto Serif SC","Songti SC",serif;font-size:17.5px;font-weight:600;
+  line-height:1.95;letter-spacing:1.1px;color:var(--ds-qink,#4E3C30);white-space:pre-line}
+.ds-rule{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;max-width:146px;width:100%}
+.ds-rule::before,.ds-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
+.ds-rule::after{background:linear-gradient(270deg,transparent,var(--ds-line,rgba(186,153,106,.6)))}
+.ds-rule em{font-style:normal;font-size:9px;color:var(--ds-gold,#B9925A);letter-spacing:0}
+.ds-signoff{margin-top:6px;font-family:Georgia,"Times New Roman",serif;font-size:9px;font-weight:700;
+  letter-spacing:1.7px;text-indent:1.7px;color:var(--ds-gold,#A57C4B);opacity:.95}
+.ds-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:0 42px 0 2px}
+.ds-streak{font-size:10.5px;letter-spacing:.5px;color:#8A7156;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .ds-streak::before{content:"";width:5px;height:5px;border-radius:50%;background:#C4A77C;box-shadow:0 0 0 3px rgba(196,167,124,.2)}
 .ds-streak b{color:#B0574A;font-weight:800;font-size:12px}
-.ds-save{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 13px;border-radius:999px;
+.ds-save{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 14px;border-radius:999px;
   border:1px solid var(--ds-line,rgba(186,153,106,.7));background:linear-gradient(140deg,#FFFDF8,#F8F0E2);
-  color:#7A5738;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;
-  box-shadow:0 4px 10px -8px rgba(80,60,40,.5)}
+  color:#7A5738;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.6px;cursor:pointer;
+  box-shadow:0 5px 12px -9px rgba(80,60,40,.55),inset 0 1px 0 rgba(255,255,255,.9)}
 .ds-save svg{width:12px;height:12px;flex:0 0 auto}
 .ds-save:active{transform:scale(.96)}
 .ds-save:disabled{opacity:.6}
-
-/* ---- 每日版式变体：同骨架下的五种排布 ---- */
-/* L1 居中典雅 */
-.ds-paper.ds-l1 .ds-date-row{justify-content:center;gap:10px}
-.ds-paper.ds-l1 .ds-date{align-items:center;flex-direction:row-reverse;gap:9px}
-.ds-paper.ds-l1 .ds-md{align-items:flex-start;padding-bottom:0}
-.ds-paper.ds-l1 .ds-day{font-size:50px}
-.ds-paper.ds-l1 .ds-emblem{width:76px;height:62px;margin-left:4px}
-.ds-paper.ds-l1 .ds-motif{width:70px;height:52px}
-.ds-paper.ds-l1 .ds-seal{left:15px;right:auto;bottom:11px}
-.ds-paper.ds-l1 .ds-signoff{padding:0 24px}
-.ds-paper.ds-l1 .ds-quote{border-radius:16px}
-/* L2 竖排书卷 */
-.ds-paper.ds-l2 .ds-date-row{min-height:84px}
-.ds-paper.ds-l2 .ds-date{flex-direction:column-reverse;align-items:center;gap:4px}
-.ds-paper.ds-l2 .ds-md{flex-direction:row;gap:7px;align-items:center;padding:0}
-.ds-paper.ds-l2 .ds-year{font-size:13px}.ds-paper.ds-l2 .ds-mon{font-size:13px}
-.ds-paper.ds-l2 .ds-day{font-size:52px;line-height:1}
-.ds-paper.ds-l2 .ds-emblem{width:84px;height:72px;align-self:flex-end}
-.ds-paper.ds-l2 .ds-motif{width:78px;height:58px}
-.ds-paper.ds-l2 .ds-seal{right:15px;left:auto;top:auto;bottom:11px}
-.ds-paper.ds-l2 .ds-almanac{letter-spacing:1.3px}
-/* L3 疏朗留白 */
-.ds-paper.ds-l3{padding:16px 16px 13px}
-.ds-paper.ds-l3 .ds-day{font-size:52px}
-.ds-paper.ds-l3 .ds-emblem{width:72px;height:60px}
-.ds-paper.ds-l3 .ds-motif{width:66px;height:48px}
-.ds-paper.ds-l3 .ds-quote{padding:24px 20px 22px;border-radius:14px;margin-top:12px}
-.ds-paper.ds-l3 .ds-quote p{letter-spacing:1.4px;line-height:2.05}
-.ds-paper.ds-l3 .ds-almanac{margin-top:9px;padding-top:9px}
-/* L4 笺头框 */
-.ds-paper.ds-l4 .ds-date-row{border:1px solid var(--ds-line2,rgba(186,153,106,.3));border-radius:10px;
-  padding:6px 12px;min-height:80px;background:rgba(255,255,255,.42)}
-.ds-paper.ds-l4 .ds-day{font-size:48px}
-.ds-paper.ds-l4 .ds-emblem{width:78px;height:62px}
-.ds-paper.ds-l4 .ds-motif{width:72px;height:52px}
-.ds-paper.ds-l4 .ds-seal{right:15px;left:auto;top:auto;bottom:11px}
-.ds-paper.ds-l4 .ds-signoff{padding-right:30px}
-
+.ds-seal{position:absolute;z-index:4;right:17px;bottom:14px;width:30px;height:30px;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;
+  font-size:14px;font-weight:800;color:var(--ds-seal,#B0574A);border:1.4px solid var(--ds-sealb,#B0574A);
+  transform:rotate(-7deg);opacity:.85;box-shadow:inset 0 0 0 2px rgba(176,87,74,.1)}
+@media(min-width:700px){
+  .ds-paper{padding:25px 30px 20px;border-radius:28px}
+  .ds-paper::before{inset:9px;border-radius:21px}
+  .ds-bfly{right:18px;top:10px;width:62px;height:47px;opacity:.7}
+  .ds-notes{right:2px;bottom:34px;width:210px;height:105px;opacity:.38}
+  .ds-head{gap:14px}
+  .ds-head i{max-width:150px}
+  .ds-head-cn{font-size:12px;letter-spacing:3.6px;text-indent:3.6px}
+  .ds-main{grid-template-columns:276px minmax(0,1fr);gap:26px;align-items:stretch;margin-top:15px}
+  .ds-left{padding-right:22px;border-right:1px solid var(--ds-line2,rgba(186,153,106,.28));justify-content:center;gap:12px}
+  .ds-top{gap:8px}
+  .ds-day{font-size:66px}
+  .ds-emblem{width:92px;height:72px}
+  .ds-motif{width:90px;height:68px}
+  .ds-almanac{gap:0 7px;font-size:10.5px;letter-spacing:.8px;white-space:nowrap}
+  .ds-almanac span+span::before{margin-right:7px}
+  .ds-quote{min-height:186px;padding:24px 28px 20px;border-radius:18px}
+  .ds-quote p{font-size:20px;line-height:2.05;letter-spacing:1.3px}
+  .ds-rule{margin-top:13px;max-width:170px}
+  .ds-signoff{font-size:9.5px;margin-top:8px}
+  .ds-foot{margin-top:13px;padding-right:46px}
+  .ds-seal{width:32px;height:32px;font-size:15px;right:20px;bottom:16px}
+}
+@media(max-height:720px) and (max-width:699px){
+  .ds-host{margin-bottom:12px}
+  .ds-paper{padding:18px 16px 14px;border-radius:21px}
+  .ds-day{font-size:56px}
+  .ds-emblem{width:88px;height:68px}
+  .ds-motif{width:86px;height:64px}
+  .ds-main{gap:10px;margin-top:10px}
+  .ds-quote{padding:14px 13px 12px}
+  .ds-quote p{font-size:16px;line-height:1.85}
+  .ds-rule{margin-top:8px}
+  .ds-save{height:29px;padding:0 12px}
+}
 .ds-preview{position:fixed;inset:0;z-index:9200;display:none;align-items:center;justify-content:center;padding:18px;
   background:rgba(28,20,14,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ds-preview.show{display:flex}
@@ -7735,40 +7739,7 @@ body:has(.top-more-wrap.open) #bgmFloatMini{display:none!important}
 .ds-preview-btns button{flex:1;height:34px;border-radius:999px;border:1px solid rgba(186,153,106,.7);
   background:#FFFDF8;color:#7A5738;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 .ds-preview-btns button.pri{background:#A57C4B;color:#fff;border-color:#A57C4B}
-@media(max-height:760px){
-  .ds-host{margin-top:2px}
-  .ds-paper{padding:8px 10px 7px;border-radius:13px}
-  .ds-head{margin-bottom:4px;gap:6px}.ds-head-tx{font-size:10.5px;letter-spacing:1.5px;text-indent:1.5px;gap:3px}.ds-head-mark{width:15px;height:15px}
-  .ds-date-row{min-height:60px}
-  .ds-day{font-size:42px}.ds-paper.ds-l1 .ds-day,.ds-paper.ds-l2 .ds-day,.ds-paper.ds-l3 .ds-day,.ds-paper.ds-l4 .ds-day{font-size:38px}
-  .ds-year{font-size:12px}.ds-mon{font-size:11.5px}
-  .ds-emblem{width:70px;height:56px}.ds-motif{width:64px;height:46px}
-  .ds-deco{width:46px;height:9px;margin-top:0}
-  .ds-almanac{margin-top:4px;padding-top:4px;font-size:9px}
-  .ds-quote{margin-top:5px;padding:10px 10px 9px}
-  .ds-paper.ds-l3{padding:9px 11px 8px}
-  .ds-paper.ds-l3 .ds-quote{padding:11px 12px 10px;margin-top:5px}
-  .ds-quote-mark{margin-bottom:2px;height:8px}
-  .ds-quote p{font-size:13px;line-height:1.62;letter-spacing:.5px}
-  .ds-paper.ds-l3 .ds-quote p{line-height:1.7;letter-spacing:.7px}
-  .ds-quote-rule{margin-top:5px}
-  .ds-signoff{margin-top:4px;font-size:8.5px}
-  .ds-seal{width:21px;height:21px;font-size:10px;right:11px;bottom:7px}
-  .ds-paper.ds-l2 .ds-seal{bottom:7px}
-  .ds-paper.ds-l4 .ds-seal{top:auto;right:11px;bottom:7px}
-  .ds-paper.ds-l4 .ds-date-row{min-height:58px;padding:3px 9px}
-  .ds-paper.ds-l2 .ds-date-row{min-height:62px}
-  .ds-actions{margin-top:4px}
-}
-@media(max-height:620px){
-  .ds-quote{padding:10px 10px 10px}
-  .ds-quote p{font-size:12.5px;line-height:1.6}
-  .ds-day{font-size:40px}
-  .ds-emblem{width:66px;height:54px}.ds-motif{width:62px;height:45px}
-}
 html[data-anv] .ds-host{display:none!important}
-@media(max-height:760px){
-}
 </style>
 </head>
 <body class="is-home" data-inspector-id="html:d3b72785:11">
@@ -9705,7 +9676,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 16:55";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 17:08";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -14345,6 +14316,7 @@ function renderMessages(){
   msgHeroHTML()+
   /* 公开页只展示今日花墙；全部生日名录与登记仅在管理后台 */
   '<div class="bd-wall-host" id="bdWallHost">'+bdWallHTML()+'</div>'+
+  '<div id="dailySignHost" class="ds-host"></div>'+
   '<div id="bdSelfHost">'+bdSelfHTML()+'</div>'+
   '<section class="card msg-compose" id="msgCompose">'+
     '<div class="mc-head"><h3>写下想说的话</h3><span>给阿飞</span></div>'+
@@ -14375,8 +14347,7 @@ function renderMessages(){
   :'')+
   '<p class="tip" style="text-align:center">'+(isAdm
     ? '公开留言展示在留言墙；仅阿飞可见的留言只在后台保留。'
-    : '留言墙只展示审核通过的公开留言。')+'</p>'+
-  '<div id="dailySignHost" class="ds-host"></div>';
+    : '留言墙只展示审核通过的公开留言。')+'</p>';
 
   try{ bdSelfBind(); }catch(e){}
   if($("dmPause")) $("dmPause").onclick=dmTogglePause;
@@ -38247,25 +38218,25 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
 ];
   /* 七套浅色高级色板：低饱和、宣纸质感，绝不刺眼 */
   var THEMES=[
-    {name:'暖金宣纸',p1:'#FFFDF9',p2:'#F7EFE1',gold:'#A57C4B',ink:'#5B4738',day:'#6B4A34',qink:'#4E3C30',
+    {name:'暖金宣纸',blush:'#F0DDC4',p1:'#FFFDF9',p2:'#F7EFE1',gold:'#A57C4B',ink:'#5B4738',day:'#6B4A34',qink:'#4E3C30',
      seal:'#B0574A',sealb:'rgba(176,87,74,.72)',line:'rgba(186,153,106,.55)',line2:'rgba(186,153,106,.28)',
      qline:'rgba(186,153,106,.26)',dot:'rgba(169,136,92,.09)',bf1:'#D3BA92',bf2:'#B39466',bf3:'#96764E'},
-    {name:'樱粉晨雾',p1:'#FFFBFB',p2:'#F8EDF0',gold:'#B27A88',ink:'#5A444C',day:'#7A5561',qink:'#513D45',
+    {name:'樱粉晨雾',blush:'#F7DCE2',p1:'#FFFBFB',p2:'#F8EDF0',gold:'#B27A88',ink:'#5A444C',day:'#7A5561',qink:'#513D45',
      seal:'#C06A6A',sealb:'rgba(192,106,106,.72)',line:'rgba(190,145,155,.55)',line2:'rgba(190,145,155,.28)',
      qline:'rgba(190,145,155,.28)',dot:'rgba(178,122,136,.09)',bf1:'#E4C4CC',bf2:'#C796A3',bf3:'#AB7887'},
-    {name:'月白青瓷',p1:'#FBFEFC',p2:'#EDF4F0',gold:'#74968B',ink:'#3E544D',day:'#4C6B60',qink:'#364B45',
+    {name:'月白青瓷',blush:'#D8E8E1',p1:'#FBFEFC',p2:'#EDF4F0',gold:'#74968B',ink:'#3E544D',day:'#4C6B60',qink:'#364B45',
      seal:'#B56B5E',sealb:'rgba(181,107,94,.72)',line:'rgba(140,175,160,.55)',line2:'rgba(140,175,160,.28)',
      qline:'rgba(140,175,160,.28)',dot:'rgba(116,150,139,.09)',bf1:'#BDD6CC',bf2:'#8FB4A7',bf3:'#6F9689'},
-    {name:'藕荷烟紫',p1:'#FDFBFF',p2:'#F2EDF7',gold:'#8C79A6',ink:'#4A4258',day:'#5F5175',qink:'#423B52',
+    {name:'藕荷烟紫',blush:'#E4DBEE',p1:'#FDFBFF',p2:'#F2EDF7',gold:'#8C79A6',ink:'#4A4258',day:'#5F5175',qink:'#423B52',
      seal:'#B96A72',sealb:'rgba(185,106,114,.72)',line:'rgba(160,145,185,.55)',line2:'rgba(160,145,185,.28)',
      qline:'rgba(160,145,185,.28)',dot:'rgba(140,121,166,.09)',bf1:'#D3C6E4',bf2:'#AF9BC9',bf3:'#8E79AB'},
-    {name:'琥珀秋光',p1:'#FFFDF7',p2:'#F8F0DF',gold:'#B08445',ink:'#57412D',day:'#745334',qink:'#4B3826',
+    {name:'琥珀秋光',blush:'#F2DFC0',p1:'#FFFDF7',p2:'#F8F0DF',gold:'#B08445',ink:'#57412D',day:'#745334',qink:'#4B3826',
      seal:'#BC5E47',sealb:'rgba(188,94,71,.72)',line:'rgba(196,155,95,.58)',line2:'rgba(196,155,95,.3)',
      qline:'rgba(196,155,95,.3)',dot:'rgba(176,132,69,.09)',bf1:'#E3C795',bf2:'#C7A15E',bf3:'#A67F41'},
-    {name:'霜蓝静霁',p1:'#FAFCFF',p2:'#EDF2F8',gold:'#718AAE',ink:'#3D4C60',day:'#4D6382',qink:'#364357',
+    {name:'霜蓝静霁',blush:'#D9E3F0',p1:'#FAFCFF',p2:'#EDF2F8',gold:'#718AAE',ink:'#3D4C60',day:'#4D6382',qink:'#364357',
      seal:'#B46966',sealb:'rgba(180,105,102,.72)',line:'rgba(140,165,195,.55)',line2:'rgba(140,165,195,.28)',
      qline:'rgba(140,165,195,.28)',dot:'rgba(113,138,174,.09)',bf1:'#C4D4E8',bf2:'#95AECB',bf3:'#748EAF'},
-    {name:'苔绿微光',p1:'#FCFDF9',p2:'#EFF3E8',gold:'#7D9468',ink:'#43523B',day:'#566B4C',qink:'#3B4934',
+    {name:'苔绿微光',blush:'#DFE9D4',p1:'#FCFDF9',p2:'#EFF3E8',gold:'#7D9468',ink:'#43523B',day:'#566B4C',qink:'#3B4934',
      seal:'#B86A54',sealb:'rgba(184,106,84,.72)',line:'rgba(155,175,130,.55)',line2:'rgba(155,175,130,.28)',
      qline:'rgba(155,175,130,.28)',dot:'rgba(125,148,104,.09)',bf1:'#CFDCBE',bf2:'#A3BA8E',bf3:'#829B6C'}
   ];
@@ -38404,14 +38375,53 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
       '<circle cx="30" cy="8.8" r="1.4" fill="'+th.gold+'" opacity=".6"/>'+
       '<path d="M48 6.5l1.3 2.3-1.3 2.3-1.3-2.3Z" fill="'+th.gold+'" opacity=".65"/></svg>';
   }
-  /* 阿飞专属 A·F 花押印：与封面蝴蝶/麦克风/音符/声波、每日风物纹章、右下朱印均不重复 */
-  function headMarkSVG(th){
-    var g=th.gold;
-    return '<svg class="ds-head-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-      '<circle cx="12" cy="12" r="10.4" stroke="'+g+'" stroke-width=".9" stroke-opacity=".8"/>'+
-      '<circle cx="12" cy="12" r="8.4" stroke="'+g+'" stroke-width=".45" stroke-opacity=".45"/>'+
-      '<path d="M5.5 16.5 9.4 7.6l3.1 8.9M6.9 13.8h4.8" stroke="'+g+'" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>'+
-      '<path d="M13.8 7.7h4.7M13.8 7.7v8.8M13.8 12h3.7" stroke="'+g+'" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* 阿飞的蝴蝶与音符：轻轻落在笺角，不抢文字 */
+  function bflySVG(th){
+    return '<svg class="ds-bfly" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<path d="M32 23C26 10 12 6 7 14c-4 8 5 14 17 12 4-.6 7-2 8-3Z" fill="'+th.bf1+'" fill-opacity=".5" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 23c6-13 20-17 25-9 4 8-5 14-17 12-4-.6-7-2-8-3Z" fill="'+th.bf1+'" fill-opacity=".38" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 27c-8-3-16 0-16 6 0 6 8 7 13 2 2-2 3-5 3-8Z" fill="'+th.bf1+'" fill-opacity=".36" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 27c8-3 16 0 16 6 0 6-8 7-13 2-2-2-3-5-3-8Z" fill="'+th.bf1+'" fill-opacity=".5" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 14v22" stroke="'+th.bf3+'" stroke-width="1.4" stroke-linecap="round"/>'+
+      '<path d="M32 14c-2-4-5-6-8-6M32 14c2-4 5-6 8-6" stroke="'+th.bf3+'" stroke-width="1" stroke-linecap="round"/>'+
+      '<circle cx="21" cy="18" r="1.5" fill="'+th.gold+'" opacity=".7"/><circle cx="43" cy="18" r="1.5" fill="'+th.gold+'" opacity=".7"/>'+
+    '</svg>';
+  }
+  function notesSVG(th){
+    return '<svg class="ds-notes" viewBox="0 0 180 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<path d="M4 30c34-12 66 10 98 0s48-14 74-2M4 46c34-12 66 10 98 0s48-14 74-2M4 62c34-12 66 10 98 0s48-14 74-2" stroke="'+th.bf2+'" stroke-width=".9" opacity=".55"/>'+
+      '<g fill="'+th.gold+'" opacity=".6">'+
+        '<ellipse cx="56" cy="55" rx="7" ry="5" transform="rotate(-18 56 55)"/><path d="M62 53V27" stroke="'+th.gold+'" stroke-width="1.6"/>'+
+        '<path d="M62 27c6 1 10 4 11 9-4-3-7-4-11-4Z" fill="'+th.gold+'"/>'+
+        '<ellipse cx="108" cy="41" rx="7" ry="5" transform="rotate(-18 108 41)"/><path d="M114 39V13" stroke="'+th.gold+'" stroke-width="1.6"/>'+
+        '<path d="M114 13c6 1 10 4 11 9-4-3-7-4-11-4Z" fill="'+th.gold+'"/>'+
+      '</g>'+
+      '<path d="M138 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="'+th.gold+'" opacity=".55"/>'+
+    '</svg>';
+  }
+/* 阿飞的蝴蝶与音符：轻轻落在笺角，不抢文字 */
+  function bflySVG(th){
+    return '<svg class="ds-bfly" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<path d="M32 23C26 10 12 6 7 14c-4 8 5 14 17 12 4-.6 7-2 8-3Z" fill="'+th.bf1+'" fill-opacity=".5" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 23c6-13 20-17 25-9 4 8-5 14-17 12-4-.6-7-2-8-3Z" fill="'+th.bf1+'" fill-opacity=".38" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 27c-8-3-16 0-16 6 0 6 8 7 13 2 2-2 3-5 3-8Z" fill="'+th.bf1+'" fill-opacity=".36" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 27c8-3 16 0 16 6 0 6-8 7-13 2-2-2-3-5-3-8Z" fill="'+th.bf1+'" fill-opacity=".5" stroke="'+th.bf2+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<path d="M32 14v22" stroke="'+th.bf3+'" stroke-width="1.4" stroke-linecap="round"/>'+
+      '<path d="M32 14c-2-4-5-6-8-6M32 14c2-4 5-6 8-6" stroke="'+th.bf3+'" stroke-width="1" stroke-linecap="round"/>'+
+      '<circle cx="21" cy="18" r="1.5" fill="'+th.gold+'" opacity=".7"/><circle cx="43" cy="18" r="1.5" fill="'+th.gold+'" opacity=".7"/>'+
+    '</svg>';
+  }
+  function notesSVG(th){
+    return '<svg class="ds-notes" viewBox="0 0 180 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<path d="M4 30c34-12 66 10 98 0s48-14 74-2M4 46c34-12 66 10 98 0s48-14 74-2M4 62c34-12 66 10 98 0s48-14 74-2" stroke="'+th.bf2+'" stroke-width=".9" opacity=".55"/>'+
+      '<g fill="'+th.gold+'" opacity=".6">'+
+        '<ellipse cx="56" cy="55" rx="7" ry="5" transform="rotate(-18 56 55)"/><path d="M62 53V27" stroke="'+th.gold+'" stroke-width="1.6"/>'+
+        '<path d="M62 27c6 1 10 4 11 9-4-3-7-4-11-4Z" fill="'+th.gold+'"/>'+
+        '<ellipse cx="108" cy="41" rx="7" ry="5" transform="rotate(-18 108 41)"/><path d="M114 39V13" stroke="'+th.gold+'" stroke-width="1.6"/>'+
+        '<path d="M114 13c6 1 10 4 11 9-4-3-7-4-11-4Z" fill="'+th.gold+'"/>'+
+      '</g>'+
+      '<path d="M138 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="'+th.gold+'" opacity=".55"/>'+
+    '</svg>';
   }
   function quoteMarkSVG(th){
     return '<svg class="ds-quote-mark" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
@@ -38420,29 +38430,34 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
   var current=null;
   function cardHTML(info,st){
     var th=THEMES[info.theme];
-    var flip=(info.layout===2||info.layout===4);
+    var flip=(info.day%2===0);
     var style='--ds-p1:'+th.p1+';--ds-p2:'+th.p2+';--ds-gold:'+th.gold+';--ds-ink:'+th.ink+
       ';--ds-day:'+th.day+';--ds-qink:'+th.qink+';--ds-seal:'+th.seal+';--ds-sealb:'+th.sealb+
       ';--ds-line:'+th.line+';--ds-line2:'+th.line2+';--ds-qline:'+th.qline+';--ds-dot:'+th.dot+
-      ';--ds-corner:'+th.line;
-    return '<div class="ds-paper ds-l'+info.layout+'" id="dsPaper" style="'+style+'">'+
+      ';--ds-corner:'+th.line+';--ds-blush:'+th.blush;
+    return '<div class="ds-paper" id="dsPaper" style="'+style+'">'+
         '<i class="ds-corner tl"></i><i class="ds-corner tr"></i><i class="ds-corner bl"></i><i class="ds-corner br"></i>'+
-        '<div class="ds-head"><i></i><span class="ds-head-tx">'+headMarkSVG(th)+'阿 飞 · 每 日 一 签</span><i></i></div>'+
-        '<div class="ds-date-row">'+
-          '<div class="ds-date"><b class="ds-day">'+info.day+'</b>'+
-            '<div class="ds-md"><span class="ds-year">'+info.year+'</span><span class="ds-mon">'+info.monthCN+'</span></div></div>'+
-          '<div class="ds-emblem">'+motifSVG(info.motif,th,flip)+decoSVG(info.deco,th)+'</div>'+
+        bflySVG(th)+notesSVG(th)+
+        '<div class="ds-head"><i></i><span class="ds-head-cn">阿 飞 <em>·</em> 每 日 一 签</span><i></i></div>'+
+        '<div class="ds-main">'+
+          '<div class="ds-left">'+
+            '<div class="ds-top">'+
+              '<div class="ds-date"><b class="ds-day">'+info.day+'</b>'+
+                '<div class="ds-md"><span class="ds-year">'+info.year+'</span><span class="ds-mon">'+info.monthCN+'</span></div></div>'+
+              '<div class="ds-emblem">'+motifSVG(info.motif,th,flip)+decoSVG(info.deco,th)+'</div>'+
+            '</div>'+
+            '<div class="ds-almanac"><b>'+info.gz+'</b><span>'+info.lunar+'</span><span>'+info.week+'</span></div>'+
+          '</div>'+
+          '<div class="ds-quote">'+quoteMarkSVG(th)+'<p>'+info.quote.join('\n')+'</p>'+
+            '<div class="ds-rule"><em>✦</em></div>'+
+            '<div class="ds-signoff">藏笺 · NO.'+pad(info.no)+'</div></div>'+
         '</div>'+
-        '<div class="ds-almanac"><b>'+info.gz+'</b> &nbsp;·&nbsp; '+info.lunar+' &nbsp;·&nbsp; '+info.week+'</div>'+
-        '<div class="ds-quote">'+quoteMarkSVG(th)+'<p>'+info.quote.join('\n')+'</p>'+
-          '<div class="ds-quote-rule"><em>✦</em></div></div>'+
-        '<div class="ds-signoff">藏笺 · NO.'+pad(info.no)+'</div>'+
+        '<div class="ds-foot"><span class="ds-streak">今日已签 · 连续 <b>'+st.days+'</b> 天</span>'+
+          '<button type="button" class="ds-save" id="dsSave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.6" cy="6" r="1"/><path d="M2.6 11.6 6 8.4l2.4 2.2 2-1.8 3 2.8"/></svg>保存今日签</button></div>'+
         '<div class="ds-seal">'+SEALS[info.seal]+'</div>'+
-      '</div>'+
-      '<div class="ds-actions"><span class="ds-streak">今日已签 · 连续 <b>'+st.days+'</b> 天</span>'+
-        '<button type="button" class="ds-save" id="dsSave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.6" cy="6" r="1"/><path d="M2.6 11.6 6 8.4l2.4 2.2 2-1.8 3 2.8"/></svg>保存今日签</button></div>';
+      '</div>';
   }
-  function paint(){
+    function paint(){
     var host=document.getElementById('dailySignHost');
     if(!host) return;
     var info=dateInfo(), st=checkin(info.key);
@@ -38472,89 +38487,92 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     if(line)out.push(line);
     return out;
   }
+  function drawBfly(x,cx,cy,th){
+    function wings(){
+      x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-8,-20,-34,-24,-38,-10);x.bezierCurveTo(-40,0,-24,6,-6,2);x.closePath();x.fill();x.stroke();
+      x.beginPath();x.moveTo(0,4);x.bezierCurveTo(-10,4,-26,14,-20,22);x.bezierCurveTo(-14,28,-2,20,0,8);x.closePath();x.fill();x.stroke();
+    }
+    x.save();x.translate(cx,cy);
+    x.fillStyle=th.bf1;x.strokeStyle=th.bf2;x.lineWidth=1.4;x.globalAlpha=.7;
+    wings();x.scale(-1,1);wings();
+    x.globalAlpha=1;x.strokeStyle=th.bf3;x.lineWidth=1.8;x.lineCap='round';
+    x.beginPath();x.moveTo(0,-6);x.lineTo(0,16);x.stroke();
+    x.lineWidth=1.1;x.beginPath();x.moveTo(0,-6);x.quadraticCurveTo(-4,-14,-9,-15);x.moveTo(0,-6);x.quadraticCurveTo(4,-14,9,-15);x.stroke();
+    x.restore();
+  }
   function saveImage(){
     if(!current) return;
-    var info=current.info, st=current.st, th=THEMES[info.theme], L=info.layout;
+    var info=current.info, st=current.st, th=THEMES[info.theme];
     var W=720,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;
     var x=c.getContext('2d');
-    x.fillStyle=th.p1;x.fillRect(0,0,W,H);
+    /* 宣纸底色 + 暖霞晕染 + 细点肌理 */
+    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,th.p1);g.addColorStop(1,th.p2);
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    var rg=x.createRadialGradient(650,40,10,650,40,540);
+    rg.addColorStop(0,th.blush);rg.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=rg;x.fillRect(0,0,W,H);
     x.fillStyle=th.dot;
     for(var yy=0;yy<H;yy+=16)for(var xx=0;xx<W;xx+=16){x.beginPath();x.arc(xx,yy,1,0,Math.PI*2);x.fill();}
-    /* 双层细线框与角饰 */
-    roundRect(x,34,34,652,1012,26);x.strokeStyle=th.line;x.lineWidth=2;x.stroke();
-    roundRect(x,46,46,628,988,20);x.strokeStyle=th.line2;x.lineWidth=1.2;x.stroke();
+    /* 双层细线框与四角金线 */
+    roundRect(x,34,34,652,1012,30);x.strokeStyle=th.line;x.lineWidth=2;x.stroke();
+    roundRect(x,48,48,624,984,22);x.strokeStyle=th.line2;x.lineWidth=1.2;x.stroke();
     x.strokeStyle=th.gold;x.lineWidth=2;
-    [[54,54,1,1],[666,54,-1,1],[54,1026,1,-1],[666,1026,-1,-1]].forEach(function(p){
-      x.beginPath();x.moveTo(p[0]+p[2]*18,p[1]);x.lineTo(p[0],p[1]);x.lineTo(p[0],p[1]+p[3]*18);x.stroke();
+    [[60,60,1,1],[660,60,-1,1],[60,1020,1,-1],[660,1020,-1,-1]].forEach(function(p){
+      x.beginPath();x.moveTo(p[0]+p[2]*20,p[1]);x.lineTo(p[0],p[1]);x.lineTo(p[0],p[1]+p[3]*20);x.stroke();
     });
-    /* 眉标：阿飞专属花押 + 匾额题头 */
+    /* 眉标：细线 + 菱形 + 阿飞每日一签 */
     x.strokeStyle=th.line;x.lineWidth=1.2;
-    x.beginPath();x.moveTo(78,112);x.lineTo(216,112);x.moveTo(528,112);x.lineTo(642,112);x.stroke();
-    [222,522].forEach(function(px){
-      x.beginPath();x.moveTo(px,108.5);x.lineTo(px+3.5,112);x.lineTo(px,115.5);x.lineTo(px-3.5,112);x.closePath();
+    x.beginPath();x.moveTo(82,110);x.lineTo(216,110);x.moveTo(504,110);x.lineTo(638,110);x.stroke();
+    [224,496].forEach(function(px){
+      x.beginPath();x.moveTo(px,106.5);x.lineTo(px+3.5,110);x.lineTo(px,113.5);x.lineTo(px-3.5,110);x.closePath();
       x.fillStyle=th.gold;x.fill();
     });
-    var markEl=document.querySelector('#dsPaper .ds-head-mark');
-    if(markEl) loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none">'+
-      markEl.innerHTML+'</svg>')).then(function(mim){try{x.drawImage(mim,250,94,28,28);}catch(e){}}).catch(function(){});
-    x.fillStyle=th.gold;x.font='700 25px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
-    x.fillText('阿 飞 · 每 日 一 签',396,121);
-    /* 日期区随版式变化 */
-    if(L===2){
-      x.textAlign='center';x.fillStyle=th.gold;x.font='700 28px Georgia,serif';x.fillText(String(info.year)+'   '+info.monthCN,360,206);
-      x.fillStyle=th.day;x.font='700 132px Georgia,serif';x.fillText(String(info.day),360,324);
-    }else if(L===1){
-      x.textAlign='center';x.fillStyle=th.day;x.font='700 120px Georgia,serif';x.fillText(String(info.day),250,294);
-      x.fillStyle=th.gold;x.font='700 30px Georgia,serif';x.textAlign='left';x.fillText(String(info.year),356,216);
-      x.fillStyle=th.ink;x.font='700 28px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,356,258);
-    }else{
-      if(L===4){roundRect(x,78,160,564,176,16);x.fillStyle='rgba(255,255,255,.42)';x.fill();x.strokeStyle=th.line2;x.lineWidth=1.5;x.stroke();}
-      x.textAlign='left';x.fillStyle=th.day;x.font='700 138px Georgia,"Times New Roman",serif';x.fillText(String(info.day),88,292);
-      x.fillStyle=th.gold;x.font='700 30px Georgia,serif';x.fillText(String(info.year),266,210);
-      x.fillStyle=th.ink;x.font='700 28px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,266,252);
-    }
+    x.fillStyle=th.gold;x.font='700 24px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
+    x.fillText('阿 飞 · 每 日 一 签',360,119);
+    drawBfly(x,620,84,th);
+    /* 日期区 */
+    x.textAlign='left';x.fillStyle=th.day;x.font='700 148px Georgia,"Times New Roman",serif';
+    x.fillText(String(info.day),86,306);
+    x.fillStyle=th.gold;x.font='700 29px Georgia,serif';x.fillText(String(info.year),300,214);
+    x.fillStyle=th.ink;x.font='700 31px "Noto Serif SC","Songti SC",serif';x.fillText(info.monthCN,300,262);
+    /* 风物纹章 */
     var svgEl=document.querySelector('#dsPaper .ds-motif');
-    var decoEl=document.querySelector('#dsPaper .ds-deco');
     var p=loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="276" viewBox="0 0 120 92">'+
       (svgEl?svgEl.innerHTML:'')+'</svg>')).then(function(im){
-        try{
-          if(L===1) x.drawImage(im,432,176,196,150);
-          else if(L===2) x.drawImage(im,470,166,180,138);
-          else x.drawImage(im,430,168,210,161);
-        }catch(e){}
-        if(decoEl) return loadImg(svgDataURI('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 60 15" fill="none">'+
-          (decoEl.innerHTML||'')+'</svg>')).then(function(w){try{x.drawImage(w,468,316,132,33);}catch(e){}});
+        try{x.drawImage(im,432,150,210,161);}catch(e){}
       }).catch(function(){});
+    /* 干支农历 */
     x.strokeStyle=th.line2;x.lineWidth=1;
-    x.beginPath();x.moveTo(88,352);x.lineTo(632,352);x.stroke();
-    x.textAlign='center';x.fillStyle=th.gold;x.font='600 22px "Noto Serif SC","Songti SC",serif';
-    x.fillText(info.gz+'  ·  '+info.lunar+'  ·  '+info.week,360,392);
+    x.beginPath();x.moveTo(86,356);x.lineTo(634,356);x.stroke();
+    x.textAlign='center';x.fillStyle=th.gold;x.font='600 21px "Noto Serif SC","Songti SC",serif';
+    x.fillText(info.gz+'  ·  '+info.lunar+'  ·  '+info.week,360,396);
     /* 签文白卡 */
-    roundRect(x,78,430,564,410,20);x.fillStyle='rgba(255,255,255,.92)';x.fill();
-    x.strokeStyle=th.qline;x.lineWidth=1.5;x.stroke();
-    x.fillStyle=th.gold;x.font='600 24px "Noto Serif SC","Songti SC",serif';x.fillText('“',360,492);
-    x.fillStyle=th.qink;x.font='600 33px "Noto Serif SC","Songti SC",serif';
-    var lines=[];info.quote.forEach(function(t){lines=lines.concat(wrapText(x,t,476));});
-    var lh=56,top=600-(lines.length-1)*lh/2;
+    roundRect(x,76,434,568,420,24);x.fillStyle='rgba(255,255,255,.72)';x.fill();
+    x.strokeStyle=th.qline;x.lineWidth=1.4;x.stroke();
+    x.save();x.globalAlpha=.3;x.fillStyle=th.gold;x.font='700 84px Georgia,serif';x.textAlign='left';
+    x.fillText('“',100,514);x.restore();
+    x.fillStyle=th.qink;x.font='600 34px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
+    var lines=[];info.quote.forEach(function(t){lines=lines.concat(wrapText(x,t,472));});
+    var lh=58,top=628-(lines.length-1)*lh/2;
     lines.forEach(function(t,i){x.fillText(t,360,top+i*lh);});
     x.strokeStyle=th.line;x.lineWidth=1.2;
-    x.beginPath();x.moveTo(300,782);x.lineTo(344,782);x.moveTo(376,782);x.lineTo(420,782);x.stroke();
-    x.fillStyle=th.gold;x.font='600 16px serif';x.textAlign='center';x.fillText('✦',360,789);
-    /* 落款 */
-    x.fillStyle=th.gold;x.font='700 20px Georgia,serif';x.textAlign='center';
-    x.fillText('藏笺  ·  NO.'+pad(info.no),360,890);
-    /* 朱砂小印，位置与版式呼应 */
-    var sx=(L===1||L===2)?110:(L===4?600:610), sy=(L===4?812:926);
-    x.save();x.translate(sx,sy);x.rotate(-.12);
-    roundRect(x,-20,-20,40,40,5);x.strokeStyle=th.sealb;x.lineWidth=2;x.stroke();
-    x.fillStyle=th.seal;x.font='800 22px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
+    x.beginPath();x.moveTo(302,776);x.lineTo(344,776);x.moveTo(376,776);x.lineTo(418,776);x.stroke();
+    x.fillStyle=th.gold;x.font='600 16px serif';x.textAlign='center';x.fillText('✦',360,782);
+    x.fillStyle=th.gold;x.font='700 19px Georgia,serif';
+    x.fillText('藏笺  ·  NO.'+pad(info.no),360,814);
+    /* 朱砂小印 */
+    x.save();x.translate(604,790);x.rotate(-.12);
+    roundRect(x,-21,-21,42,42,6);x.strokeStyle=th.sealb;x.lineWidth=2;x.stroke();
+    x.fillStyle=th.seal;x.font='800 23px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
     x.fillText(SEALS[info.seal],0,8);x.restore();
-    /* 签到信息 */
+    /* 页脚 */
     x.fillStyle='#8A7156';x.font='500 18px "Noto Serif SC","Songti SC",serif';x.textAlign='center';
-    x.fillText('今日已签 · 连续 '+st.days+' 天 · '+info.key,360,988);
+    x.fillText('今日已签 · 连续 '+st.days+' 天  ·  '+info.key,360,932);
+    x.fillStyle=th.gold;x.font='600 14px "Noto Serif SC","Songti SC",serif';
+    x.fillText('阿 飞 的 小 馆',360,976);
     p.then(function(){showPreview(c.toDataURL('image/png'),info);});
   }
-  function showPreview(dataURL,info){
+    function showPreview(dataURL,info){
     var box=document.getElementById('dsPreview');
     if(!box){
       box=document.createElement('div');box.id='dsPreview';box.className='ds-preview';
@@ -38646,14 +38664,15 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     column-gap:22px;align-content:start;max-width:1180px;margin:0 auto}
   body:has(#msgCompose) #view > .pg-head{grid-column:1/-1;grid-row:1}
   body:has(#msgCompose) #view > #bdWallHost{grid-column:1/-1;grid-row:2}
-  body:has(#msgCompose) #view > #bdSelfHost{grid-column:1/-1;grid-row:2}
-  body:has(#msgCompose) #msgCompose{grid-column:1;grid-row:3;margin:0}
-  body:has(#msgCompose) #dmStage{grid-column:2;grid-row:3;margin:0}
-  body:has(#msgCompose) #view > .msg-list-head{grid-column:1/-1;grid-row:4}
-  body:has(#msgCompose) #view > .msg-wall{grid-column:1/-1;grid-row:5}
-  body:has(#msgCompose) #view > .tip{grid-column:1/-1;grid-row:6}
-  body:has(#msgCompose) #view > .ds-host{grid-column:1/-1;grid-row:7;justify-self:center}
-  body:has(#msgCompose) #view > .stk-ground{grid-column:1/-1;grid-row:8}
+  body:has(#msgCompose) #view > .ds-host{grid-column:1/-1;grid-row:3}
+  body:has(#msgCompose) #view > #bdSelfHost{grid-column:1/-1;grid-row:4}
+  body:has(#msgCompose) #msgCompose{grid-column:1;grid-row:5;margin:0}
+  body:has(#msgCompose) #dmStage{grid-column:2;grid-row:5;margin:0}
+  body:has(#msgCompose) #view > .msg-list-head{grid-column:1/-1;grid-row:6}
+  body:has(#msgCompose) #view > .msg-wall{grid-column:1/-1;grid-row:7}
+  body:has(#msgCompose) #view > .tip{grid-column:1/-1;grid-row:8}
+  body:has(#msgCompose) #view > .ds-host + #bdSelfHost:empty{display:none}
+  body:has(#msgCompose) #view > .stk-ground{grid-column:1/-1;grid-row:9}
 
   /* 周边：发现进度与我的登记并排 */
   body:has(#zbaHost) #view{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
