@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 17:08"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 17:43"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9676,7 +9676,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 17:08";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 17:43";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -33647,10 +33647,18 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
     return true;
   }
   function showBanner(v){
-    /* 静默更新：不再弹「发现新版本」提示条，避免玩游戏时被反复打断；
-       版本切换统一交给 Service Worker 后台静默完成，无需用户点任何按钮 */
-    return;
+    /* 新版就绪时给出清晰但克制的提示条：同一版本只提示一次，点「立即更新」秒切新版 */
+    try{
+      var k='afei_ver_banner_'+v;
+      if(sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k,'1');
+      syncBar('发现新版本 '+v,'点「立即更新」换到最新版，本机记录都会保留。','ok',
+        '<button type="button" id="sbVerGo">立即更新</button><button type="button" data-sbclose>稍后</button>');
+      var g=document.getElementById('sbVerGo');
+      if(g) g.onclick=function(){ reloadTo(v,true); };
+    }catch(e){}
   }
+  window.__afeiNewVerBanner=showBanner;
   function check(manual){
     if(!manual && (busy || !navigator.onLine || document.hidden)) return;
     try{ if(window.__MAINT_GUARD__ && window.__MAINT_GUARD__.isOn()) return; }catch(e){}
@@ -33665,6 +33673,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(manual){
         try{ if(typeof window.toast==='function') window.toast(newer(v)?'发现新版本，正在后台静默更新':'当前已是最新版本'); }catch(e){}
       }
+      if(v && newer(v)){ showBanner(v); }
       if(v && norm(v)===norm(cur)){
         try{ localStorage.removeItem(KEY_TRY); localStorage.removeItem(KEY_TIP); }catch(e){}
         try{
@@ -36701,7 +36710,11 @@ window.bgmHealthRun=function(){
         var key='afei_sw_r_'+d.v;
         if(sessionStorage.getItem(key)) return;
         /* 不方便自动切版（在听歌/游戏/别的页面/滚动中）时，亮出更新标志让用户自己点 */
-        if(!canAutoSwitch()){ try{ showUpdate(); }catch(e){} return; }
+        if(!canAutoSwitch()){
+          try{ if(typeof window.__afeiNewVerBanner==='function') window.__afeiNewVerBanner(d.v); }catch(e){}
+          try{ showUpdate(); }catch(e){}
+          return;
+        }
         sessionStorage.setItem(key,'1');
         hardRefresh();
       }catch(e){}

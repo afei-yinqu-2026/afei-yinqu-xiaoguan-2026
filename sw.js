@@ -3,7 +3,8 @@
       GitHub Pages 会带 content-encoding: gzip，明文配 gzip 头会被浏览器判成解码失败 → 白屏。
       一律用下方的 htmlRes() 重建响应头。
    2) event.waitUntil 必须在 fetch 事件同步阶段调用，不能等 await 之后再调，否则会抛异常导致导航失败。
-   3) 首页更新只放后台做，禁止让导航等网络；所有联网都要超时并回退缓存。
+   3) 导航一律网络优先（首页/子页最多等 3.5 秒），超时或断网立刻回退缓存；
+      绝不因为缓存优先让用户连开几次还停在旧版。所有联网都要超时。
    4) 改完版本号：VERSION 与 index.html 的 <meta name="app-ver"> 必须改成同一个时间。
    5) 子页面（listen / dhyj / dr-page）与首页共用这只离线壳：动任何一个页面，
       都必须同时升 VERSION 与各页 app-ver；版本号变了旧缓存才会整体换新。
@@ -15,6 +16,7 @@
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
+   - 打开即取最新版：导航网络优先、超时 3.5 秒回退缓存，不再靠后台刷新「下次才生效」；
    - 页面响应一律自己重建（剥掉 content-encoding / content-length 等原始响应头），
      绝不把 GitHub Pages 的 gzip 头带进已解码文本，避免 ERR_CONTENT_DECODING_FAILED 白屏；
    - 所有网络请求都有超时，网络慢/断都立刻回退到可用缓存或离线页，绝不让浏览器空白等待；
@@ -22,7 +24,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-29 17:08';
+const VERSION = '2026-12-29 17:43';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -337,48 +339,34 @@ async function refreshIndex(cache, oldTxt) {
   } catch (e) {}
 }
 
-/* 打开首页（含 PWA 启动）：缓存优先秒开；后台静默拉新版并缓存，版本变化时通知页面切版；
-   只有带 ?__fresh= / ?v= 强制刷新时才网络优先（最长 12 秒，失败回退缓存），全程不白屏。 */
+/* 打开首页（含 PWA 启动）：网络优先、最多等 3.5 秒；拿到最新就写缓存并直接给页面，
+   超时/断网立刻回退本地缓存；只有线上比本机更旧时才保留本机新版，绝不倒退。 */
 function handleNavigate(event, url) {
   const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
   const work = (async () => {
     let cache;
     try { cache = await caches.open(CACHE); } catch (e) { return { res: offlinePage(), bg: null }; }
-    if (forced) {
-      const oldTxt = await readDoc(cache);
-      const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-      if (isGoodPage(txt) && (!oldTxt || verNewer(verOf(txt), verOf(oldTxt)))) {
-        try { await writeDoc(cache, txt); } catch (e) {}
-        return { res: htmlRes(txt), bg: null };
-      }
-      if (oldTxt) return { res: htmlRes(oldTxt), bg: null };
-      if (isGoodPage(txt)) {
-        try { await writeDoc(cache, txt); } catch (e) {}
-        return { res: htmlRes(txt), bg: null };
-      }
-      return { res: offlinePage(), bg: null };
-    }
     const cachedTxt = await readDoc(cache);
-    if (cachedTxt) {
-      /* 秒开：直接回缓存，不等网络；后台刷新失败保持现状，成功且版本变化时通知切版 */
-      return { res: htmlRes(cachedTxt), bg: refreshIndex(cache, cachedTxt) };
+    const txt = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), forced ? 10000 : 3500);
+    if (isGoodPage(txt) && (!cachedTxt || verNewer(verOf(txt), verOf(cachedTxt)))) {
+      try { await writeDoc(cache, txt); } catch (e) {}
+      return { res: htmlRes(txt), bg: null };
     }
-    /* 首次打开（本机还没有缓存）：只能联网取，失败给可重试的离线页 */
-    const fresh = await fetchText(INDEX_URL + '?__fresh=' + Date.now(), 12000);
-    if (isGoodPage(fresh)) {
-      try { await writeDoc(cache, fresh); } catch (e) {}
-      return { res: htmlRes(fresh), bg: null };
-    }
-    const txt = await fetchText(INDEX_URL, 12000);
+    if (cachedTxt) return { res: htmlRes(cachedTxt), bg: null };
     if (isGoodPage(txt)) {
       try { await writeDoc(cache, txt); } catch (e) {}
       return { res: htmlRes(txt), bg: null };
+    }
+    const retry = await fetchText(INDEX_URL, 6000);
+    if (isGoodPage(retry)) {
+      try { await writeDoc(cache, retry); } catch (e) {}
+      return { res: htmlRes(retry), bg: null };
     }
     return { res: offlinePage(), bg: null };
   })().catch(() => ({ res: offlinePage(), bg: null }));
 
   event.respondWith(work.then(x => x.res));
-  event.waitUntil(work.then(x => x.bg).catch(() => {}));
+  event.waitUntil(work.then(() => {}).catch(() => {}));
 }
 
 /* 子页面（游戏 / 排挡 / 听歌页）：缓存优先 + 后台查新（节流 10 分钟）；缓存坏了自动重取；
@@ -403,40 +391,17 @@ function handleSubPage(event, url) {
       try { await cache.put(key, subRes(txt)); } catch (e) {}
       return txt;
     }
-    if (forced) {
-      const old = await readCached();
-      const txt = await pullFresh(5000);
-      if (txt) return { res: htmlRes(txt), bg: null };
-      if (old) return { res: old.res, bg: null };
-      return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
-    }
     const old = await readCached();
-    if (old) {
-      let bg = null;
-      let at = 0;
-      try { at = Number(old.res.headers.get('X-Afei-At') || 0); } catch (e) {}
-      /* 旧版页面（没有更新提示脚本）不节流：升级后第一次打开就后台换新，下次进来就是新版 */
-      if (old.txt.indexOf('sub-guard.js') < 0) at = 0;
-      /* 子页版本比当前离线壳旧（刚发新版）：不受 10 分钟节流限制，立刻后台换新并提示，
-         避免升级后子页还停在旧版最多十分钟 */
-      const oldVer = verOf(old.txt);
-      const outdated = !!(oldVer && VERSION && oldVer !== VERSION);
-      if (outdated || Date.now() - at > SUB_REFRESH_GAP) {
-        bg = (async () => {
-          const txt = await fetchText(key + '?__fresh=' + Date.now(), 15000);
-          if (!isGoodSubHtml(txt)) return;
-          const ov = verOf(old.txt), nv = verOf(txt);
-          if (txt === old.txt) { try { await cache.put(key, subRes(txt)); } catch (e) {} return; }
-          /* 线上 CDN 偶发旧缓存时，不拿更旧的覆盖本地更新的 */
-          if (ov && nv && Number(nv.replace(/\D/g, '')) < Number(ov.replace(/\D/g, ''))) return;
-          try { await cache.put(key, subRes(txt)); } catch (e) {}
-          if (nv && nv !== ov) await notifySubUpdate(url.pathname, nv);
-        })().catch(() => {});
-      }
-      return { res: old.res, bg: bg };
+    const txt = await fetchText(key + '?__fresh=' + Date.now(), forced ? 9000 : 3500);
+    if (isGoodSubHtml(txt) && (!old || verNewer(verOf(txt), verOf(old.txt)) || txt !== old.txt)) {
+      try { await cache.put(key, subRes(txt)); } catch (e) {}
+      return { res: htmlRes(txt), bg: null };
     }
-    const txt = await pullFresh(9000);
-    if (txt) return { res: htmlRes(txt), bg: null };
+    if (old) return { res: old.res, bg: null };
+    if (isGoodSubHtml(txt)) {
+      try { await cache.put(key, subRes(txt)); } catch (e) {}
+      return { res: htmlRes(txt), bg: null };
+    }
     return { res: offlinePage('这个页面还没存到本机，网络恢复后会自动打开。'), bg: null };
   })().catch(() => ({ res: offlinePage(), bg: null }));
   event.respondWith(work.then(x => x.res));
