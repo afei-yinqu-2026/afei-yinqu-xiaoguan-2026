@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>音趣小馆 · 一键配置管理权限</title>
+<style>
+  html,body{margin:0;height:100%;background:#f7f2ee;color:#3c3038;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .box{max-width:420px;margin:0 auto;padding:18vh 26px 40px;text-align:center}
+  h1{font-size:21px;letter-spacing:.5px;margin:0 0 14px;font-weight:600}
+  p{font-size:14px;line-height:1.8;color:#6d5f69;margin:0 0 22px}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#8d6b77;color:#fff;text-decoration:none;font-size:15px}
+  .tip{font-size:12px;color:#9a8d96;margin-top:26px}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b08d6a;margin-right:8px;animation:b 1s infinite alternate}
+  @keyframes b{from{opacity:.3}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="h">正在配置管理权限</h1>
+  <p><span class="dot" id="dot"></span><span id="st">正在写入本机密钥…</span></p>
+  <a class="btn" id="go" href="./index.html">立即进入小馆</a>
+  <p class="tip" id="tip">密钥只保存在这台设备的浏览器里，不会上传云端，也不会显示在页面上。</p>
+</div>
+<script>
+(function(){
+  var st=document.getElementById('st'), h=document.getElementById('h'), dot=document.getElementById('dot'), go=document.getElementById('go'), tip=document.getElementById('tip');
+  var ALLOW={auto:1,hist:1,rbac:1,bgm:1,maint:1};
+  function fail(msg){ h.textContent='配置未完成'; dot.style.display='none'; st.textContent=msg; tip.textContent='请向站长索要完整的一次性链接后重新打开。'; }
+  try{
+    var hash=location.hash||'';
+    var m=hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+    if(!m) return fail('链接里没有密钥内容，可能复制时被截断了。');
+    var b=m[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(b.length%4) b+='=';
+    var obj=JSON.parse(decodeURIComponent(escape(atob(b))));
+    var src=(obj&&obj.keys&&typeof obj.keys==='object')?obj.keys:obj;
+    var keys={}, n=0;
+    for(var x in ALLOW){ if(src && typeof src[x]==='string' && src[x].trim()){ keys[x]=src[x].trim(); n++; } }
+    if(!n) return fail('密钥内容无法识别。');
+    localStorage.setItem('afei_cloud_vault_v1', JSON.stringify({v:1, keys:keys}));
+    try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    if(n>=5){
+      h.textContent='配置成功';
+      st.textContent='已写入本机（'+n+'/5），正在清理旧缓存并打开最新版…';
+      setTimeout(function(){ location.replace('./reset.html'); }, 900);
+    } else {
+      h.textContent='部分配置完成';
+      st.textContent='已写入本机（'+n+'/5），还缺 '+(5-n)+' 项，请联系站长补发。';
+      dot.style.display='none';
+      go.href='./reset.html';
+    }
+  }catch(e){ fail('解析密钥失败，请重新打开链接。'); }
+})();
+</script>
+</body>
+</html>
