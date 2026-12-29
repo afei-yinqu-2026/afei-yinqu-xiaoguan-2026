@@ -119,7 +119,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 10:44"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-29 10:51"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -9664,7 +9664,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-29 10:44";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-29 10:51";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -31714,6 +31714,13 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(ui.cur) ui.cur.textContent=fmtTime(c);
       if(ui.dur) ui.dur.textContent=(isFinite(d)&&d>0)?fmtTime(d):'--:--';
       ui.track.setAttribute('aria-valuenow',String(Math.round(k*100)));
+      if(ui.deskFill){
+        ui.deskFill.style.width=(k*100)+'%';
+        if(ui.deskKnob) ui.deskKnob.style.left=(k*100)+'%';
+        if(ui.deskCur) ui.deskCur.textContent=fmtTime(c);
+        if(ui.deskDur) ui.deskDur.textContent=(isFinite(d)&&d>0)?fmtTime(d):'--:--';
+        if(ui.deskTrack) ui.deskTrack.setAttribute('aria-valuenow',String(Math.round(k*100)));
+      }
       if(!document.hidden && Date.now()-msPosAt>900){ msPosAt=Date.now(); syncMedia(); }
     }
     function trackRatio(e){
@@ -32249,7 +32256,22 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
         '.bgm-dock .bgm-dock-btn:active,.bgm-dock .bgm-pill:active{transform:scale(.88);opacity:.72}',
         'body.is-home .bgm-dock{background:transparent;border:0;box-shadow:none}',
         'body.is-home .bgm-mark,body.is-home .bgm-dock .bgm-dock-btn,body.is-home .bgm-dock .bgm-pill,body.is-home .bgm-dock .bgm-pill-play{color:#FDF4E6}',
-        'body.is-home .bgm-mark{opacity:.92}'
+        'body.is-home .bgm-mark{opacity:.92}',
+        '.pip-wrap{padding:26px 12px 6px}',
+        '.bgm-dock{width:320px;gap:9px}',
+        '.bgm-top{width:320px;height:90px}',
+        '.bgm-dock .bgm-pill-play{top:56px;width:54px;height:54px}',
+        '.bgm-dock .bgm-pill-play svg{width:30px;height:30px}',
+        '.bgm-mark .bhp{stroke-width:2.15}',
+        '.bgm-mark .bhp-cup{stroke-width:2.05}',
+        '.bgm-ctl{height:42px}',
+        '.bgm-mid{gap:6px}',
+        '.bgm-dock .bgm-dock-btn,.bgm-dock .bgm-pill{width:42px;height:42px;border-radius:13px}',
+        '.bgm-dock #bgmPillPrev svg,.bgm-dock #bgmPillNext svg{width:32px;height:20px}',
+        '.bgm-dock #bgmPillMode svg{width:21px;height:21px}',
+        '.bgm-dock #bgmPill svg{width:21px;height:21px}',
+        '.pip-btn{width:30px;height:30px}',
+        '.pip-btn svg{width:14px;height:14px}'
       ].join('\n');
       function applyPipTheme(){
         if(!pipDoc) return;
@@ -32314,7 +32336,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       }
       function fallbackPopup(){
         try{
-          var w=window.open('', 'afeiBgmFloatWin', 'width=210,height=150,left='+Math.max(0,(screen.availWidth||1200)-240)+',top='+Math.max(0,(screen.availHeight||800)-220)+',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no');
+          var w=window.open('', 'afeiBgmFloatWin', 'width=410,height=196,left='+Math.max(0,(screen.availWidth||1200)-240)+',top='+Math.max(0,(screen.availHeight||800)-220)+',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no');
           if(!w) return false;
           try{ w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>阿飞音乐盒</title></head><body></body></html>'); w.document.close(); }catch(e){}
           mountPip(w,'popup');
@@ -32329,7 +32351,7 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
         if(coarse) return false;
         if(window.documentPictureInPicture){
           try{
-            window.documentPictureInPicture.requestWindow({width:182,height:116}).then(function(w){
+            window.documentPictureInPicture.requestWindow({width:392,height:176}).then(function(w){
               mountPip(w,'doc');
             }).catch(function(){
               if(!fallbackPopup()){ try{ toast('小窗没打开，已最小化到页面里'); }catch(e){} }
@@ -32551,6 +32573,39 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(ui.pillPrev) ui.pillPrev.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); playPrev(); });
       if(ui.pillPlay) ui.pillPlay.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); toggle(); });
       if(ui.pillNext) ui.pillNext.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); skipNext(false); });
+      /* 电脑端唱机卡：≥1024px 才显示（手机端原播放器不变，本卡 display:none） */
+      var desk=document.createElement('div');
+      desk.id='bgmDesk'; desk.className='bgm-desk'; desk.setAttribute('role','group'); desk.setAttribute('aria-label','阿飞音乐盒');
+      desk.innerHTML='<button class="bd-x bd-min" id="bdMin" type="button" aria-label="最小化到小窗" title="最小化到画中画小窗"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>'+
+        '<button class="bd-x" id="bdClose" type="button" aria-label="关闭播放器" title="关闭播放器">'+ICO_X+'</button>'+
+        '<span class="bgm-vinyl bd-vinyl" aria-hidden="true"></span>'+
+        '<div class="bd-main">'+
+          '<div class="bd-kicker"><span>阿飞音乐盒</span><em id="bdMode"></em></div>'+
+          '<div class="bd-name" id="bdName">点开听歌</div>'+
+          '<div class="bd-prog"><span id="bdCur">0:00</span>'+
+            '<div class="bd-track" id="bdTrack" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="bd-fill" id="bdFill"></i><b class="bd-knob" id="bdKnob"></b></div>'+
+            '<span id="bdDur">--:--</span></div>'+
+        '</div>'+
+        '<div class="bd-ctl">'+
+          '<button class="bd-btn" id="bdPrev" type="button" aria-label="上一首" title="上一首">'+ICO_PREV+'</button>'+
+          '<button class="bd-play" id="bdPlay" type="button" aria-label="播放 / 暂停" title="播放 / 暂停">'+ICO_PLAY+'</button>'+
+          '<button class="bd-btn" id="bdNext" type="button" aria-label="下一首" title="下一首">'+ICO_NEXT+'</button>'+
+          '<button class="bd-btn" id="bdMenu" type="button" aria-label="歌曲菜单" title="歌曲菜单">'+ICO_LIST+'</button>'+
+        '</div>';
+      document.body.appendChild(desk);
+      ui.desk=desk; ui.deskName=$('bdName'); ui.deskMode=$('bdMode'); ui.deskCur=$('bdCur'); ui.deskDur=$('bdDur');
+      ui.deskFill=$('bdFill'); ui.deskKnob=$('bdKnob'); ui.deskPlay=$('bdPlay'); ui.deskTrack=$('bdTrack');
+      $('bdPrev').addEventListener('click', function(e){ e.preventDefault(); playPrev(); });
+      $('bdPlay').addEventListener('click', function(e){ e.preventDefault(); toggle(); });
+      $('bdNext').addEventListener('click', function(e){ e.preventDefault(); skipNext(false); });
+      $('bdMenu').addEventListener('click', function(e){ e.preventDefault(); openSheet(); });
+      $('bdClose').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); var cb=$('bgmFloatClose'); if(cb) cb.click(); });
+      $('bdMin').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); var mb=$('bgmFloatMin'); if(mb) mb.click(); });
+      ui.deskTrack.addEventListener('click', function(e){
+        var r=ui.deskTrack.getBoundingClientRect();
+        var k=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));
+        try{ seekToRatio(k); }catch(ex){}
+      });
       setupFloat();
       ui.bar=$('bgmBar'); ui.barName=$('bgmBarName'); ui.barSub=$('bgmBarSub'); ui.barPlay=$('bgmBarPlay');
       /* 蝶语花境控制条里的音乐键（事件委托，面板重建也不失效） */
@@ -33032,6 +33087,10 @@ window.__BGM_LYRICS__={"云长": {"id": 1302999251, "artist": "七某人 / 网�
       if(ui.pillMode){ ui.pillMode.innerHTML=modeIcon(); ui.pillMode.title='播放顺序：'+mname+'（点一下切换）'; ui.pillMode.setAttribute('aria-label','播放顺序：'+mname+'（点一下切换）'); }
       updateSearchUI();
       if(ui.barPlay) ui.barPlay.innerHTML=playing?ICO_PAUSE:ICO_PLAY;
+      if(ui.deskName) ui.deskName.textContent=buffering?'缓冲中…':(song?song.n:(want?'准备中…':'点开听歌'));
+      if(ui.deskMode) ui.deskMode.textContent=mname;
+      if(ui.deskPlay){ ui.deskPlay.innerHTML=playing?ICO_PAUSE:ICO_PLAY; ui.deskPlay.setAttribute('aria-label', playing?'暂停':'播放'); ui.deskPlay.title=playing?'暂停':'播放'; }
+      if(ui.desk) ui.desk.classList.toggle('playing', playing);
       if(ui.barPlay) ui.barPlay.setAttribute('aria-label', playing?'暂停':'播放');
       if(ui.play) ui.play.innerHTML=playing?ICO_PAUSE:ICO_PLAY;
       if(ui.play) ui.play.setAttribute('aria-label', playing?'暂停':'播放');
@@ -38253,6 +38312,7 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
 </script>
 <style id="desk-fit-css">
 /* 桌面宽屏自适应：仅「宽屏 + 鼠标」启用；手机与触屏平板维持原版满格排版 */
+.bgm-desk{display:none}
 @media (min-width:1024px) and (hover:hover){
   /* 主容器放宽，底栏改为居中悬浮 dock，不再横铺整屏 */
   #app{max-width:1320px}
@@ -38572,6 +38632,78 @@ html[data-anv][data-theme="dark"][data-anv] .anv-coup{background:rgba(255,255,25
     border-radius:28px;
     box-shadow:0 0 0 1px var(--line),0 0 0 8px rgba(255,255,255,.42),0 36px 70px -46px rgba(92,66,138,.45);
   }
+
+  /* ===== 电脑端播放器：花笺唱机卡（替换 108px 小浮标） ===== */
+  body:not(.is-home):not(.lk-full):not(.dhyj-on) .bgm-float{display:none!important}
+  body:not(.is-home) .bgm-bar,body:not(.is-home) .bgm-pebble{display:none!important}
+  .bgm-desk{display:none}
+  body:not(.is-home):not(.bgm-closed):not(.lk-full):not(.dhyj-on) .bgm-desk{
+    display:grid;position:fixed;right:26px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:36;
+    width:484px;box-sizing:border-box;padding:14px 16px;border-radius:22px;
+    grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:center;
+    border:1px solid rgba(196,155,94,.44);color:#41342A;
+    background:linear-gradient(135deg,#FFFDF7 0%,#FBF5E8 56%,#F5E8D3 100%);
+    box-shadow:0 30px 60px -36px rgba(116,78,34,.52),0 3px 10px -6px rgba(116,78,34,.2),inset 0 1px 0 rgba(255,255,255,.92);
+  }
+  :root[data-theme="dark"] body:not(.is-home):not(.bgm-closed):not(.lk-full):not(.dhyj-on) .bgm-desk{
+    border-color:rgba(210,170,110,.32);color:#F1E4D2;
+    background:linear-gradient(135deg,#241D17 0%,#1D1712 60%,#17120E 100%);
+    box-shadow:0 30px 60px -34px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,240,214,.08);
+  }
+  .bgm-desk .bd-vinyl{width:52px;height:52px;grid-column:1;justify-self:center;
+    background:repeating-radial-gradient(circle at 50% 50%,rgba(255,250,238,.55) 0 1px,rgba(168,128,74,.22) 1px 3px),
+      radial-gradient(circle at 32% 26%,#FFFBF0,#EFE0C6 48%,#D8BE94 100%);
+    border:1px solid rgba(196,155,94,.85);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 2px 6px -2px rgba(122,84,42,.45)}
+  .bgm-desk .bd-vinyl::before{inset:29%;
+    background:radial-gradient(circle at 50% 50%,#3A2917 0 15%,#C9A46A 16% 56%,#A9803F 57% 100%);
+    box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+  .bgm-desk .bd-vinyl::after{inset:6%;opacity:.4}
+  .bgm-desk .bd-main{grid-column:2;min-width:0}
+  .bgm-desk .bd-ctl{grid-column:3;display:flex;align-items:center;gap:7px}
+  .bgm-desk .bd-x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;padding:0;
+    border:1px solid rgba(196,155,94,.5);background:#FFFDF7;color:#9E886D;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 5px 12px -7px rgba(116,78,34,.5);transition:transform .14s ease,color .16s ease}
+  .bgm-desk .bd-x svg{width:10px;height:10px;display:block}
+  .bgm-desk .bd-x:hover{color:#6B573F;transform:scale(1.06)}
+  .bgm-desk .bd-x.bd-min{right:19px}
+  .bgm-desk .bd-kicker{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:2.2px;color:#B8843C;line-height:1}
+  .bgm-desk .bd-kicker em{font-style:normal;font-weight:500;letter-spacing:.6px;font-size:10px;color:#8A7458;
+    background:rgba(196,155,94,.16);padding:2px 8px;border-radius:999px}
+  .bgm-desk .bd-name{margin-top:6px;font-size:16.5px;font-weight:600;letter-spacing:.6px;color:#3A2D20;line-height:1.25;
+    font-family:"Afly Display","Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bgm-desk .bd-prog{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:11.5px;letter-spacing:.3px;
+    color:#7E6A52;font-variant-numeric:tabular-nums;line-height:1}
+  .bgm-desk .bd-track{position:relative;flex:1;height:14px;cursor:pointer;touch-action:none}
+  .bgm-desk .bd-track::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;background:rgba(196,155,94,.26)}
+  .bgm-desk .bd-fill{position:absolute;left:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;width:0;
+    background:linear-gradient(90deg,#E3BD7A,#B07F3B);transition:width .2s linear;pointer-events:none}
+  .bgm-desk .bd-knob{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;
+    background:#FFFDF7;border:2px solid #B8843C;box-shadow:0 2px 6px -2px rgba(90,60,25,.45);transition:left .2s linear;pointer-events:none}
+  .bgm-desk .bd-btn{width:34px;height:34px;border-radius:50%;padding:0;border:1px solid rgba(196,155,94,.42);
+    background:rgba(255,253,247,.9);color:#6B573F;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+  .bgm-desk .bd-btn svg{width:16px;height:16px;display:block}
+  .bgm-desk .bd-btn:hover{background:#FFF6E4;border-color:#C29450;color:#41342A}
+  .bgm-desk .bd-btn:active{transform:scale(.92)}
+  .bgm-desk .bd-play{width:44px;height:44px;border-radius:50%;padding:0;border:1px solid #C99A55;color:#3B2B18;
+    background:linear-gradient(155deg,#F1DDB4 0%,#DCB678 52%,#BE8E49 100%);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 10px 18px -10px rgba(150,105,48,.78),inset 0 1px 0 rgba(255,255,255,.75);
+    transition:transform .12s ease,filter .16s ease}
+  .bgm-desk .bd-play svg{width:17px;height:17px;display:block}
+  .bgm-desk .bd-play .ico-play{margin-left:2px}
+  .bgm-desk .bd-play:hover{filter:brightness(1.04)}
+  .bgm-desk .bd-play:active{transform:scale(.94)}
+  :root[data-theme="dark"] .bgm-desk .bd-kicker{color:#DBB77C}
+  :root[data-theme="dark"] .bgm-desk .bd-kicker em,
+  :root[data-theme="dark"] .bgm-desk .bd-prog{color:#B8A58C}
+  :root[data-theme="dark"] .bgm-desk .bd-name{color:#F4E8D6}
+  :root[data-theme="dark"] .bgm-desk .bd-btn{background:rgba(255,246,230,.06);border-color:rgba(210,170,110,.3);color:#E4CFB0}
+  :root[data-theme="dark"] .bgm-desk .bd-btn:hover{background:rgba(255,246,230,.12);color:#FFF3DE}
+  :root[data-theme="dark"] .bgm-desk .bd-x{background:#2A221B;border-color:rgba(210,170,110,.34);color:#C3AE90}
+  :root[data-theme="dark"] .bgm-desk .bd-track::before{background:rgba(210,170,110,.24)}
+
 }
 
 </style>
