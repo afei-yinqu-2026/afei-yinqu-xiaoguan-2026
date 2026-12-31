@@ -60,10 +60,21 @@ def parse_live(obj):
 
 
 async def fetch_via_browser():
+    # 本机热备复用已扫码登录的 Chrome 配置，降低抖音风控拦截概率；
+    # GitHub Actions 无该目录时自动退回无痕浏览器。
+    prof = os.path.abspath(REPO + '/../xd_profile')
+    has_prof = os.path.isdir(prof)
     async with async_playwright() as p:
-        b = await p.chromium.launch()
-        c = await b.new_context(user_agent=UA, viewport={'width': 1280, 'height': 900})
-        pg = await c.new_page()
+        if has_prof:
+            c = await p.chromium.launch_persistent_context(
+                prof, headless=True, user_agent=UA, viewport={'width': 1280, 'height': 900},
+                args=['--disable-blink-features=AutomationControlled'])
+            pg = c.pages[0] if c.pages else await c.new_page()
+            b = None
+        else:
+            b = await p.chromium.launch()
+            c = await b.new_context(user_agent=UA, viewport={'width': 1280, 'height': 900})
+            pg = await c.new_page()
         cap = {}
 
         async def on_req(r):
@@ -75,7 +86,9 @@ async def fetch_via_browser():
         await pg.goto(PAGE, wait_until='domcontentloaded', timeout=30000)
         await pg.wait_for_timeout(3200)
         cookies = await c.cookies()
-        await b.close()
+        await c.close()
+        if b is not None:
+            await b.close()
     if not cap.get('url'):
         raise RuntimeError('profile API not captured')
     h = {k: v for k, v in cap['headers'].items()
