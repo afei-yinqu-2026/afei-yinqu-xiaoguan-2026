@@ -3,7 +3,10 @@
 # 用法：
 #   python3.11 tools/release.py check                 校验版本一致性与受保护资产
 #   python3.11 tools/release.py bump "2027-01-01 12:00" 一键同步全站版本
-# 配合 .git/hooks/pre-push：改了页面或 sw.js 却没升版本号时直接拒绝推送。
+# 配合 .git/hooks/pre-push：改了页面或 sw.js 却没升版本号时直接拒绝推送；
+# 配合 .github/workflows/protect.yml：任何推送 main 的改版若弄丢监测资产，CI 直接失败。
+# 监测为 GitHub Actions（免费主跑）+ 本机 /etc/cron.d/afei-live-monitor（热备自动接管）双活，
+# 改版时不得删除或停用该 cron 配置、monitor-state 分支的台账镜像与当日快照。
 import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
