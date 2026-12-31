@@ -428,7 +428,9 @@ def main():
     else:
         log('status=0 (unchanged) via=%s' % via)
         changed = False
-    if changed:
+    # 即使直播状态无变化，remote 模式也必须续写心跳：
+    # 双活靠 last_beat/by 判断对方是否存活，否则没开播时热备接管了也看不出在线。
+    if changed or STATE_MODE == 'remote':
         s['last_beat'] = now_epoch
         s['by'] = RUNNER
         save_state(s)
