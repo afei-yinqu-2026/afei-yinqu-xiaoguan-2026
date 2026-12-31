@@ -4,12 +4,9 @@
 # 北京时间 2027-01-01 00:00 起，把每场开播/关播的年月日时分秒与总时长写入 live_auto.csv，
 # 供 index.html / app.html / plain.html 的「个播」栏管理员台账自动同步。
 # 改版检查清单：保留本文件、保留 live_auto.csv、保留三主页面 live-chron-css 与
-# liveEnabled / LIVE_AUTO_FEED / liveSyncFeed 等台账模块，以及每 5 分钟的自动监测任务。
-# 阿飞抖音开播自动监测（秒级、10分钟以内短播不计入）
-# 读取公开 user/profile/other 的 live_status / room_id；
-# 北京时间 2027-01-01 00:00 起，按状态变化记录每场开播/关播的年月日时分秒与总时长，
-# 写入仓库 live_auto.csv 供音趣小馆「个播」栏管理员台账自动同步。
-import asyncio, csv, datetime as dt, json, os, subprocess, sys, time
+# liveEnabled / LIVE_AUTO_FEED / liveSyncFeed 等台账模块，以及 GitHub Actions / 每 5 分钟监测任务。
+# 运行在 GitHub Actions 时设 DY_STATE_MODE=remote，状态持久化到 monitor-state 分支。
+import asyncio, base64, csv, datetime as dt, json, os, subprocess, sys, time
 import requests
 from playwright.async_api import async_playwright
 
@@ -24,6 +21,11 @@ CSV_PATH = REPO + '/live_auto.csv'
 STATE_PATH = REPO + '/dy_monitor_state.json'
 CRED_PATH = '/tmp/dy_api_cred.json'
 LOG = '/tmp/dy_monitor.log'
+STATE_MODE = os.environ.get('DY_STATE_MODE', 'local')
+GH_API = 'https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026'
+STATE_BRANCH = 'monitor-state'
+STATE_FILE = 'dy_monitor_state.json'
+_STATE_SHA = ''
 # 令牌只从本机环境变量或未跟踪文件读取，绝不写进仓库
 TOKEN = os.environ.get('DY_GH_TOKEN') or ''
 if not TOKEN:
@@ -112,7 +114,37 @@ def blank_state():
     return {'live': False, 'start_epoch': 0, 'last_seen': 0, 'room_id': '', 'pending_end': None, 'consec_err': 0}
 
 
+def _gh_headers():
+    return {'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'}
+
+
+def _remote_state_get():
+    global _STATE_SHA
+    r = requests.get(GH_API + '/contents/' + STATE_FILE,
+                     params={'ref': STATE_BRANCH}, headers=_gh_headers(), timeout=15)
+    if r.status_code == 404:
+        _STATE_SHA = ''
+        return blank_state()
+    r.raise_for_status()
+    d = r.json()
+    _STATE_SHA = d.get('sha', '')
+    try:
+        raw = base64.b64decode(d.get('content', '')).decode('utf-8')
+        s = json.loads(raw)
+        return s if isinstance(s, dict) else blank_state()
+    except Exception:
+        return blank_state()
+
+
 def load_state():
+    if STATE_MODE == 'remote':
+        try:
+            base = blank_state()
+            base.update(_remote_state_get())
+            return base
+        except Exception as e:
+            raise RuntimeError('remote state read failed: ' + str(e)[:140])
     try:
         s = json.load(open(STATE_PATH, encoding='utf-8'))
         if not isinstance(s, dict):
@@ -125,6 +157,20 @@ def load_state():
 
 
 def save_state(s):
+    if STATE_MODE == 'remote':
+        payload = {'message': '开播监测状态更新', 'branch': STATE_BRANCH,
+                   'content': base64.b64encode(json.dumps(s, ensure_ascii=False).encode('utf-8')).decode('ascii')}
+        if _STATE_SHA:
+            payload['sha'] = _STATE_SHA
+        r = requests.put(GH_API + '/contents/' + STATE_FILE, headers=_gh_headers(), json=payload, timeout=15)
+        if r.status_code == 409:
+            # 并发冲突：重读最新 sha 后再试一次
+            _remote_state_get()
+            payload['sha'] = _STATE_SHA
+            r = requests.put(GH_API + '/contents/' + STATE_FILE, headers=_gh_headers(), json=payload, timeout=15)
+        r.raise_for_status()
+        _STATE_SHA = (r.json() or {}).get('content', {}).get('sha', _STATE_SHA)
+        return
     json.dump(s, open(STATE_PATH, 'w'), ensure_ascii=False, indent=1)
 
 
@@ -191,15 +237,25 @@ def record_session(start_epoch, end_epoch, room_id):
 
 def main():
     now = dt.datetime.now(BJ)
+    if STATE_MODE == 'remote' and not TOKEN:
+        log('[ALERT] remote 模式缺少 DY_GH_TOKEN')
+        return 1
+    try:
+        s = load_state()
+    except Exception as e:
+        log('[ALERT] 状态读取失败，跳过本轮以免误记：' + str(e)[:160])
+        return 1
     try:
         st, rid, nick, via = fetch_status()
     except Exception as e:
         log('[ALERT] 检测失败：' + str(e)[:180])
-        s = load_state()
         s['consec_err'] = int(s.get('consec_err') or 0) + 1
         if s['consec_err'] >= 2:
             log('[ALERT] 已连续 %d 次检测失败，请检查抖音风控/凭据与网络' % s['consec_err'])
-        save_state(s)
+        try:
+            save_state(s)
+        except Exception as e2:
+            log('[ALERT] 失败状态写回失败：' + str(e2)[:140])
         return 1
     live = st > 0
     if now < ENABLE_AT:
@@ -207,7 +263,6 @@ def main():
         return 0
 
     now_epoch = int(time.time())
-    s = load_state()
     s['consec_err'] = 0
     changed = True
     pend = s.get('pending_end')
