@@ -111,7 +111,8 @@ def fetch_status():
 
 
 def blank_state():
-    return {'live': False, 'start_epoch': 0, 'last_seen': 0, 'room_id': '', 'pending_end': None, 'consec_err': 0}
+    return {'live': False, 'start_epoch': 0, 'last_seen': 0, 'room_id': '', 'pending_end': None,
+            'consec_err': 0, 'last_beat': 0}
 
 
 def _gh_headers():
@@ -259,11 +260,18 @@ def main():
             log('[ALERT] 失败状态写回失败：' + str(e2)[:140])
         return 1
     live = st > 0
+    now_epoch = int(time.time())
+    s['last_beat'] = now_epoch
     if now < ENABLE_AT:
+        if STATE_MODE == 'remote':
+            # 仅更新 monitor-state 分支的心跳时间戳，不写 live_auto.csv、不统计任何场次
+            try:
+                save_state(s)
+            except Exception as e:
+                log('[WARN] 心跳写回失败：' + str(e)[:140])
         log('PRE-2027 status=%s room=%s nick=%s via=%s (仅测试，不写入任何记录)' % (st, rid, nick, via))
         return 0
 
-    now_epoch = int(time.time())
     s['consec_err'] = 0
     changed = True
     pend = s.get('pending_end')
@@ -305,6 +313,7 @@ def main():
         log('status=0 (unchanged) via=%s' % via)
         changed = False
     if changed:
+        s['last_beat'] = now_epoch
         save_state(s)
     return 0
 
