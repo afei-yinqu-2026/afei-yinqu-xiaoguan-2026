@@ -353,10 +353,15 @@ def main():
     if STATE_MODE == 'remote' and RUNNER != 'actions':
         beat = int(s.get('last_beat') or 0)
         age = int(time.time()) - beat
-        if beat and 0 <= age <= TAKEOVER_SEC:
-            log('YIELD 主监测心跳正常（%s，%d秒前），本地热备让位' % (s.get('by') or 'unknown', age))
+        # 只有 GitHub Actions 真正写入的新鲜心跳才让位；若心跳是本地自己写的，
+        # 说明云端主跑尚未接手，本地必须每 5 分钟连续检测，不能隔拍空转。
+        if beat and s.get('by') == 'actions' and 0 <= age <= TAKEOVER_SEC:
+            log('YIELD 主监测心跳正常（actions，%d秒前），本地热备让位' % age)
             return 0
-        log('TAKEOVER 主监测心跳已过期（%d秒），本地热备接管' % (age if beat else -1))
+        if beat and s.get('by') == 'local' and 0 <= age <= TAKEOVER_SEC:
+            log('KEEP 本地热备连续接管（上一拍 %d秒前），保持每5分钟检测' % age)
+        else:
+            log('TAKEOVER 主监测心跳已过期（%d秒），本地热备接管' % (age if beat else -1))
     try:
         st, rid, nick, via = fetch_status()
     except Exception as e:
