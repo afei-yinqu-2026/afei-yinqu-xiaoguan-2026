@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-eye="on" data-skin="champagne" data-inspector-id="html:d3b72785:0">
-<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https://miaoda.feishu.cn https://sf3-scmcdn-cn.feishucdn.com; connect-src 'self' https://afei-yinqu-2026.github.io https://jsonstorage.com https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://testingcf.jsdelivr.net https://gcore.jsdelivr.net https://ipwho.is https://lrclib.net https://ae5402123fa7be889.app.workbuddy.host wss://ae5402123fa7be889.app.workbuddy.host; frame-src 'self' data: https://player.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'"><script id="cloud-vault">
+<head data-inspector-id="html:d3b72785:1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https://miaoda.feishu.cn https://sf3-scmcdn-cn.feishucdn.com; connect-src 'self' https://afei-yinqu-2026.github.io https://jsonstorage.com https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://testingcf.jsdelivr.net https://gcore.jsdelivr.net https://ipwho.is https://lrclib.net https://ae5402123fa7be889.app.workbuddy.host wss://ae5402123fa7be889.app.workbuddy.host; frame-src 'self' data: https://player.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'"><script id="visit-test-guard">(function(){try{var q=decodeURIComponent(String(location.search||"")+String(location.hash||""));if(/(^|[?&#])(test|测试)(=1|&|$|#)/i.test(q)||/[?&#](qa|debug|dev)=1(&|$)/i.test(q)){localStorage.setItem("afei_test_device_v1","1");}}catch(e){}})();</script><script id="cloud-vault">
 /* ===== 管理写密钥库（不随页面公开）=====
    管理类云空间（自动发布 / 历史备份 / 权限名单 / 音乐盒歌单 / 更新模式）的写 Key 不再写死在页面里。
    管理员（总管理员或受邀成员）在本机「后台 → 系统设置 → 管理密钥包」粘贴一次密钥包即可写入本机；
@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-31 18:28"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-31 18:44"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -10120,7 +10120,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-31 18:28";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-31 18:44";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -20265,14 +20265,21 @@ function visitIsHuman(ip,dv){
 }
 /* 记一次：先拿 IP（最多等 2.5 秒）→ 读云端 → 统计按设备天 +1、明细按「型号+IP」去重只更新时间 → 写回。
    同一个人（手机型号 + 公网 IP 都相同）在明细里只保留一条，时间更新为最后一次来访，不反复堆记录。 */
-/* 管理员本人、主人设备（解锁过管理员密码的手机/电脑）、测试设备（本机 afei_test_device_v1=1，或网址带 ?test=1 / #test=1）
-   都不计入访客记录：既不加今日/累计，也不写最近来访明细。 */
+/* 管理员本人、主人设备（解锁过管理员密码的手机/电脑）、一切测试设备与测试访问
+   都不计入访客记录：既不加今日/累计/近7天，也不写最近来访明细。
+   网址带 ?test / #test / ?qa=1 / ?debug=1 等测试参数时，顺手把本机永久标成测试设备，
+   之后即使去掉参数再打开也不会混进真实访客汇总。 */
 function visitIsSelf(){
   try{
     if(typeof Admin!=="undefined" && Admin.isAdmin && Admin.isAdmin()) return true;
     if(localStorage.getItem("afei_owner_device_v1")==="1") return true;
     if(localStorage.getItem("afei_test_device_v1")==="1") return true;
-    if(/[?&#](test|测试)=1(&|$)/i.test(String(location.search||"")+String(location.hash||""))) return true;
+    if(localStorage.getItem("afei_test_mode_v1")==="1") return true;
+    var q=decodeURIComponent(String(location.search||"")+String(location.hash||""));
+    if(/(^|[?&#])(test|测试)(=1|&|$|#)/i.test(q) || /[?&#](qa|debug|dev)=1(&|$)/i.test(q)){
+      try{ localStorage.setItem("afei_test_device_v1","1"); }catch(e){}
+      return true;
+    }
   }catch(e){}
   return false;
 }
@@ -20318,16 +20325,37 @@ function visitReport(){
         doc.logs.push(rec);
       }catch(e){}
       visitTrim(doc);
+      visitRecalc(doc);
       return visitCloudPut(doc).then(function(){ visitCacheWrite(doc); visitMarkToday(); return true; });
     });
   }).catch(function(){ return false; }).then(function(ok){ visitPending=null; return ok; });
   return visitPending;
 }
+/* 所有汇总（今日/累计/近7天/柱状图/明细）一律只认清洗后的真实访客明细，
+   云端历史 days/total 里可能残留的测试访问不再参与汇总计算。 */
+function visitRealLogs(doc){
+  return (((doc&&doc.logs)||[]).filter(function(x){ return !visitIsBotLog(x); }));
+}
+/* 让云端 days/total 也与真实明细一致，备份 飞.json 里同样不带任何测试号汇总 */
+function visitRecalc(doc){
+  var logs=visitRealLogs(doc), days={}, i, k;
+  for(i=0;i<logs.length;i++){
+    k=String(logs[i].t||'').slice(0,10);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k)) days[k]=(days[k]||0)+1;
+  }
+  doc.days=days; doc.total=logs.length;
+  return doc;
+}
 function visitWeek(doc){
-  var arr=[], now=new Date(), max=1, i, d, k, n;
+  var logs=visitRealLogs(doc), cnt={}, i, k, n;
+  for(i=0;i<logs.length;i++){
+    k=String(logs[i].t||'').slice(0,10);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k)) cnt[k]=(cnt[k]||0)+1;
+  }
+  var arr=[], now=new Date(), max=1, d;
   for(i=6;i>=0;i--){
     d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
-    k=visitDayStr(d); n=(doc.days&&doc.days[k])||0;
+    k=visitDayStr(d); n=cnt[k]||0;
     if(n>max) max=n;
     arr.push({key:k,n:n,label:(i===0?'今天':'周'+'日一二三四五六'.charAt(d.getDay())),today:i===0});
   }
@@ -20352,15 +20380,15 @@ function visitCardHTML(){
       '</div>'+
       '<div id="vsLogs" class="vs-logs"><div class="field-hint">正在读取…</div></div>'+
     '</div>'+
-    '<div class="field-hint" style="margin-top:8px">同一个手机型号 + 同一个公网 IP 算同一个人，只保留一条，时间是他<b>最后一次来访</b>，不会反复堆记录。自动记 IP、城市、型号；拿不到 IP 时只按型号判断。仅管理员能看到，访客本人看不到。不记姓名、手机号、设备号。机器人、爬虫、无头浏览器、云服务器（如腾讯云）的访问会<b>自动过滤</b>；管理员本人、主人手机和测试设备的访问也<b>不计数、不登记</b>。点「展开当天全部访客」可看今天所有真人访客。</div>'+
+    '<div class="field-hint" style="margin-top:8px">同一个手机型号 + 同一个公网 IP 算同一个人，只保留一条，时间是他<b>最后一次来访</b>，不会反复堆记录。今日访客、累计来访、近 7 天全部按<b>真实访客明细</b>汇总，绝不计算任何测试号。自动记 IP、城市、型号；拿不到 IP 时只按型号判断。仅管理员能看到，访客本人看不到。不记姓名、手机号、设备号。机器人、爬虫、无头浏览器、模拟器、云服务器（如腾讯云）的访问会<b>自动过滤</b>；管理员本人、主人手机、带测试参数的访问和已标记为测试设备的访问也<b>不计数、不登记</b>。点「展开当天全部访客」可看今天所有真实访客。</div>'+
   '</div>';
 }
 /* 当天全部真人访客：明细里时间落在今天的记录（同一人只留一条，时间已更新为最后一次来访）。
    测试账号 / 管理员本人 / 主人设备从不写入明细；旧版本遗留的机器记录在读取时也会被 visitIsBotLog 清掉。 */
 function visitTodayLogs(doc){
   var t=visitDayStr();
-  return (doc.logs||[]).filter(function(x){
-    return x && !visitIsBotLog(x) && String(x.t||'').slice(0,10)===t;
+  return visitRealLogs(doc).filter(function(x){
+    return String(x.t||'').slice(0,10)===t;
   }).slice().reverse();
 }
 function visitLogRowHTML(x){
@@ -20377,15 +20405,15 @@ function visitLogRowHTML(x){
 function visitPaintCard(doc,state){
   if(!$('visit-card')) return;
   doc=visitClean(doc);
-  var hasData=!!(doc.updated||doc.total||Object.keys(doc.days).length);
+  var realLogs=visitRealLogs(doc), hasData=!!(doc.updated||realLogs.length);
   if(state==='loading' && !hasData){
     if($('vsState')){ $('vsState').textContent='正在读取今日访客…'; $('vsState').style.color=''; }
     return;
   }
   var t=visitDayStr(), w=visitWeek(doc), sum7=0, i;
   for(i=0;i<w.list.length;i++) sum7+=w.list[i].n;
-  if($('vsToday')) $('vsToday').textContent=String(doc.days[t]||0);
-  if($('vsTotal')) $('vsTotal').textContent=String(doc.total||0);
+  if($('vsToday')) $('vsToday').textContent=String(w.list[w.list.length-1].n);
+  if($('vsTotal')) $('vsTotal').textContent=String(realLogs.length);
   if($('vsWeek')) $('vsWeek').textContent=String(sum7);
   if($('vsTodaySub')) $('vsTodaySub').textContent='今天 · '+t.slice(5).replace('-','/');
   var bars=$('vsBars');
@@ -20408,11 +20436,11 @@ function visitPaintCard(doc,state){
   var lt=$('vsLogTitle');
   if(lt){
     lt.innerHTML=visitAllOpen
-      ? ('当天全部访客 <small>'+todayLogs.length+' 人 · 仅真人 · 已排除测试账号</small>')
+      ? ('当天全部访客 <small>'+todayLogs.length+' 人 · 仅真实访客 · 已排除测试设备</small>')
       : ('最近来访 <small>同一人只留一条 · 显示最后访问时间</small>');
   }
   if(logsBox){
-    var logs=visitAllOpen?todayLogs:(doc.logs||[]).filter(function(x){ return !visitIsBotLog(x); }).slice().reverse().slice(0,12);
+    var logs=visitAllOpen?todayLogs:realLogs.slice().reverse().slice(0,12);
     logsBox.className='vs-logs'+(visitAllOpen?' all':'');
     if(logs.length){
       logsBox.innerHTML=logs.map(visitLogRowHTML).join('');
@@ -20434,8 +20462,10 @@ function visitPaintCard(doc,state){
    认不准的一律按机器处理；手机、平板、Windows/Mac/Chromebook 和常见手机型号保留，避免误删真人。 */
 function visitIsBotLog(x){
   if(!x) return true;
-  var m=String(x.model||'').trim(), t=String(x.type||'').toLowerCase();
+  var m=String(x.model||'').trim(), t=String(x.type||'').toLowerCase(), o=String(x.os||'').trim();
   if(!m || m==='未知设备') return true;
+  /* 测试设备 / 模拟器 / 调试机型：一律视为测试号，不进明细也不进汇总 */
+  if(/test|测试|simulator|emulator|模拟|headless|puppeteer|playwright|debug|\bqa\b|zh-hans-cn|nexus\s*5/i.test(m+' '+o)) return true;
   if(/linux|x11/i.test(m)) return true;
   if(m==='Windows 电脑'||m==='Mac 电脑'||m==='Chromebook') return false;
   if(t==='phone'||t==='tablet') return false;
@@ -20449,11 +20479,13 @@ function visitLoadAdmin(force){
   visitAdminLoading=chain.then(function(){
     return visitCloudGet();
   }).then(function(doc){
-    /* 发现不是真人的旧记录就直接删掉，并写回云端（不用手动清理） */
+    /* 测试设备/模拟器/机器的旧记录直接删掉，并按真实明细重算 days/total 写回云端 */
     if(Array.isArray(doc.logs)){
       var before=doc.logs.length;
       doc.logs=doc.logs.filter(function(x){ return !visitIsBotLog(x); });
-      if(doc.logs.length!==before){
+      var oldDays=JSON.stringify(doc.days||{}), oldTotal=doc.total;
+      visitRecalc(doc);
+      if(doc.logs.length!==before || JSON.stringify(doc.days)!==oldDays || doc.total!==oldTotal){
         return visitCloudPut(doc).then(function(){ return doc; }, function(){ return doc; });
       }
     }
