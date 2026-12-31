@@ -158,6 +158,7 @@ def load_state():
 
 def save_state(s):
     if STATE_MODE == 'remote':
+        global _STATE_SHA
         payload = {'message': '开播监测状态更新', 'branch': STATE_BRANCH,
                    'content': base64.b64encode(json.dumps(s, ensure_ascii=False).encode('utf-8')).decode('ascii')}
         if _STATE_SHA:
