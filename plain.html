@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-31 19:59"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2026-12-31 20:32"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -10195,7 +10195,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2026-12-31 19:59";   /* 本版实际发布时间 */
+var BUILD_UPD="2026-12-31 20:32";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -12710,8 +12710,9 @@ function liveEnabled(){
   return u.getUTCFullYear()>2027 || (u.getUTCFullYear()===2027 && (u.getUTCMonth()>0 || u.getUTCDate()>=1));
 }
 var KEY_LIVEFEED='afei_livefeed_v1';
+var LIVE_AUTO_FEED='https://raw.githubusercontent.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/main/live_auto.csv';
 var _liveLastSync=0, _liveDelegated=false;
-function liveFeedLoad(){ try{ return String(localStorage.getItem(KEY_LIVEFEED)||'').trim(); }catch(e){ return ''; } }
+function liveFeedLoad(){ try{ var u=String(localStorage.getItem(KEY_LIVEFEED)||'').trim(); return u||LIVE_AUTO_FEED; }catch(e){ return LIVE_AUTO_FEED; } }
 function liveFeedSave(u){ try{ localStorage.setItem(KEY_LIVEFEED,String(u||'').trim()); return true; }catch(e){ return false; } }
 function liveRowsHTML(rows,admin){
   if(!rows||!rows.length) return '<div class="lc-empty">'+esc(liveYear||new Date().getFullYear())+' 年还没有登记开播记录。<br>'+(admin?'点下方「登记一场」或「自动读取 CSV」，把每一场相遇补进来。':'等管理员把开播记录收进小馆，这里就会慢慢亮起来。')+'</div>';
@@ -12811,7 +12812,7 @@ function liveSyncFeed(silent){
 }
 function liveAutoSyncFeed(){
   if(!liveFeedLoad()) return;
-  if(Date.now()-(_liveLastSync||0)<6*3600000) return;
+  if(Date.now()-(_liveLastSync||0)<5*60*1000) return;
   liveSyncFeed(true).then(function(n){ if(n>0 && (route==='solo'||route==='live')) paint(); });
 }
 function liveApplyGates(){
@@ -12867,7 +12868,7 @@ function liveSoloCardHTML(){
       '<input type="url" id="lcFeedUrl" placeholder="https://.../livelog.csv" value="'+esc(liveFeedLoad())+'">'+
       '<div class="lc-acts"><button type="button" class="lc-btn" id="lcFeedSave">保存数据源</button>'+
       '<button type="button" class="lc-btn" id="lcFeedSync">立即读取并合并</button>'+
-      '<small>第三方平台无公开接口；自动读取支持本站同源、GitHub Raw / Pages、jsonstorage 等安全直链，或直接选本地 CSV / JSON 文件。</small></div></div>'+
+      '<small>已内置「抖音开播自动监测」数据源（每 5 分钟检测一次开播/下播并自动写入）；也可换成本站同源、GitHub Raw / Pages、jsonstorage 直链，或选本地 CSV / JSON 文件。</small></div></div>'+
     '<p class="lc-hint">仅管理密码登录后可见；数据自动同步到管理员各设备，访客看不到本模块。</p>'+
   '</div>';
 }
