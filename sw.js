@@ -13,6 +13,12 @@
       发版只需上传改动文件，并把版本号统一成同一个时间：index.html / app.html / plain.html 的
       <meta name="app-ver"> 与 BUILD_UPD、各子页 app-ver、封面印章 data-ver-date / data-ver-time、
       以及本文件的 VERSION。每版务必全部同步，否则离线壳会误判新旧、来回切版。
+   7) 【永久保留 · 个播开播统计】无论以后怎样改版，都不得删除或停用：
+      tools/dy_monitor.py（每 5 分钟自动监测，北京时间 2027-01-01 起写 live_auto.csv）、
+      live_auto.csv（自动数据源）、以及三主页面里的 live-chron-css 样式块与
+      liveEnabled / LIVE_AUTO_FEED / liveSyncFeed / liveSoloCardHTML 等台账模块。
+      后台任务固定执行 `python3.11 tools/dy_monitor.py`，短播不足 10 分钟不计入，
+      仅限管理密码登录后在「个播」栏可见，粉丝页面不得有任何显示或提示。
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
