@@ -8,7 +8,7 @@ import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'app.html', 'plain.html', 'dhyj.html', 'dr-page.html', 'listen.html']
-PROTECTED = ['tools/dy_monitor.py']
+PROTECTED = ['tools/dy_monitor.py', '.github/workflows/live-monitor.yml']
 PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed', 'liveSoloCardHTML']
 
 
