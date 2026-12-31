@@ -6,13 +6,13 @@
 # 改版检查清单：保留本文件、保留 live_auto.csv、保留三主页面 live-chron-css 与
 # liveEnabled / LIVE_AUTO_FEED / liveSyncFeed 等台账模块，以及 GitHub Actions / 每 5 分钟监测任务。
 # 运行在 GitHub Actions 时设 DY_STATE_MODE=remote，状态持久化到 monitor-state 分支。
-import asyncio, base64, csv, datetime as dt, json, os, subprocess, sys, time
+import asyncio, base64, csv, datetime as dt, io, json, os, sys, time
 import requests
 from playwright.async_api import async_playwright
 
 BJ = dt.timezone(dt.timedelta(hours=8))
 ENABLE_AT = dt.datetime(2027, 1, 1, 0, 0, tzinfo=BJ)
-MIN_DUR = 600            # 10 分钟以内（含）的短播不计入
+MIN_DUR = 600            # 10 分钟以内（含 10 分钟）的短播不计入
 GAP_WARN = 1200          # 连续监测空窗超过 20 分钟视为中断
 SEC_UID = 'MS4wLjABAAAAdAnDNT8BJkREEY8uNGXJx2TX1_-W3dMxkiZ9p5znmb8'
 PAGE = 'https://www.douyin.com/user/' + SEC_UID
@@ -96,15 +96,15 @@ def fetch_status():
             r = requests.get(cred['url'], headers=h, cookies=ck, timeout=12)
             r.raise_for_status()
             st, rid, nick = parse_live(r.json())
-            if not nick:
-                raise RuntimeError('empty profile')
+            if '阿飞' not in (nick or ''):
+                raise RuntimeError('账号不匹配，拒绝记录：' + str(nick)[:60])
             return st, rid, nick, 'api'
         except Exception as e:
             err = e
             log('[RETRY %d/3] credential refresh: %s' % (attempt + 1, str(e)[:120]))
             try:
                 st, rid, nick = asyncio.run(fetch_via_browser())
-                if nick:
+                if '阿飞' in (nick or ''):
                     return st, rid, nick, 'browser'
             except Exception as e2:
                 err = e2
@@ -122,12 +122,27 @@ def _gh_headers():
             'X-GitHub-Api-Version': '2022-11-28'}
 
 
+def _ensure_state_branch():
+    r = requests.get(GH_API + '/git/ref/heads/' + STATE_BRANCH, headers=_gh_headers(), timeout=15)
+    if r.status_code == 200:
+        return
+    m = requests.get(GH_API + '/git/ref/heads/main', headers=_gh_headers(), timeout=15)
+    m.raise_for_status()
+    c = requests.post(GH_API + '/git/refs', headers=_gh_headers(),
+                      json={'ref': 'refs/heads/' + STATE_BRANCH, 'sha': m.json()['object']['sha']}, timeout=15)
+    if c.status_code not in (201, 422):
+        c.raise_for_status()
+
+
 def _remote_state_get():
     global _STATE_SHA
     r = requests.get(GH_API + '/contents/' + STATE_FILE,
                      params={'ref': STATE_BRANCH}, headers=_gh_headers(), timeout=15)
+    if r.status_code == 401:
+        log('[ALERT] GitHub 令牌已失效，请更新 repo/.dy_gh_token')
     if r.status_code == 404:
         _STATE_SHA = ''
+        _ensure_state_branch()
         return blank_state()
     r.raise_for_status()
     d = r.json()
@@ -178,36 +193,75 @@ def save_state(s):
     json.dump(s, open(STATE_PATH, 'w'), ensure_ascii=False, indent=1)
 
 
-def read_csv():
+def _parse_csv_text(text):
     rows = []
-    if os.path.exists(CSV_PATH):
-        with open(CSV_PATH, encoding='utf-8-sig', newline='') as f:
-            for r in csv.reader(f):
-                if len(r) >= 3 and r[0].strip() and r[0].strip() != '日期':
-                    rows.append([x.strip() for x in r[:5]])
+    for r in csv.reader(io.StringIO(text or '')):
+        if len(r) >= 3 and r[0].strip() and r[0].strip() != '日期':
+            rows.append([x.strip() for x in r[:5]])
     return rows
 
 
+def _csv_text(rows):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerow(['日期', '开始', '结束', '时长秒', '备注'])
+    w.writerows(sorted(rows, key=lambda r: (r[0], r[1])))
+    return buf.getvalue()
+
+
+def read_csv():
+    try:
+        with open(CSV_PATH, encoding='utf-8-sig', newline='') as f:
+            return _parse_csv_text(f.read())
+    except Exception:
+        return []
+
+
 def write_csv(rows):
-    rows = sorted(rows, key=lambda r: (r[0], r[1]))
     with open(CSV_PATH, 'w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f, lineterminator='\n')
-        w.writerow(['日期', '开始', '结束', '时长秒', '备注'])
-        w.writerows(rows)
+        f.write(_csv_text(rows))
+
+
+def _remote_csv_get():
+    r = requests.get(GH_API + '/contents/live_auto.csv',
+                     params={'ref': 'main'}, headers=_gh_headers(), timeout=15)
+    if r.status_code == 401:
+        log('[ALERT] GitHub 令牌已失效，请更新 repo/.dy_gh_token')
+    if r.status_code == 404:
+        return [], ''
+    r.raise_for_status()
+    d = r.json()
+    return _parse_csv_text(base64.b64decode(d.get('content', '')).decode('utf-8-sig')), d.get('sha', '')
 
 
 def push_csv():
-    r = subprocess.run(['git', '-C', REPO, 'status', '--porcelain', '--', 'live_auto.csv'],
-                       capture_output=True, text=True)
-    if not r.stdout.strip():
+    """远端合并写入，不依赖本地 git 工作区；并发冲突自动重试，保证任何一场都不丢。"""
+    local = read_csv()
+    if not local:
         return False
-    subprocess.run(['git', '-C', REPO, 'add', 'live_auto.csv'], check=True)
-    subprocess.run(['git', '-C', REPO, 'commit', '-q', '-m', '自动监测：更新阿飞开播时长记录'], check=True)
-    url = 'https://x-access-token:%s@github.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026.git' % TOKEN
-    p = subprocess.run(['git', '-C', REPO, 'push', url, 'HEAD:main'], capture_output=True, text=True)
-    if p.returncode != 0:
-        raise RuntimeError('git push failed: ' + p.stderr.replace(TOKEN, '***')[:300])
-    return True
+    for attempt in range(3):
+        try:
+            remote, sha = _remote_csv_get()
+            merged = list(remote)
+            for row in local:
+                if not any(r[:3] == row[:3] for r in merged):
+                    merged.append(row)
+            payload = {'message': '自动监测：更新阿飞开播时长记录', 'branch': 'main',
+                       'content': base64.b64encode(_csv_text(merged).encode('utf-8')).decode('ascii')}
+            if sha:
+                payload['sha'] = sha
+            r = requests.put(GH_API + '/contents/live_auto.csv', headers=_gh_headers(), json=payload, timeout=15)
+            if r.status_code == 409:
+                continue
+            if r.status_code == 401:
+                log('[ALERT] GitHub 令牌已失效，请更新 repo/.dy_gh_token')
+            r.raise_for_status()
+            write_csv(merged)
+            return len(merged) > len(remote)
+        except Exception as e:
+            if attempt == 2:
+                raise RuntimeError('CSV 远端合并失败：' + str(e)[:180])
+    return False
 
 
 def fmt_bj(epoch):
@@ -222,8 +276,8 @@ def dur_text(sec):
 
 def record_session(start_epoch, end_epoch, room_id):
     dur = int(end_epoch) - int(start_epoch)
-    if dur < MIN_DUR:
-        log('SHORT SKIP %s -> %s (%d秒 < 10分钟，不计入)' % (fmt_bj(start_epoch), fmt_bj(end_epoch), dur))
+    if dur <= MIN_DUR:
+        log('SHORT SKIP %s -> %s (%d秒 ≤ 10分钟，不计入)' % (fmt_bj(start_epoch), fmt_bj(end_epoch), dur))
         return False
     sb = dt.datetime.fromtimestamp(start_epoch, BJ)
     eb = dt.datetime.fromtimestamp(end_epoch, BJ)
@@ -232,10 +286,11 @@ def record_session(start_epoch, end_epoch, room_id):
     if not any(r[0] == d and r[1] == a and r[2] == b for r in rows):
         rows.append([d, a, b, str(dur), '自动监测'])
         write_csv(rows)
-        pushed = push_csv()
-        log('LIVE SAVED %s %s -> %s | %s | room=%s pushed=%s' % (d, a, b, dur_text(dur), room_id, pushed))
+    pushed = push_csv()
+    if pushed:
+        log('LIVE SAVED %s %s -> %s | %s | room=%s' % (d, a, b, dur_text(dur), room_id))
     else:
-        log('LIVE DUPLICATE SKIPPED %s %s -> %s' % (d, a, b))
+        log('LIVE SYNCED %s %s -> %s（远端已存在，去重不重复）' % (d, a, b))
     return True
 
 
@@ -314,7 +369,7 @@ def main():
             end_epoch = last_seen + 60
         else:
             end_epoch = int((last_seen + now_epoch) / 2)
-        if end_epoch - start_epoch < MIN_DUR:
+        if end_epoch - start_epoch <= MIN_DUR:
             log('SHORT SKIP %s -> %s (%d秒 < 10分钟，不计入)' % (fmt_bj(start_epoch), fmt_bj(end_epoch), end_epoch - start_epoch))
             s = blank_state()
         else:
