@@ -37,6 +37,7 @@ jobs:
       - name: 运行开播监测
         env:
           DY_STATE_MODE: remote
+          DY_RUNNER: actions
           DY_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DY_CRED_JSON: ${{ secrets.DY_CRED_JSON }}
         run: |

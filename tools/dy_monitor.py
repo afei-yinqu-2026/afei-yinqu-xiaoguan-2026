@@ -25,6 +25,8 @@ STATE_MODE = os.environ.get('DY_STATE_MODE', 'local')
 GH_API = 'https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026'
 STATE_BRANCH = 'monitor-state'
 STATE_FILE = 'dy_monitor_state.json'
+RUNNER = os.environ.get('DY_RUNNER', 'local')
+TAKEOVER_SEC = 450       # 主监测心跳超过 7.5 分钟未更新，本地热备自动接管
 _STATE_SHA = ''
 # 令牌只从本机环境变量或未跟踪文件读取，绝不写进仓库
 TOKEN = os.environ.get('DY_GH_TOKEN') or ''
@@ -112,7 +114,7 @@ def fetch_status():
 
 def blank_state():
     return {'live': False, 'start_epoch': 0, 'last_seen': 0, 'room_id': '', 'pending_end': None,
-            'consec_err': 0, 'last_beat': 0}
+            'consec_err': 0, 'last_beat': 0, 'by': ''}
 
 
 def _gh_headers():
@@ -247,6 +249,15 @@ def main():
     except Exception as e:
         log('[ALERT] 状态读取失败，跳过本轮以免误记：' + str(e)[:160])
         return 1
+    # 双活热备：GitHub Actions 为主监测；本地任务发现主监测心跳新鲜时静默让位，
+    # 主监测一旦停摆超过 TAKEOVER_SEC，本地立即自动接管，无需人工介入。
+    if STATE_MODE == 'remote' and RUNNER != 'actions':
+        beat = int(s.get('last_beat') or 0)
+        age = int(time.time()) - beat
+        if beat and 0 <= age <= TAKEOVER_SEC:
+            log('YIELD 主监测心跳正常（%s，%d秒前），本地热备让位' % (s.get('by') or 'unknown', age))
+            return 0
+        log('TAKEOVER 主监测心跳已过期（%d秒），本地热备接管' % (age if beat else -1))
     try:
         st, rid, nick, via = fetch_status()
     except Exception as e:
@@ -262,6 +273,7 @@ def main():
     live = st > 0
     now_epoch = int(time.time())
     s['last_beat'] = now_epoch
+    s['by'] = RUNNER
     if now < ENABLE_AT:
         if STATE_MODE == 'remote':
             # 仅更新 monitor-state 分支的心跳时间戳，不写 live_auto.csv、不统计任何场次
@@ -314,6 +326,7 @@ def main():
         changed = False
     if changed:
         s['last_beat'] = now_epoch
+        s['by'] = RUNNER
         save_state(s)
     return 0
 
