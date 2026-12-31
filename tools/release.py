@@ -8,8 +8,10 @@ import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'app.html', 'plain.html', 'dhyj.html', 'dr-page.html', 'listen.html']
-PROTECTED = ['tools/dy_monitor.py', '.github/workflows/live-monitor.yml']
-PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed', 'liveSoloCardHTML']
+PROTECTED = ['tools/dy_monitor.py', 'tools/release.py',
+             '.github/workflows/live-monitor.yml', '.github/workflows/protect.yml']
+PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed',
+               'liveSoloCardHTML', 'liveEnabled', 'liveApplyGates', '#btnCoverLive{display:none}']
 
 
 def read(f):
@@ -47,12 +49,9 @@ def check():
         head = open(csvp, encoding='utf-8-sig').readline()
         if '日期' not in head or '时长秒' not in head:
             errors.append('live_auto.csv 表头异常')
-    for k in PAGE_GUARDS:
-        if k not in idx:
-            errors.append('index.html 台账保护标记缺失：' + k)
-    for f in ['app.html', 'plain.html']:
+    for f in ['index.html', 'app.html', 'plain.html']:
         s = read(f)
-        for k in ['live-chron-css', 'MIN_LIVE_SEC=600']:
+        for k in PAGE_GUARDS:
             if k not in s:
                 errors.append('%s 台账保护标记缺失：%s' % (f, k))
     if errors:

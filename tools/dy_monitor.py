@@ -270,11 +270,42 @@ def push_csv():
                 log('[ALERT] GitHub 令牌已失效，请更新 repo/.dy_gh_token')
             r.raise_for_status()
             write_csv(merged)
+            mirror_csv(_csv_text(merged))
             return len(merged) > len(remote)
         except Exception as e:
             if attempt == 2:
                 raise RuntimeError('CSV 远端合并失败：' + str(e)[:180])
     return False
+
+
+def mirror_csv(text):
+    """主台账双副本：同步镜像 + 当日快照到 monitor-state 分支，main 被误改也能完整恢复。"""
+    if not TOKEN:
+        return False
+    day = dt.datetime.now(BJ).strftime('%Y-%m-%d')
+    ok = True
+    for path, label in [('live_auto.csv', '台账镜像'), ('archive/live_auto_%s.csv' % day, '当日快照')]:
+        for attempt in range(2):
+            try:
+                r = requests.get(GH_API + '/contents/' + path,
+                                 params={'ref': STATE_BRANCH}, headers=_gh_headers(), timeout=15)
+                sha = r.json().get('sha', '') if r.status_code == 200 else ''
+                if r.status_code not in (200, 404):
+                    r.raise_for_status()
+                payload = {'message': '自动监测：' + label, 'branch': STATE_BRANCH,
+                           'content': base64.b64encode(text.encode('utf-8')).decode('ascii')}
+                if sha:
+                    payload['sha'] = sha
+                w = requests.put(GH_API + '/contents/' + path, headers=_gh_headers(), json=payload, timeout=15)
+                if w.status_code == 409:
+                    continue
+                w.raise_for_status()
+                break
+            except Exception as e:
+                if attempt == 1:
+                    log('[WARN] %s写入失败：%s' % (label, str(e)[:140]))
+                    ok = False
+    return ok
 
 
 def fmt_bj(epoch):

@@ -1,0 +1,24 @@
+# 【永久保留 · 改版守卫】
+# 任何推送到 main 的改版都会自动校验：版本号一致性、三主页面台账模块、
+# 监测脚本与两份工作流是否齐全。任何一项丢失，CI 立即失败拦截。
+name: 受保护资产守卫
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 校验版本一致与开播统计资产完整
+        run: python3.11 tools/release.py check

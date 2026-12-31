@@ -14,11 +14,16 @@
       <meta name="app-ver"> 与 BUILD_UPD、各子页 app-ver、封面印章 data-ver-date / data-ver-time、
       以及本文件的 VERSION。每版务必全部同步，否则离线壳会误判新旧、来回切版。
    7) 【永久保留 · 个播开播统计】无论以后怎样改版，都不得删除或停用：
-      tools/dy_monitor.py（每 5 分钟自动监测，北京时间 2027-01-01 起写 live_auto.csv）、
-      live_auto.csv（自动数据源）、以及三主页面里的 live-chron-css 样式块与
-      liveEnabled / LIVE_AUTO_FEED / liveSyncFeed / liveSoloCardHTML 等台账模块。
-      后台任务固定执行 `python3.11 tools/dy_monitor.py`，短播不足 10 分钟不计入，
-      仅限管理密码登录后在「个播」栏可见，粉丝页面不得有任何显示或提示。
+      tools/dy_monitor.py、tools/release.py、live_auto.csv、
+      .github/workflows/live-monitor.yml、.github/workflows/protect.yml，
+      以及三主页面里的 live-chron-css 样式块与 liveEnabled / LIVE_AUTO_FEED /
+      liveSyncFeed / liveSoloCardHTML / liveApplyGates 等台账模块。
+      开播监测为 GitHub Actions（免费主跑）+ 本地任务（热备自动接管）双活，
+      北京时间 2027-01-01 起每场起止精确到秒、≤10 分钟短播不计入、下播复核后写入。
+      主台账 live_auto.csv 在 monitor-state 分支另有镜像与当日快照，永不丢失。
+      任何改版必须执行 `python3.11 tools/release.py check`；每次发版统一执行
+      `python3.11 tools/release.py bump "YYYY-MM-DD HH:MM"` 升版本。
+      该台账仅限管理密码登录后在「个播」栏可见，粉丝页面不得有任何显示或提示。
 */
 /* 音趣小馆 · 离线壳缓存 v3
    设计目标：任何一次更新都只会在「后台」发生，用户打开永远是稳的：
@@ -30,7 +35,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2026-12-31 21:05';
+const VERSION = '2026-12-31 22:10';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
