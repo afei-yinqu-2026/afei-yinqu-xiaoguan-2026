@@ -37,7 +37,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2027-01-01 19:45';
+const VERSION = '2027-01-01 20:07';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -202,10 +202,9 @@ self.addEventListener('install', event => {
     try {
       const cache = await caches.open(CACHE);
       await Promise.all(CORE.map(async url => {
-        try {
-          const res = await fetch(new Request(url, { cache: 'no-cache' }));
-          if (res && res.ok) await cache.put(url, res);
-        } catch (e) {}
+        /* 安装预热必须带超时，绝不能让一个慢请求把 SW 安装/激活挂死 */
+        const r = await fetchWithTimeout(new Request(url, { cache: 'no-cache' }), 5000);
+        if (r && r.ok && r.type === 'basic') await cache.put(url, r.clone());
       }));
     } catch (e) {}
   })());
@@ -409,7 +408,13 @@ function handleNavigate(event, url) {
   const work = (async () => {
     let cache;
     try { cache = await caches.open(CACHE); } catch (e) { return { res: offlinePage(), bg: null }; }
-    const cachedTxt = await readDoc(cache);
+    let cachedTxt = await readDoc(cache);
+    /* 版本切换瞬间新缓存可能还没写完：立刻从任意旧壳捞一份秒开并写回当前缓存，
+       绝不让桌面图标 PWA 冷启动落到 12~18 秒纯网络等待（系统启动画面会一直不退） */
+    if (!cachedTxt) {
+      cachedTxt = await readDocFromAnyCache();
+      if (cachedTxt) { try { await writeDoc(cache, cachedTxt); } catch (e) {} }
+    }
     if (cachedTxt && !forced) {
       return { res: htmlRes(cachedTxt), bg: refreshIndex(cache, cachedTxt) };
     }
