@@ -125,6 +125,28 @@ def fetch_status():
     raise RuntimeError('status fetch failed after 3 attempts: ' + str(err)[:180])
 
 
+def fetch_room_start(rid):
+    """直播间公开信息接口返回真实开播时间戳（start_time / create_time）；失败返回 0。
+    用于在监测断档后校准起点，避免把「第一次检测到已播」误当成开播时刻。"""
+    if not rid:
+        return 0
+    try:
+        u = ('https://webcast.amemv.com/webcast/room/reflow/info/'
+             '?room_id=%s&app_id=1128&live_id=1' % rid)
+        r = requests.get(u, headers={'User-Agent': UA}, timeout=8)
+        r.raise_for_status()
+        room = ((r.json().get('data') or {}).get('room') or {})
+        for k in ('start_time', 'create_time'):
+            v = room.get(k)
+            if v and str(v).isdigit():
+                t = int(v)
+                if t > 1700000000:
+                    return t
+    except Exception as e:
+        log('[WARN] 精确开播时间读取失败（不影响本轮状态）：' + str(e)[:100])
+    return 0
+
+
 def blank_state():
     return {'live': False, 'start_epoch': 0, 'last_seen': 0, 'room_id': '', 'pending_end': None,
             'consec_err': 0, 'last_beat': 0, 'by': ''}
@@ -393,17 +415,28 @@ def main():
     pend = s.get('pending_end')
 
     if live:
+        real_start = fetch_room_start(rid)
+        if real_start > now_epoch + 60:
+            real_start = 0
         if pend:
             # 上一拍疑似下播，这一拍又开播：视为短暂波动，同一场继续
             log('[RECOVER] 状态短暂波动，恢复同一场直播（原开播 %s）' % fmt_bj(int(s.get('start_epoch') or now_epoch)))
             s['pending_end'] = None
         if not s.get('live'):
             s = blank_state()
-            s.update({'live': True, 'start_epoch': now_epoch, 'last_seen': now_epoch, 'room_id': rid})
-            log('LIVE START %s room=%s' % (fmt_bj(now_epoch), rid))
+            start_epoch = real_start or now_epoch
+            s.update({'live': True, 'start_epoch': start_epoch, 'last_seen': now_epoch, 'room_id': rid})
+            log('LIVE START %s room=%s%s' % (
+                fmt_bj(start_epoch), rid,
+                (' (精确开播时间，首次检测延迟 %d秒)' % (now_epoch - start_epoch)) if real_start else ''))
         else:
             s['last_seen'] = now_epoch
             s['room_id'] = rid
+            old_start = int(s.get('start_epoch') or 0)
+            if real_start and abs(real_start - old_start) > 60:
+                log('[CALIB] 开播起点校准 %s -> %s（直播间真实开播时间）' % (
+                    fmt_bj(old_start) if old_start else '空', fmt_bj(real_start)))
+                s['start_epoch'] = real_start
     elif pend:
         # 连续两拍确认已下播，正式落账（避免状态抖动误判）
         record_session(int(pend['start_epoch']), int(pend['end_epoch']), pend.get('room_id') or s.get('room_id') or '')
