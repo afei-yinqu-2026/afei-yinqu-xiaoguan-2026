@@ -6,7 +6,7 @@
 #      再提交到仓库（经国内 deploy 同步后全站拿到最新兜底备份），用户完全不用手动下载上传。
 # 写密钥仅来自环境变量 AFEI_VAULT_JSON（GitHub Actions secrets）或未跟踪的本地 .vault_secret.json；
 # 绝不写入前端页面、公开仓库或日志。
-import base64, json, os, re, subprocess, sys, time
+import base64, json, os, re, socket, ssl, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 import requests
 
@@ -181,6 +181,28 @@ def push_changes():
         pushed = True
     return pushed
 
+# 转盘多人房备用通道：平时不主动连接，只在用户点「多人同房」时按需启用；
+# 每 6 小时顺带探一次连通性写入状态文件。若该通道将来失效，只需替换此地址与三页 FALLBACK_WS
+# 常量（或用 ?ws= 临时覆盖），不影响主站与单机转盘。
+WHEEL_WS = 'wss://ae5402123fa7be889.app.workbuddy.host/?sharecode=A7JRHGZU74'
+
+def wheel_ws_ok():
+    try:
+        host = 'ae5402123fa7be889.app.workbuddy.host'
+        key = base64.b64encode(os.urandom(16)).decode()
+        req = ('GET /?sharecode=A7JRHGZU74 HTTP/1.1\r\n'
+               'Host: ' + host + '\r\n'
+               'Upgrade: websocket\r\nConnection: Upgrade\r\n'
+               'Sec-WebSocket-Key: ' + key + '\r\n'
+               'Sec-WebSocket-Version: 13\r\n\r\n')
+        with socket.create_connection((host, 443), timeout=6) as raw:
+            with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as s:
+                s.sendall(req.encode())
+                head = s.recv(256).split(b'\r\n')[0]
+                return b'101' in head
+    except Exception:
+        return False
+
 def main():
     vault = load_vault()
     if not vault:
@@ -203,12 +225,13 @@ def main():
         'failed': failed,
         'feijsonUpdated': updated,
         'feijsonError': err,
+        'wheelWsOk': wheel_ws_ok(),
         'spanDays': 30,
     }
     open(os.path.join(REPO, 'cloud-backup-state.json'), 'w', encoding='utf-8').write(
         json.dumps(state, ensure_ascii=False, indent=2) + '\n')
-    print('[CLOUD-BACKUP] %s · 续期 %d 个 · 失败 %d 个 · 飞.json更新=%s' % (
-        state['t'], len(kept), len(failed), updated))
+    print('[CLOUD-BACKUP] %s · 续期 %d 个 · 失败 %d 个 · 飞.json更新=%s · 多人房通道=%s' % (
+        state['t'], len(kept), len(failed), updated, state['wheelWsOk']))
     if failed: print('  失败明细:', ', '.join(failed))
     if err: print('  备份失败:', err)
     if '--push' in sys.argv:

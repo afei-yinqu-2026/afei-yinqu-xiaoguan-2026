@@ -5,17 +5,18 @@
 #   python3.11 tools/release.py bump "2027-01-01 12:00" 一键同步全站版本
 # 配合 .git/hooks/pre-push：改了页面或 sw.js 却没升版本号时直接拒绝推送；
 # 配合 .github/workflows/protect.yml：任何推送 main 的改版若弄丢监测资产，CI 直接失败。
-# 监测为 GitHub Actions（免费主跑）+ 本机 /etc/cron.d/afei-live-monitor（热备自动接管）双活，
-# 改版时不得删除或停用该 cron 配置、monitor-state 分支的台账镜像与当日快照。
+# 监测为 GitHub Actions 主跑（live-monitor.yml）+ 错峰看门狗（live-monitor-watchdog.yml）
+# + 本机 /etc/cron.d/afei-live-monitor 热备三路互备，心跳过期 3 分钟本地接管、10 分钟看门狗唤醒；
+# 改版时不得删除或停用这些工作流、cron 配置、monitor-state 分支的台账镜像与当日快照。
 # 云端续期与 飞.json 备份为 .github/workflows/cloud-backup.yml + /etc/cron.d/afei-cloud-backup 双活，
 # 同样不得删除或停用。
 import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'app.html', 'plain.html', 'dhyj.html', 'dr-page.html', 'listen.html']
-PROTECTED = ['tools/dy_monitor.py', 'tools/release.py', 'tools/cloud_auto_backup.py',
-             '.github/workflows/live-monitor.yml', '.github/workflows/protect.yml',
-             '.github/workflows/cloud-backup.yml']
+PROTECTED = ['tools/dy_monitor.py', 'tools/monitor_watchdog.py', 'tools/release.py', 'tools/cloud_auto_backup.py',
+             '.github/workflows/live-monitor.yml', '.github/workflows/live-monitor-watchdog.yml',
+             '.github/workflows/protect.yml', '.github/workflows/cloud-backup.yml']
 PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed',
                'liveSoloCardHTML', 'liveEnabled', 'liveApplyGates', '#btnCoverLive{display:none}',
                'afei_admin_trust_v1', 'afei_daily_cover_v1', '__afeiClockOffset', 'purgeShell', 'BD_PERSONAS', 'bdGreetFor', '生日点歌已移除', 'LIVE_AUTO_FALLBACK', 'cloudBackupState', 'afeiVaultAuto']

@@ -1,0 +1,33 @@
+# 【永久保留 · 开播监测错峰看门狗】
+# 与主监测 live-monitor.yml 错开 3 分钟、使用独立调度队列；
+# 心跳超过 10 分钟未更新即自动唤醒主监测，不依赖本机或沙箱，零 WorkBuddy 积分。
+name: 阿飞开播监测 · 错峰看门狗
+
+on:
+  schedule:
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: afei-live-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装 requests
+        run: python -m pip install -q requests
+      - name: 检查心跳并在停摆时唤醒主监测
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3.11 tools/monitor_watchdog.py

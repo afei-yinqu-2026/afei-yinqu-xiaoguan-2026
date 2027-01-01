@@ -28,7 +28,7 @@ GH_API = 'https://api.github.com/repos/afei-yinqu-2026/afei-yinqu-xiaoguan-2026'
 STATE_BRANCH = 'monitor-state'
 STATE_FILE = 'dy_monitor_state.json'
 RUNNER = os.environ.get('DY_RUNNER', 'local')
-TAKEOVER_SEC = 450       # 主监测心跳超过 7.5 分钟未更新，本地热备自动接管
+TAKEOVER_SEC = 180       # 主监测心跳超过 3 分钟未更新，本地热备立即自动接管（缩短空窗）
 _STATE_SHA = ''
 # 令牌只从本机环境变量或未跟踪文件读取，绝不写进仓库
 TOKEN = os.environ.get('DY_GH_TOKEN') or ''
