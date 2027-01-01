@@ -1,0 +1,33 @@
+# 【永久保留 · 云端自动续期 + 飞.json 自动备份】
+# 每 6 小时：对 jsonstorage 免费空间原样回写续期（30 天过期规则），
+# 并把云端最新数据合成 飞.json 覆盖提交到本仓库，确保 GitHub 仓永远不是旧版。
+# 写密钥只在 secrets.AFEI_VAULT_JSON 中，绝不下发到前端页面。
+name: 云端自动续期与备份
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: afei-cloud-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 续期云端并覆盖备份 飞.json
+        env:
+          AFEI_VAULT_JSON: ${{ secrets.AFEI_VAULT_JSON }}
+        run: python3.11 tools/cloud_auto_backup.py --push

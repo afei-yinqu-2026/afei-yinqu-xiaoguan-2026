@@ -11,11 +11,12 @@ import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'app.html', 'plain.html', 'dhyj.html', 'dr-page.html', 'listen.html']
-PROTECTED = ['tools/dy_monitor.py', 'tools/release.py',
-             '.github/workflows/live-monitor.yml', '.github/workflows/protect.yml']
+PROTECTED = ['tools/dy_monitor.py', 'tools/release.py', 'tools/cloud_auto_backup.py',
+             '.github/workflows/live-monitor.yml', '.github/workflows/protect.yml',
+             '.github/workflows/cloud-backup.yml']
 PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed',
                'liveSoloCardHTML', 'liveEnabled', 'liveApplyGates', '#btnCoverLive{display:none}',
-               'afei_admin_trust_v1', 'afei_daily_cover_v1', '__afeiClockOffset', 'purgeShell', 'BD_PERSONAS', 'bdGreetFor', '生日点歌已移除', 'LIVE_AUTO_FALLBACK']
+               'afei_admin_trust_v1', 'afei_daily_cover_v1', '__afeiClockOffset', 'purgeShell', 'BD_PERSONAS', 'bdGreetFor', '生日点歌已移除', 'LIVE_AUTO_FALLBACK', 'cloudBackupState']
 
 
 def read(f):
