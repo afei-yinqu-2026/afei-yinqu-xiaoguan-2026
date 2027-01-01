@@ -532,12 +532,22 @@ def main():
             log('[RECOVER] 下播复核时仍在播，恢复同一场直播（原开播 %s）' % fmt_bj(start_epoch))
         else:
             real_start, real_end = fetch_room_times(room_id)
-            if real_start and real_end:
-                log('[CALIB] 直播间真实起止 %s -> %s（当拍复核落账）' % (
+            # 观测窗口交叉校验：服务端时间戳必须落在「最后一次看到在播」与「本拍首次看到已下播」
+            # 之间（容差 60 秒）；异常值一律不采信，防止接口延迟/取整把时间记偏几分钟。
+            off_now = int(time.time())
+            start_ok = bool(real_start and real_start <= max(last_seen, start_epoch) + 60
+                            and real_start >= start_epoch - 3600)
+            end_ok = bool(real_end and real_end >= last_seen - 60 and real_end <= off_now + 60
+                          and real_end > (real_start if start_ok else start_epoch))
+            if start_ok and end_ok:
+                log('[CALIB] 直播间真实起止 %s -> %s（观测窗口校验通过，当拍落账）' % (
                     fmt_bj(real_start), fmt_bj(real_end)))
                 start_epoch, end_epoch = real_start, real_end
             else:
-                if real_start and abs(real_start - start_epoch) > 60 and real_start < fallback_end:
+                if real_end and not end_ok:
+                    log('[WARN] 关播时间 %s 不在观测窗口 %s ~ %s 内，不采信，改用观测值' % (
+                        fmt_bj(real_end), fmt_bj(last_seen), fmt_bj(off_now)))
+                if start_ok and abs(real_start - start_epoch) > 60 and real_start < fallback_end:
                     log('[CALIB-FINAL] 落账前起点校准 %s -> %s（直播间真实开播时间）' % (
                         fmt_bj(start_epoch), fmt_bj(real_start)))
                     start_epoch = real_start
