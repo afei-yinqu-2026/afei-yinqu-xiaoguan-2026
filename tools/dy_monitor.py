@@ -8,7 +8,7 @@
 # 改版检查清单：保留本文件、保留 live_auto.csv、保留三主页面 live-chron-css 与
 # liveEnabled / LIVE_AUTO_FEED / liveSyncFeed 等台账模块，以及 GitHub Actions / 每 5 分钟监测任务。
 # 运行在 GitHub Actions 时设 DY_STATE_MODE=remote，状态持久化到 monitor-state 分支。
-import asyncio, base64, csv, datetime as dt, io, json, os, sys, time
+import asyncio, base64, csv, datetime as dt, io, json, os, subprocess, sys, time
 import requests
 from playwright.async_api import async_playwright
 
@@ -147,6 +147,70 @@ def fetch_room_start(rid):
     except Exception as e:
         log('[WARN] 精确开播时间读取失败（不影响本轮状态）：' + str(e)[:100])
     return 0
+
+
+def fetch_room_times(rid):
+    """直播间公开接口返回真实开播/关播时间戳；失败返回 (0, 0)。
+    下播(status=4)后 finish_time 为服务端记录的精确关播时刻，优先于两拍中点估算。"""
+    if not rid:
+        return 0, 0
+    try:
+        u = ('https://webcast.amemv.com/webcast/room/reflow/info/'
+             '?room_id=%s&app_id=1128&live_id=1' % rid)
+        r = requests.get(u, headers={'User-Agent': UA}, timeout=8)
+        r.raise_for_status()
+        room = ((r.json().get('data') or {}).get('room') or {})
+        st = 0
+        for k in ('start_time', 'create_time'):
+            v = room.get(k)
+            if v and str(v).isdigit() and int(v) > 1700000000:
+                st = int(v)
+                break
+        en = 0
+        v = room.get('finish_time') or room.get('stream_close_time')
+        if v and str(v).isdigit() and int(v) > 1700000000:
+            en = int(v)
+        now_epoch = int(time.time())
+        if st and st > now_epoch + 60:
+            st = 0
+        if en and (en > now_epoch + 60 or (st and en < st)):
+            en = 0
+        return st, en
+    except Exception as e:
+        log('[WARN] 精确开/关播时间读取失败（不影响本轮状态）：' + str(e)[:100])
+    return 0, 0
+
+
+def sync_cn_csv():
+    """GitHub 主仓权威台账一有更新，立即同步并发布到国内固定入口，
+    保证站内刷新即见新场次，不依赖人工发布。"""
+    deploy = os.path.abspath(REPO + '/../deploy')
+    pub = '/root/.codebuddy/skills/sites/scripts/publish.js'
+    if not os.path.isdir(deploy) or not os.path.isfile(pub):
+        return False
+    try:
+        raw = requests.get(
+            'https://raw.githubusercontent.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/main/live_auto.csv',
+            headers={'Cache-Control': 'no-cache'}, timeout=20).text
+        if not raw.startswith('日期,开始'):
+            return False
+        dst = deploy + '/live_auto.csv'
+        old = ''
+        if os.path.isfile(dst):
+            old = open(dst, encoding='utf-8').read()
+        if raw == old:
+            return False
+        with open(dst, 'w', encoding='utf-8', newline='') as f:
+            f.write(raw)
+        r = subprocess.run(['node', pub, '--dir', deploy, '--language', 'static'],
+                           capture_output=True, text=True, timeout=90)
+        if r.returncode == 0 and '"verified":true' in r.stdout:
+            log('CN CSV 已同步发布到国内入口')
+            return True
+        log('[WARN] CN CSV 发布失败：' + (r.stderr or r.stdout)[:140])
+    except Exception as e:
+        log('[WARN] CN CSV 同步失败：' + str(e)[:140])
+    return False
 
 
 def blank_state():
@@ -439,34 +503,48 @@ def main():
                 log('[CALIB] 开播起点校准 %s -> %s（直播间真实开播时间）' % (
                     fmt_bj(old_start) if old_start else '空', fmt_bj(real_start)))
                 s['start_epoch'] = real_start
-    elif pend:
-        # 连续两拍确认已下播，正式落账（避免状态抖动误判）
-        # 落账前再用直播间真实 start_time 兜底校准一次，防止中途断档记晚起点
-        pend_start = int(pend['start_epoch'])
-        final_start = fetch_room_start(pend.get('room_id') or s.get('room_id') or '')
-        if final_start and abs(final_start - pend_start) > 60 and final_start < int(pend['end_epoch']):
-            log('[CALIB-FINAL] 落账前起点校准 %s -> %s（直播间真实开播时间）' % (
-                fmt_bj(pend_start), fmt_bj(final_start)))
-            pend_start = final_start
-        record_session(pend_start, int(pend['end_epoch']), pend.get('room_id') or s.get('room_id') or '')
-        s = blank_state()
-        log('LIVE CONFIRMED END %s' % fmt_bj(int(pend['end_epoch'])))
-    elif s.get('live'):
-        start_epoch = int(s.get('start_epoch') or now_epoch)
+    elif pend or s.get('live'):
+        # 检测到下播：当拍立即二次复核 + 用直播间真实 start_time / finish_time 校准，随即落账，
+        # 不再等下一拍（旧版残留的 pending_end 也在本拍一并结清）。
+        start_epoch = int(pend['start_epoch']) if pend else int(s.get('start_epoch') or now_epoch)
         last_seen = int(s.get('last_seen') or start_epoch)
-        gap = now_epoch - last_seen
-        if gap > GAP_WARN:
-            log('[WARN] 监测空窗 %d 秒（>20分钟），结束时刻按保守值收尾' % gap)
-            end_epoch = last_seen + 60
-        else:
-            end_epoch = int((last_seen + now_epoch) / 2)
-        if end_epoch - start_epoch <= MIN_DUR:
-            log('SHORT SKIP %s -> %s (%d秒 < 10分钟，不计入)' % (fmt_bj(start_epoch), fmt_bj(end_epoch), end_epoch - start_epoch))
+        room_id = (pend.get('room_id') if pend else s.get('room_id')) or rid
+        fallback_end = int(pend['end_epoch']) if pend else None
+        if not fallback_end:
+            gap = now_epoch - last_seen
+            if gap > GAP_WARN:
+                log('[WARN] 监测空窗 %d 秒（>20分钟），结束时刻按保守值收尾' % gap)
+                fallback_end = last_seen + 60
+            else:
+                fallback_end = int((last_seen + now_epoch) / 2)
+        # 当拍二次确认：几秒内再查一次，防止状态抖动误判下播
+        confirmed = True
+        try:
+            st2, rid2, nick2, via2 = fetch_status()
+            if st2 > 0 and '阿飞' in (nick2 or ''):
+                confirmed = False
+        except Exception as e:
+            log('[WARN] 下播复核请求失败，按本拍检测收尾：' + str(e)[:100])
+        if not confirmed:
             s = blank_state()
+            s.update({'live': True, 'start_epoch': start_epoch,
+                      'last_seen': int(time.time()), 'room_id': rid2 or room_id})
+            log('[RECOVER] 下播复核时仍在播，恢复同一场直播（原开播 %s）' % fmt_bj(start_epoch))
         else:
-            s['pending_end'] = {'start_epoch': start_epoch, 'end_epoch': end_epoch,
-                                'room_id': s.get('room_id') or rid}
-            log('LIVE END DETECTED %s（等待下一拍复核后写入）' % fmt_bj(end_epoch))
+            real_start, real_end = fetch_room_times(room_id)
+            if real_start and real_end:
+                log('[CALIB] 直播间真实起止 %s -> %s（当拍复核落账）' % (
+                    fmt_bj(real_start), fmt_bj(real_end)))
+                start_epoch, end_epoch = real_start, real_end
+            else:
+                if real_start and abs(real_start - start_epoch) > 60 and real_start < fallback_end:
+                    log('[CALIB-FINAL] 落账前起点校准 %s -> %s（直播间真实开播时间）' % (
+                        fmt_bj(start_epoch), fmt_bj(real_start)))
+                    start_epoch = real_start
+                end_epoch = fallback_end
+            record_session(start_epoch, end_epoch, room_id)
+            s = blank_state()
+            log('LIVE CONFIRMED END %s（当拍已登记）' % fmt_bj(end_epoch))
     else:
         log('status=0 (unchanged) via=%s' % via)
         changed = False
@@ -480,4 +558,9 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    rc = main()
+    try:
+        sync_cn_csv()
+    except Exception as e:
+        log('[WARN] 国内入口同步异常：' + str(e)[:120])
+    sys.exit(rc)
