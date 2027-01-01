@@ -7,6 +7,8 @@
 # 配合 .github/workflows/protect.yml：任何推送 main 的改版若弄丢监测资产，CI 直接失败。
 # 监测为 GitHub Actions（免费主跑）+ 本机 /etc/cron.d/afei-live-monitor（热备自动接管）双活，
 # 改版时不得删除或停用该 cron 配置、monitor-state 分支的台账镜像与当日快照。
+# 云端续期与 飞.json 备份为 .github/workflows/cloud-backup.yml + /etc/cron.d/afei-cloud-backup 双活，
+# 同样不得删除或停用。
 import os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
