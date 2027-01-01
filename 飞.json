@@ -1,7 +1,7 @@
 {
   "v": 2,
   "app": "音趣小馆",
-  "t": "2027-01-01 21:03",
+  "t": "2027-01-01 21:09",
   "autoCloud": {
     "id": "Oj-mWyfG0Zwtc2",
     "url": "https://jsonstorage.com/Oj-mWyfG0Zwtc2"
@@ -1675,36 +1675,22 @@
     "afei_songtags_v1": {},
     "afei_livelog_v1": [
       {
-        "id": "1798808595352-1-lwsj",
+        "id": "1798808403738-1-6r0q",
         "date": "2027-01-01",
         "start": "20:26:41",
         "end": "20:55:00",
         "sec": 1699,
-        "note": ""
-      },
-      {
-        "id": "1798808403738-1-6r0q",
-        "date": "2027-01-01",
-        "start": "20:26:41",
-        "end": "20:49:17",
-        "sec": 1356,
-        "note": ""
-      },
-      {
-        "id": "1798808595352-0-op86",
-        "date": "2027-01-01",
-        "start": "12:05:23",
-        "end": "12:50:23",
-        "sec": 2700,
-        "note": ""
+        "note": "",
+        "auto": true
       },
       {
         "id": "1798788275274-0-4zdj",
         "date": "2027-01-01",
         "start": "12:05:23",
-        "end": "12:50:43",
-        "sec": 2720,
-        "note": ""
+        "end": "12:50:23",
+        "sec": 2700,
+        "note": "",
+        "auto": true
       }
     ],
     "afei_games_v1": {
@@ -2462,7 +2448,7 @@
         "own": "1g97fs6"
       }
     ],
-    "afei_lastupd_v1": "2027-01-01 21:03"
+    "afei_lastupd_v1": "2027-01-01 21:09"
   },
   "fm": {
     "afei_extra_v1": 1798311125297,
@@ -2474,7 +2460,7 @@
     "afei_zb_imgs_v1": 0,
     "afei_profile_v1": 0,
     "afei_songtags_v1": 0,
-    "afei_livelog_v1": 1798808595352,
+    "afei_livelog_v1": 1798808976736,
     "afei_games_v1": 1798067241701,
     "afei_game_tpl": 1798593815276,
     "afei_msgs_pub_v1": 1797869039518,
@@ -2571,10 +2557,10 @@
       "2026-12-28": 1,
       "2026-12-29": 2,
       "2026-12-31": 2,
-      "2027-01-01": 9
+      "2027-01-01": 10
     },
-    "total": 136,
-    "updated": "2027-01-01 20:58",
+    "total": 137,
+    "updated": "2027-01-01 21:47",
     "logs": [
       {
         "t": "2026-12-21 18:21",
@@ -3917,7 +3903,17 @@
         "country": ""
       },
       {
-        "t": "2027-01-01 20:54",
+        "t": "2027-01-01 20:58",
+        "model": "iPhone",
+        "os": "iOS 16.6",
+        "type": "phone",
+        "ip": "",
+        "city": "",
+        "region": "",
+        "country": ""
+      },
+      {
+        "t": "2027-01-01 21:09",
         "model": "TYH601M",
         "os": "Android 10",
         "type": "phone",
@@ -3927,9 +3923,19 @@
         "country": ""
       },
       {
-        "t": "2027-01-01 20:58",
-        "model": "iPhone",
-        "os": "iOS 16.6",
+        "t": "2027-01-01 21:36",
+        "model": "TYH601M",
+        "os": "Android 10",
+        "type": "phone",
+        "ip": "113.27.202.45",
+        "city": "Taiyuan",
+        "region": "Shanxi Sheng",
+        "country": "China"
+      },
+      {
+        "t": "2027-01-01 21:47",
+        "model": "Nexus 5",
+        "os": "Android 6",
         "type": "phone",
         "ip": "",
         "city": "",
