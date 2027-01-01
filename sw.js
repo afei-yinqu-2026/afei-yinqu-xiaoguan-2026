@@ -37,7 +37,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2027-01-01 15:53';
+const VERSION = '2027-01-01 15:56';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -380,6 +380,20 @@ async function refreshIndex(cache, oldTxt) {
   } catch (e) {}
 }
 
+/* 旧 GitHub Pages 入口：不下载 1.2MB 页面，直接瞬时跳到国内固定入口，链接里的路由一并保留 */
+const CN_HOME='https://aa89a1e971f058168.app.workbuddy.host/?sharecode=6EP5QF5EOM';
+function redirectCN(hash){
+  const u=CN_HOME+((hash&&hash!=='#')?hash:'');
+  return new Response(
+    '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
+    '<meta http-equiv="refresh" content="0;url='+u+'"><title>前往音趣小馆</title></head>' +
+    '<body style="background:#F7F2EE;color:#3C3038;font:15px/1.8 system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center">' +
+    '<div>正在前往音趣小馆国内入口…<br><a href="'+u+'" style="color:#8D6B77">点这里进入</a></div>' +
+    '<script>location.replace('+JSON.stringify(u)+')</script></body></html>',
+    { status: 200, headers: HTML_HEADERS }
+  );
+}
+
 /* 打开首页（含 PWA 启动）：
    - 本机已有完整页面：立刻秒开，绝不让慢网络/境外线路抖动挡住打开；后台静默拉新版，
      发现新版本就写缓存并通知页面按版本自动切版（每版只切一次）。
@@ -387,6 +401,10 @@ async function refreshIndex(cache, oldTxt) {
      首字节到达便交给浏览器边下边渲染，不再「整份下完或超时才算成功」；失败仍回退本机缓存。
    - 只有本机确实无可用页面且联网失败时，才显示带重试和清壳按钮的连接页。 */
 function handleNavigate(event, url) {
+  if(url.hostname==='afei-yinqu-2026.github.io' && !url.searchParams.has('nojump')){
+    event.respondWith(Promise.resolve(redirectCN()));
+    return;
+  }
   const forced = url.searchParams.has('__fresh') || url.searchParams.has('v') || url.searchParams.has('__reset');
   const work = (async () => {
     let cache;
@@ -418,6 +436,10 @@ function handleNavigate(event, url) {
 /* 子页面（游戏 / 排挡 / 听歌页）：同样「缓存秒开 + 后台查新」，坏缓存自动重取；
    带 __fresh 时流式网络优先；拿不到任何可用内容才回退带自动重试的离线页，绝不白屏 */
 function handleSubPage(event, url) {
+  if(url.hostname==='afei-yinqu-2026.github.io' && !url.searchParams.has('nojump')){
+    event.respondWith(Promise.resolve(redirectCN()));
+    return;
+  }
   const key = url.origin + url.pathname;
   const forced = url.searchParams.has('__fresh') || url.searchParams.has('v');
   const work = (async () => {
