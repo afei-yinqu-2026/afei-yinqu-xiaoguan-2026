@@ -144,7 +144,7 @@
 </script>
 <style id="boot-bg">html{background:#F5EAD5;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="ios-detect">(function(){try{var u=navigator.userAgent||"";if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");}catch(e){}})();</script>
-<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2027-01-01 12:22"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+<meta http-equiv="Cache-Control" content="max-age=0, must-revalidate"><meta name="app-ver" content="2027-01-01 12:25"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -5739,18 +5739,18 @@ html.sk-lock,html.sk-lock body{overflow:hidden}
   background:none;border:0;border-radius:0;box-shadow:none}
 .bdfw-stage::after{content:none}
 .bdfw-crown{width:46px;height:auto;margin:0 auto 2px;display:block;filter:drop-shadow(0 3px 4px rgba(190,150,60,.4))}
-.bdfw-kicker{margin:2px 0 6px;font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-size:12.5px;font-weight:500;font-style:italic;letter-spacing:3.5px;color:#B48A76}
+.bdfw-kicker{margin:2px 0 6px;font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-size:12.5px;font-weight:500;font-style:italic;letter-spacing:3.5px;color:var(--bd-kicker,#B48A76)}
 .bdfw-title{margin:0;font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-size:clamp(27px,7.8vw,40px);font-weight:400;letter-spacing:.22em;text-indent:.22em;line-height:1.3;
-  color:#8C5A65;text-shadow:0 1px 0 rgba(255,255,255,.78)}
+  color:var(--bd-ink,#8C5A65);text-shadow:0 1px 0 rgba(255,255,255,.78)}
 .bdfw-names{margin:12px auto 0;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;
   font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-size:clamp(19px,5.4vw,25px);font-weight:400;letter-spacing:.16em;text-indent:.16em;line-height:1.45;
-  color:#8C5A65;background:none;border:0;box-shadow:none;word-break:break-word}
+  color:var(--bd-ink,#8C5A65);background:none;border:0;box-shadow:none;word-break:break-word}
 .bdfw-names::before,.bdfw-names::after{content:"✦";font-size:10px;line-height:1;color:#D2A469;opacity:.9;
   letter-spacing:0;text-indent:0;transform:translateY(-2px);flex:0 0 auto}
 .bdfw-names::before{margin-right:11px}
 .bdfw-names::after{margin-left:11px}
 .bdfw-names .bdfw-sep{padding:0 7px;color:#C4A48C;font-weight:400}
-.bdfw-wish{margin:12px auto 0;max-width:380px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:12.5px;font-weight:400;line-height:1.9;letter-spacing:.08em;color:#9C7E6E}
+.bdfw-wish{margin:12px auto 0;max-width:380px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:12.5px;font-weight:400;line-height:1.9;letter-spacing:.08em;color:var(--bd-wish,#9C7E6E)}
 .bdfw-wish em{font-style:normal;color:#A46A5E;font-weight:500}
 /* 生日蛋糕主视觉：烛光晕 + 三层烛焰，仪式感 */
 .bdfw-dyline{margin-top:7px;font-size:11px;color:#B48A76}
@@ -6200,21 +6200,21 @@ html.bd-star.bd-star[data-skin][data-theme="dark"]{color-scheme:dark;--bg:#17120
 .bdsi-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .bdsi-conf i{position:absolute;left:var(--x);top:-14px;width:7px;height:11px;border-radius:2px;background:var(--c);opacity:.85;animation:bdConfFall var(--dur) linear var(--d) infinite}
 @keyframes bdConfFall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(26px,108vh,0) rotate(540deg)}}
-.bdsi-card{position:relative;z-index:2;width:100%;max-width:350px;padding:20px 18px 18px;border-radius:26px;text-align:center;background:linear-gradient(170deg,#FFFDF7,#FFF6E4 60%,#FBE9CE);border:1px solid rgba(214,170,98,.55);box-shadow:0 30px 70px -24px rgba(120,80,30,.45),inset 0 1px 0 rgba(255,255,255,.9);animation:bdsiPop .55s cubic-bezier(.2,.8,.24,1) both}
+.bdsi-card{position:relative;z-index:2;width:100%;max-width:350px;padding:20px 18px 18px;border-radius:26px;text-align:center;background:var(--bdsi-card,linear-gradient(170deg,#FFFDF7,#FFF6E4 60%,#FBE9CE));border:1px solid var(--bdsi-border,rgba(214,170,98,.55));box-shadow:0 30px 70px -24px rgba(120,80,30,.45),inset 0 1px 0 rgba(255,255,255,.9);animation:bdsiPop .55s cubic-bezier(.2,.8,.24,1) both}
 @keyframes bdsiPop{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
-.bdsi-kicker{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:11px;letter-spacing:3px;color:#B48A6A}
+.bdsi-kicker{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:11px;letter-spacing:3px;color:var(--bdsi-subc,#B48A6A)}
 .bdsi-crown{width:44px;margin:4px auto 2px}
 .bdsi-crown svg{width:100%;height:auto;display:block}
-.bdsi-title{margin:4px 0 4px;font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-size:clamp(20px,6vw,26px);font-weight:400;letter-spacing:.08em;color:#8C5640}
-.bdsi-sub{margin:0;font-size:11px;letter-spacing:1.6px;color:#AD8262}
+.bdsi-title{margin:4px 0 4px;font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-size:clamp(20px,6vw,26px);font-weight:400;letter-spacing:.08em;color:var(--bdsi-ink,#8C5640)}
+.bdsi-sub{margin:0;font-size:11px;letter-spacing:1.2px;color:var(--bdsi-subc,#AD8262)}
 .bdsi-art{position:relative;display:flex;align-items:flex-end;justify-content:center;height:150px;margin:8px 0 4px}
 .bdsi-art img{position:absolute;left:50%;bottom:6px;width:118px;margin-left:-116px;filter:drop-shadow(0 6px 8px rgba(150,100,50,.25))}
 .bdsi-cake{position:relative;width:150px;margin-left:36px;line-height:0}
 .bdsi-cake svg{width:100%;height:auto}
-.bdsi-wish{margin:6px 4px 10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;line-height:1.8;color:#96745C}
+.bdsi-wish{margin:6px 4px 10px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;line-height:1.8;color:var(--bdsi-ink,#96745C)}
 .bdsi-ok{width:100%;height:42px;border:0;border-radius:999px;background:linear-gradient(100deg,#F3CF8A,#DCA745 60%,#C8923A);color:#5B3916;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:1.5px;cursor:pointer;box-shadow:0 14px 26px -14px rgba(160,110,40,.6)}
 /* 花墙：陪伴年份 / 蜡烛 / 生日点歌 */
-.bdfw-anniv{margin:6px auto 0;font-family:"Noto Serif SC","Songti SC",serif;font-size:10.5px;letter-spacing:.14em;color:#B08A6C}
+.bdfw-anniv{margin:6px auto 0;font-family:"Noto Serif SC","Songti SC",serif;font-size:10.5px;letter-spacing:.14em;color:var(--bd-kicker,#B08A6C)}
 .bdfw.night .bdfw-anniv{color:#D8BE98}
 .bdfw-candles{margin:14px auto 0;max-width:340px;padding:10px 12px 11px;border-radius:16px;background:rgba(255,251,240,.72);border:1px solid rgba(214,175,118,.35);box-shadow:0 10px 24px -22px rgba(120,80,40,.5)}
 .bdfw.night .bdfw-candles{background:rgba(38,34,58,.55);border-color:rgba(222,186,128,.28)}
@@ -8296,9 +8296,9 @@ html[data-ny="2027"] #tabbar .tab[data-go="stats"]::after{
       <div class="butterfly-line" aria-hidden="true"><i>🦋</i><i class="b2">🦋</i><i class="b3">🦋</i><i class="b2">🦋</i><i>🦋</i></div>
     </div>
   </div>
-  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:22</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverLive" type="button" aria-label="开播时光" title="开播时光"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.2-3.4-5.2-3.4Z"/></svg></button><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
+  <div id="view" data-inspector-id="html:d3b72785:24"><section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:25</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverLive" type="button" aria-label="开播时光" title="开播时光"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.2-3.4-5.2-3.4Z"/></svg></button><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section></div>
 </div>
-<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:22</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
+<footer class="site-foot" id="siteFoot" aria-label="站点版本"><span class="sf-orn" aria-hidden="true"></span><button type="button" class="ver-foot" id="siteVer" title="当前版本 · 点击检查新版本"><i class="vf-dot" aria-hidden="true"></i><span class="vf-k">更新于</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:25</em></button><span class="sf-orn" aria-hidden="true"></span></footer>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
   <button class="tab" data-go="home"><span class="ic ic-ill" aria-hidden="true"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="thm_gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-1)"/><stop offset="1" stop-color="var(--ic-2)"/></linearGradient><linearGradient id="thm_gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ic-3)"/><stop offset="1" stop-color="var(--ic-4)"/></linearGradient><linearGradient id="thm_gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs><ellipse cx="18" cy="30.9" rx="10.8" ry="1.8" fill="var(--accent)" opacity=".18"/><rect x="22.4" y="4.8" width="4.2" height="8" rx="1.3" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M10.4 16.2h15.2a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3H10.4a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3Z" fill="url(#thm_A)" stroke="var(--ic-line)" stroke-width="1.55"/><path d="M5.1 15.9 15.6 6.2a3.5 3.5 0 0 1 4.8 0l10.5 9.7a1.9 1.9 0 0 1-1.3 3.3H6.4a1.9 1.9 0 0 1-1.3-3.3Z" fill="var(--accent)" stroke="var(--ic-line)" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.1 28.9v-4.7a2.9 2.9 0 0 1 5.8 0v4.7Z" fill="var(--ic-paper)" stroke="var(--ic-line)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.55" cy="25.7" r=".8" fill="var(--gold)"/><circle cx="11.3" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><circle cx="24.7" cy="23.1" r="1.8" fill="var(--ic-soft)" stroke="var(--ic-line)" stroke-width="1.2"/><path d="M14.4 9.6c.5-.8 1.2-1.3 2-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.05" stroke-linecap="round"/><path d="M30.4 4.6c.28 1.42.86 2 2.28 2.28-1.42.28-2 .86-2.28 2.28-.28-1.42-.86-2-2.28-2.28 1.42-.28 2-.86 2.28-2.28Z" fill="var(--gold)"/><circle cx="5.6" cy="6.8" r="1" fill="var(--accent)" opacity=".6"/></svg></span>首页</button>
@@ -10208,7 +10208,7 @@ var KEY_PUBLISHED="afei_published_v1";
 var KEY_SNAP="afei_snapshots_v1";
 var KEY_TRASH="afei_trash_v1";
 var KEY_SONGTAGS="afei_songtags_v1";
-var BUILD_UPD="2027-01-01 12:22";   /* 本版实际发布时间 */
+var BUILD_UPD="2027-01-01 12:25";   /* 本版实际发布时间 */
 function _nowStamp(){
   var d=new Date(), p=function(n){ return String(n).padStart(2,"0"); };
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
@@ -12957,7 +12957,7 @@ function renderLive(){
   liveAutoSyncFeed();
 }
 function renderHome(){
-  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:22</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverLive" type="button" aria-label="开播时光" title="开播时光"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.2-3.4-5.2-3.4Z"/></svg></button><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
+  $("view").innerHTML='<section class="cover v2-editorial"><div class="cov-inner"><div class="v-top"><div class="v-brand">AFLY / EST. 2026<b>阿飞音趣小馆</b></div><button type="button" class="ver-seal" id="coverVer" aria-label="当前版本，点击检查更新" title="当前版本 · 点击检查新版本"><i class="vs-dot" aria-hidden="true"></i><span class="vs-k">更新</span><b data-ver-date>2027.01.01</b><em data-ver-time>12:25</em></button></div><div class="v-mid"><div class="v-emblem"><span class="v-mic"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="27" rx="8"/><path d="M10.5 27.5a13.5 13.5 0 0 0 27 0"/><path d="M24 41v11"/><path d="M16.5 52h15"/><path d="M20 12h8M20 17h8M20 22h8" opacity=".55"/></svg></span><span class="v-note"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 38V11l17-5v27"/><ellipse cx="10.5" cy="39" rx="5" ry="4"/><ellipse cx="27.5" cy="34" rx="5" ry="4"/></svg></span><svg class="bf" viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg1" x1="10" y1="8" x2="110" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C4A77C"/><stop offset=".5" stop-color="#A9885C"/><stop offset="1" stop-color="#8E6F49"/></linearGradient></defs><g stroke="url(#cg1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/><g transform="translate(120 0) scale(-1 1)"><path d="M57 34C54 23 45 12 33 8 23 5 12 8 9 16 6 25 16 33 34 37 44 39 52 40 57 39Z" fill="url(#cg1)" fill-opacity=".08"/><path d="M57 43C46 43 31 47 23 54 16 60 17 68 26 68 36 68 50 58 57 49Z" fill="url(#cg1)" fill-opacity=".06"/><path d="M55 36C47 29 37 19 27 12" opacity=".55" stroke-width=".9"/><path d="M54 38C42 35 28 29 16 20" opacity=".55" stroke-width=".9"/><path d="M55 48C46 49 34 54 27 60" opacity=".55" stroke-width=".9"/><path d="M53 45C45 41 35 37 24 33" opacity=".55" stroke-width=".9"/></g><path d="M60 31c-1.9 0-2.8 2.8-2.8 6.8v12c0 5.6 1.1 7.6 2.8 7.6s2.8-2 2.8-7.6v-12c0-4-.9-6.8-2.8-6.8Z" fill="#A9885C" stroke-width="1"/><circle cx="60" cy="27.6" r="2.2" fill="#A9885C" stroke-width=".8"/><path d="M58.6 26C56 19.5 51 14.5 45.5 12.5M61.4 26c2.6-6.5 7.6-11.5 13.1-13.5" stroke-width="1.2"/></g></svg><svg class="wave" viewBox="0 0 60 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h4M10 4.5v6M16 2v11M22 5v5M28 1v13M34 4v7M40 2v11M46 5v5M52 4v7M58 7.5h0" stroke="#B69A6B" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="v-sign"><i></i><em>T.</em><b>阿飞</b><i></i></div><h1 class="v-title">音趣小馆</h1><div class="v-en">AFLY\'S MELODY HOUSE</div><p class="v-sub">把喜欢的歌、想说的话，都留在小馆里。</p></div><div class="bdhc-host" id="bdHomeCard" aria-live="polite"></div><div class="v-foot"><div class="v-line"></div><a class="v-entry" href="#picker"><span>轻推门 · 进入小馆</span><i>→</i></a><div class="v-bot"><div class="v-tools"><button class="v-tool" id="btnCoverLive" type="button" aria-label="开播时光" title="开播时光"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.2-3.4-5.2-3.4Z"/></svg></button><button class="v-tool" id="btnCoverDiary" type="button" aria-label="日历手账" title="日历手账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6c0-.9.7-1.6 1.6-1.6h4.2c.9 0 1.6.7 1.6 1.6v13.6c0-.8-.7-1.5-1.5-1.5H6.5c-.8 0-1.5.7-1.5 1.5V4.6Z"/><path d="M17.2 7.6l2.6 2.6-6.6 6.6-3 .4.4-3 6.6-6.6Z"/></svg></button><button class="v-tool" id="btnCoverShare" type="button" aria-label="分享小馆" title="分享小馆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button></div></div></div></div></section>';
   if($("btnCoverShare")) $("btnCoverShare").onclick=function(){ $("coverShareMask").classList.add("show"); };
   if($("btnCoverDiary")) $("btnCoverDiary").onclick=function(){ location.hash="diary"; };
   if($("btnCoverLive")) $("btnCoverLive").onclick=function(){ location.hash="live"; };
@@ -13577,6 +13577,16 @@ function bdClean(list){
    规则：不填写个人寄语时，按 人名/ID 哈希占一个池内位置，再随年份整体后移一位；
    同一年里不同的人不会撞句，同一个人每一年也一定换一句。 */
 var BD_WISH_POOL=[
+"希望新的一岁，你不用总那么懂事，也可以放心任性一次。",
+"愿你在忙忙碌碌的日子里，仍留着一小块只属于自己的欢喜。",
+"今天不必成为更好的人，做你自己就已经很好了。",
+"愿有人记得你不经意说过的愿望，并悄悄替你实现。",
+"希望你累的时候有地方歇，开心的时候有人一起笑。",
+"愿这一年的风都顺，遇见的人都温柔，没说出口的话也有回音。",
+"愿你仍有热爱的事，仍有想见的人，仍有随时出发的心情。",
+"愿平凡的一天里，也藏着让你忽然嘴角上扬的小事。",
+"希望你被生活好好款待，被在意的人稳稳放在心上。",
+"愿你往后的日子，有光、有花、有热气腾腾的烟火。",
 "愿你眼里有光，笑里坦荡，所愿皆成真。",
 "愿新的一岁，山海皆可平，所行皆坦途。",
 "愿你把日子过成诗，把心事交给风。",
@@ -13650,6 +13660,96 @@ var BD_WISH_POOL=[
 "愿你永远保有一腔孤勇，也永远有人等你回家。",
 "愿你今天许下的愿，都在明年的今天实现。"
 ];
+/* ===== 每位寿星专属的生日氛围：按人名稳定选一套，同一人每次打开都一样，不同人大概率不同 ===== */
+var BD_PERSONAS=[
+  {id:'amber',night:0,kicker:'A WARM LIGHT FOR YOU',
+   bg:'radial-gradient(52% 36% at 50% 32%,rgba(255,236,205,.94),rgba(255,236,205,0) 72%)',
+   ink:'#8C5A65',kickerC:'#B48A76',wishC:'#9C7E6E',
+   cols:['#F3A9BC','#F8D488','#B5DDB4','#D2BCEB','#F6C1A4','#F5D2C2'],
+   petals:['#F6C9D6','#F8DCA8','#D8EBC9','#EBD3F0','#F7D9C4'],
+   balloons:[['#F8BECB','#E78CA6'],['#FBE5B6','#EDC378'],['#CDE6C8','#96C8A0'],['#E4CFF0','#C5A4DE'],['#FAD6BF','#F0B090']],
+   conf:['#F6D07A','#F3A9BC','#F8E2A8','#E7B45C','#F7C6D4'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(255,240,214,.97),rgba(252,231,214,.96) 52%,rgba(250,222,210,.97))',
+   cardBg:'linear-gradient(170deg,#FFFDF7,#FFF6E4 60%,#FBE9CE)',cardBorder:'rgba(214,170,98,.55)'},
+  {id:'rose',night:0,kicker:'A BOUQUET JUST FOR YOU',
+   bg:'radial-gradient(52% 36% at 50% 30%,rgba(255,218,224,.92),rgba(255,218,224,0) 72%)',
+   ink:'#A05268',kickerC:'#BE7E8B',wishC:'#A2757F',
+   cols:['#F0A9BE','#F8D2A8','#F6BED0','#E5C6E8','#F9DEC2','#EFA9B4'],
+   petals:['#F6C0D0','#FAD8C2','#F0D6EA','#F9E0B8','#F5C9D6'],
+   balloons:[['#F7AFC2','#E07E9C'],['#FBD8B8','#EBAF8E'],['#EAC6E8','#C999C7'],['#FBE4B8','#E9C386'],['#F6C0D0','#DD89A5']],
+   conf:['#F3A9BC','#F8D488','#F7C6D4','#E9B7C9','#FBE0A0'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(255,235,239,.97),rgba(253,222,228,.96) 52%,rgba(250,210,219,.97))',
+   cardBg:'linear-gradient(170deg,#FFFCFD,#FFF0F3 60%,#FBE0E6)',cardBorder:'rgba(214,146,166,.55)'},
+  {id:'celadon',night:0,kicker:'A QUIET HAPPINESS FOR YOU',
+   bg:'radial-gradient(52% 36% at 50% 30%,rgba(222,242,230,.92),rgba(222,242,230,0) 72%)',
+   ink:'#4E7568',kickerC:'#7CA394',wishC:'#698B80',
+   cols:['#B4DBCA','#F4DCA8','#CDE4C2','#BBD9E6','#F3D9B6','#D4E8CF'],
+   petals:['#CDE8D8','#F6E2B8','#D8ECD0','#C9E3E8','#F4E9C8'],
+   balloons:[['#BEE2D0','#8BBFA8'],['#F6E2B8','#DFC08A'],['#D2E6F2','#A5C8DC'],['#DCEAD0','#B0CE9E'],['#F4D9C4','#DFB79B']],
+   conf:['#A9D8C4','#F4D68A','#CFE7C0','#9EC9DE','#F5E0B0'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(240,250,244,.97),rgba(228,244,235,.96) 52%,rgba(218,239,228,.97))',
+   cardBg:'linear-gradient(170deg,#FCFFFD,#F1FAF4 60%,#E0F1E7)',cardBorder:'rgba(140,186,166,.55)'},
+  {id:'peach',night:0,kicker:'SWEETNESS FOR YOUR DAY',
+   bg:'radial-gradient(52% 36% at 50% 30%,rgba(255,229,208,.94),rgba(255,229,208,0) 72%)',
+   ink:'#A66B52',kickerC:'#C08E6E',wishC:'#AA7E68',
+   cols:['#F7C0A4','#F8D998','#F6B8B8','#E8D0B0','#FAD1A8','#F3BEAA'],
+   petals:['#FAD3BA','#F9E2B4','#F8C9C0','#F4DEC4','#FADAC0'],
+   balloons:[['#F8C3A6','#E79A78'],['#FBE0A8','#E8BF7C'],['#F7BFC0','#E2969B'],['#F3D8B6','#DCB48B'],['#F9D1B0','#E8A683']],
+   conf:['#F7C08E','#F4A9A9','#FBE0A0','#E8BE8C','#F9D2BA'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(255,242,230,.97),rgba(255,229,212,.96) 52%,rgba(252,218,198,.97))',
+   cardBg:'linear-gradient(170deg,#FFFDF9,#FFF3E6 60%,#FCE5D2)',cardBorder:'rgba(216,166,124,.55)'},
+  {id:'lavender',night:0,kicker:'A SOFT WISH FOR YOU',
+   bg:'radial-gradient(52% 36% at 50% 30%,rgba(235,226,248,.92),rgba(235,226,248,0) 72%)',
+   ink:'#6E5C87',kickerC:'#9A88B2',wishC:'#84769C',
+   cols:['#D7C4EC','#F7DCB0','#C8D8F0','#F2C6D6','#E4D2F2','#D5C7EB'],
+   petals:['#E1D3F2','#F7E4C4','#D6E2F4','#F2D2DF','#E8DAF2'],
+   balloons:[['#DCC9F0','#B69CD8'],['#F7E0B8','#DFC08A'],['#CFE0F4','#A3BEDC'],['#F2CEDD','#DBA5BC'],['#E5D6F4','#C3AADC']],
+   conf:['#D3BCEC','#F8D488','#C8DDF2','#F0BBD2','#E9D6F6'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(246,240,252,.97),rgba(236,227,248,.96) 52%,rgba(226,215,242,.97))',
+   cardBg:'linear-gradient(170deg,#FEFDFF,#F6F0FC 60%,#EAE0F5)',cardBorder:'rgba(172,152,206,.55)'},
+  {id:'moon',night:1,kicker:'UNDER THE SAME MOON',
+   bg:'radial-gradient(60% 42% at 50% 26%,rgba(64,74,120,.92),rgba(28,34,64,.98) 74%)',
+   ink:'#F6E3BC',kickerC:'#D9C292',wishC:'#E4D7BF',
+   cols:['#F3DCA8','#D8C5E8','#B7CFE8','#F6D9C4','#E2D2A8','#C8BDE4'],
+   petals:['#F5E4C6','#EFE0F2','#DCE5F5','#F8EAD8','#E8D8C2'],
+   balloons:[['#F7E6C4','#D8B175'],['#DFE8F4','#A8BBD9'],['#E4D8F0','#B49BCB'],['#FBE3D2','#E5B492'],['#DFE8F4','#A8BBD9']],
+   conf:['#F6D07A','#D9C6EE','#C7DDF4','#F5D8A8','#F4E2B8'],
+   modalBg:'radial-gradient(90% 60% at 50% 0%,rgba(48,56,94,.98),rgba(30,36,66,.98) 60%,rgba(22,26,50,.98))',
+   cardBg:'linear-gradient(170deg,#333D66,#242C50 60%,#1A203C)',cardBorder:'rgba(240,214,156,.48)'}
+];
+function bdPersonaOf(rec,used){
+  var N=BD_PERSONAS.length, key=String((rec&&rec.id)||(rec&&rec.name)||'guest'), g=0;
+  var start=bdWishHash(key+'|'+String(rec&&rec.name||''))%N, k=start;
+  if(used) while(used[k]&&g<N){ k=(k+1)%N; g++; }
+  if(used) used[k]=1;
+  return BD_PERSONAS[k];
+}
+/* ===== 不提「第几个生日」：每位寿星一句专属的温柔问候 ===== */
+var BD_GREET_POOL=[
+  "今天这一页，只写你的名字。",
+  "小馆把最亮的那盏灯，留给了你。",
+  "风把蛋糕的甜香吹来了，专门给你的。",
+  "愿这一刻的欢喜，慢慢陪你走过一整年。",
+  "你来的这一天，连日子都变得软了一点。",
+  "不用急着长大，今天只管开心就好。",
+  "把愿望吹进蜡烛里，剩下的交给风吧。",
+  "我们记得你的名字，也记得今天这份高兴。",
+  "这一支歌、这一盏灯，都是为你点的。",
+  "愿你今天笑得松弛，像被阳光晒过的被子。",
+  "小馆不大，装下你今天的开心刚刚好。",
+  "蜡烛亮起来的时候，好运也该到场了。",
+  "愿你在今天，被好好地惦记着。",
+  "故事翻到新的一页，第一页先写快乐。",
+  "愿你被喜欢包围，像花被春天包围一样。",
+  "今天不谈别的，只祝你开心、自在、被爱。"
+];
+function bdGreetFor(rec,used){
+  var N=BD_GREET_POOL.length, key=String((rec&&rec.id)||(rec&&rec.name)||'guest');
+  var start=bdWishHash('greet|'+key+'|'+String(rec&&rec.name||''))%N, k=start, g=0;
+  if(used) while(used[k]&&g<N){ k=(k+1)%N; g++; }
+  if(used) used[k]=1;
+  return BD_GREET_POOL[k];
+}
 function bdWishHash(str){
   var h=2166136261,i;
   str=String(str||"");
@@ -13972,12 +14072,6 @@ function bdNowStamp(){ try{ return _nowStamp(); }catch(e){ var n=bdNow(); return
 function bdYearOf(rec){ var m=String(rec&&rec.at||"").match(/(20\d\d)/); return m?parseInt(m[1],10):2026; }
 /* 在小馆真正迎来第一个生日的年份：按登记日期 at 之后的第一个生日算起。
    网页 2026-12 才上线，12-26 登记的 1-01 生日，首个生日是 2027 年，不能把登记年份 2026 当成已过过一次生日。 */
-function bdFirstYearOf(rec){
-  var m=String(rec&&rec.at||"").match(/(20\d\d)-(\d\d)-(\d\d)/);
-  var ry=m?parseInt(m[1],10):2026, rm=m?parseInt(m[2],10):12, rd=m?parseInt(m[3],10):31;
-  var bm=parseInt(rec&&rec.m,10)||1, bd=parseInt(rec&&rec.d,10)||1;
-  return (bm*100+bd) >= (rm*100+rd) ? ry : ry+1;
-}
 function bdStarSelf(){
   var stars=bdTodayStars();
   for(var i=0;i<stars.length;i++){ try{ if(bdIsStar(stars[i])) return stars[i]; }catch(e){} }
@@ -14194,22 +14288,29 @@ function bdDayFX(){
 }
 function bdStarIntroCheck(){
   try{
+    /* 元旦限定封面当天，首页保持纯净，生日弹窗留到花墙页再出现 */
+    if(document.documentElement.getAttribute('data-ny')==='2027' && document.body.classList.contains('is-home')) return;
     var star=bdStarSelf(); if(!star) return;
     var k="afei_bd_intro_v1_"+bdDayKey()+"_"+star.id;
     try{ if(localStorage.getItem(k)==="1") return; }catch(e){}
     if(document.getElementById("bdsi")) return;
-    var y=new Date().getFullYear(), n=Math.max(1,y-bdFirstYearOf(star)+1);
-    var cols=['#F6D07A','#F3A9BC','#F8E2A8','#E7B45C','#F7C6D4'], conf='', i;
+    var y=new Date().getFullYear(), P=bdPersonaOf(star), greet=bdGreetFor(star);
+    var cols=P.conf, conf='', i;
     for(i=0;i<34;i++){ conf+='<i style="--x:'+(i*2.93+ (i%3)*0.8).toFixed(1)+'%;--d:'+((i%7)*0.33).toFixed(2)+'s;--dur:'+(2.6+(i%5)*0.55).toFixed(2)+'s;--c:'+cols[i%5]+'"></i>'; }
     var d=document.createElement("div");
     d.id="bdsi"; d.className="bdsi";
+    d.style.background=P.modalBg;
+    d.style.setProperty('--bdsi-ink',P.ink);
+    d.style.setProperty('--bdsi-subc',P.kickerC);
+    d.style.setProperty('--bdsi-card',P.cardBg);
+    d.style.setProperty('--bdsi-border',P.cardBorder);
     d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",star.name+"，生日快乐");
     d.innerHTML='<div class="bdsi-conf" aria-hidden="true">'+conf+'</div>'+
       '<div class="bdsi-card">'+
         '<div class="bdsi-kicker">HAPPY BIRTHDAY</div>'+
         '<div class="bdsi-crown" aria-hidden="true">'+BD_FLOWER.crown()+'</div>'+
         '<h2 class="bdsi-title">'+esc(star.name)+'，生日快乐</h2>'+
-        '<p class="bdsi-sub">在小馆过的第 '+n+' 个生日</p>'+
+        '<p class="bdsi-sub">'+esc(greet)+'</p>'+
         '<div class="bdsi-art"><img src="'+BD_AFEI_GIFT+'" alt="小阿飞递上生日蛋糕" aria-hidden="true" onerror="this.style.display=&quot;none&quot;"><div class="bdsi-cake" aria-hidden="true">'+BD_WALL_CAKE+'</div></div>'+
         '<p class="bdsi-wish">“'+esc(star.wish || bdWishFor(star,y))+'”</p>'+
         '<button type="button" class="bdsi-ok" id="bdsiOk">收下这份生日祝福</button>'+
@@ -14603,7 +14704,7 @@ var BD_WALL_CAKE=(function(){
   s+='</svg>';
   return s;
 })();
-var BD_SCENE_V=(function(){try{var m=String(location.search||"").match(/[?&]scene=([01])/); if(m) return +m[1]; return Math.random()<0.5?0:1;}catch(e){return 0;}})();
+var BD_SCENE_FORCE=(function(){try{var m=String(location.search||"").match(/[?&]scene=([01])/); return m?+m[1]:null;}catch(e){return null;}})();
 var BD_AFEI_GIFT="./img/p41.webp";
 function bdWallHTML(){
   var list=bdClean(BD.list), now=bdNow();
@@ -14611,13 +14712,15 @@ function bdWallHTML(){
   var today=rows.filter(function(r){ return r.nx.days===0; });
   /* 当天无人过生日：不显示花墙，避免"静候花开/下一位寿星"的尴尬 */
   if(!today.length) return '';
+  var pu={}, gu={};
+  var P=bdPersonaOf(today[0].x,pu);
+  var nightB=(BD_SCENE_FORCE!==null)?(BD_SCENE_FORCE===1):(P.night===1);
   var petals='', stars='', butterflies='', i;
-  var pCols=(BD_SCENE_V===1)?['#F5E4C6','#EFE0F2','#DCE5F5','#F8EAD8','#E8D8C2']
-    :['#F6C9D6','#F8DCA8','#D8EBC9','#EBD3F0','#F7D9C4'];
+  var pCols=P.petals;
   for(i=0;i<14;i++){
     petals+='<i style="--x:'+(i*7.1+2)+'%;--s:'+(7+(i%4)*2)+'px;--c:'+pCols[i%pCols.length]+';--dur:'+(8+(i%5)*1.6)+'s;--dl:'+(-(i*0.9))+'s;--dx:'+((i%2?1:-1)*(18+i%4*10))+'px"></i>';
   }
-  var starN=(BD_SCENE_V===1?22:44);
+  var starN=(nightB?22:44);
   for(i=0;i<starN;i++){
     stars+='<span class="bdfw-star" style="left:'+(5+i*(90/starN))+'%;top:'+(9+((i*37)%74))+'%;--dur:'+(2+(i%4)*.5)+'s;--dl:'+(-(i*.4))+'s"></span>';
   }
@@ -14750,9 +14853,9 @@ function bdWallHTML(){
   var _bdYear=new Date().getFullYear();
   var wish=today.map(function(r){ return esc(r.x.wish || bdWishFor(r.x,_bdYear)); }).join('　');
   var dyLine=today.filter(function(r){ return r.x.dy; }).map(function(r){ return '@'+esc(r.x.dy); }).join(' · ');
-  var anniv=today.map(function(r){ var n=Math.max(1,_bdYear-bdFirstYearOf(r.x)+1); return (today.length>1?esc(r.x.name)+' ':'')+'在小馆过的第 '+n+' 个生日'; }).join('　·　');
+  var anniv=today.map(function(r){ return esc(bdGreetFor(r.x,gu)); }).join('　·　');
   /* 生日主题彩旗：HAPPY BIRTHDAY 字母旗 + 垂坠小星 */
-  var bcols=['#F3A9BC','#F8D488','#B5DDB4','#D2BCEB','#F6C1A4','#F5D2C2'];
+  var bcols=P.cols;
   var bText='HAPPY BIRTHDAY';
   var bItems=[]; for(i=0;i<bText.length;i++){ if(bText.charAt(i)!==" ") bItems.push(bText.charAt(i)); }
   var bunt='', bi=0;
@@ -14781,7 +14884,6 @@ function bdWallHTML(){
     '<path d="M286 21l2.8 4.3 5 .7-3.6 3.5.8 5-5-2.7-5 2.7.8-5-3.6-3.5 5-.7Z" fill="#F7D89C"/>'+
   '</svg></div>';
   /* 两侧气球：柔和马卡龙色，轻轻浮动 */
-  var nightB=(BD_SCENE_V===1);
   var bcolsP=nightB?[['#F7E6C4','#D8B175'],['#DFE8F4','#A8BBD9'],['#E4D8F0','#B49BCB'],['#FBE3D2','#E5B492'],['#DFE8F4','#A8BBD9']]
     :[['#F8BECB','#E78CA6'],['#FBE5B6','#EDC378'],['#CDE6C8','#96C8A0'],['#E4CFF0','#C5A4DE'],['#FAD6BF','#F0B090']];
   var bposP=nightB?[[2.2,22,66,6.2,-.8],[90.6,18,72,6.8,-2.0],[8.0,54,42,5.4,-3.2],[83.0,52,40,6.0,-1.4],[0,0,0,0,0]]
@@ -14798,7 +14900,7 @@ function bdWallHTML(){
       '<path d="M25.5 65.5 30 72l4.5-6.5Z" fill="'+bc[1]+'"/>'+
       '<ellipse cx="21" cy="25" rx="4.5" ry="8.5" fill="#fff" opacity=".42" transform="rotate(-20 21 25)"/></svg></span>';
   }
-  var stage=(BD_SCENE_V===1?nightTop:bunting)+'<div class="bdfw-badge">今天 · '+today.length+' 位寿星</div>'+
+  var stage=(nightB?nightTop:bunting)+'<div class="bdfw-badge">今天 · '+today.length+' 位寿星</div>'+
     '<div class="bdfw-crown">'+BD_FLOWER.crown()+'</div>'+
     '<p class="bdfw-kicker">HAPPY BIRTHDAY</p>'+
     '<div class="bdfw-title">生日快乐</div>'+
@@ -14811,8 +14913,8 @@ function bdWallHTML(){
     bdCandleHTML()+
     bdBgmHTML()+
     blessHTML;
-  return '<div class="bdfw'+(BD_SCENE_V===1?' night':'')+'" id="bdfw">'+
-    (BD_SCENE_V===1 ? giftsHTML+'<div class="bdfw-giftwrap right">'+afeiInner+'</div>' : afeiHTML+giftsHTML)+
+  return '<div class="bdfw'+(nightB?' night':'')+'" id="bdfw" style="--bd-ink:'+P.ink+';--bd-kicker:'+P.kickerC+';--bd-wish:'+P.wishC+';background:'+P.bg+'">'+
+    (nightB ? giftsHTML+'<div class="bdfw-giftwrap right">'+afeiInner+'</div>' : afeiHTML+giftsHTML)+
     '<div class="bdfw-balloons" aria-hidden="true">'+balloons+'</div>'+
     '<div class="bdfw-petals">'+petals+stars+'</div>'+
     '<div class="bdfw-butterflies">'+butterflies+'</div>'+
@@ -14864,7 +14966,7 @@ function bdHomeCardHTML(stars){
   try{ self=bdStarSelf(); }catch(e){}
   var nm=stars.map(function(s){ return s.name; }).join('、');
   if(self){ title='今天，是你的生日'; sub='生日花墙已点亮 · 许个愿吧'; }
-  else { title='今天是'+nm+'的生日'; sub='去送上一句生日祝福'; }
+  else { title='今天是'+nm+'的生日'; sub=bdGreetFor(stars[0]); }
   var du=dyUser(), sign=(du?dyDisplayName(du):"");
   return '<div class="bdhc" id="bdhc">'+
     '<span class="bdhc-bfly" aria-hidden="true">'+BD_HOME_BFLY+'</span>'+
