@@ -37,7 +37,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2027-01-01 15:52';
+const VERSION = '2027-01-01 15:53';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
@@ -349,10 +349,11 @@ function offlinePage(hint) {
     'button.sec{background:rgba(59,53,42,.10);color:#5A5041;font-weight:600}' +
     '</style></head><body><div class="box"><h1>正在连接音趣小馆</h1>' +
     '<p>' + tip + '</p>' +
-    '<div class="btns"><button onclick="location.replace(location.pathname+\'?__fresh=\'+Date.now())">重新加载</button>' +
+    '<div class="btns"><button onclick="location.replace(nav(location.pathname+\'?__fresh=\'+Date.now()))">重新加载</button>' +
     '<button class="sec" id="btnFix">清理旧缓存</button></div></div>' +
     '<script>(function(){var K="afei_offline_retry_t:"+location.pathname;' +
-    'function go(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}location.replace(location.pathname+"?__fresh="+Date.now())}' +
+    'function nav(u){try{var m=/[?&]sharecode=[^&]+/.exec(String(location.search||""));if(m&&String(u).indexOf("sharecode=")<0)u+=(String(u).indexOf("?")<0?"?":"&")+m[0].replace(/^[?&]/,"");}catch(e){}return u;}' +
+    'function go(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}location.replace(nav(location.pathname+"?__fresh="+Date.now()))}' +
     'window.addEventListener("online",go);' +
     'var last=0;try{last=Number(sessionStorage.getItem(K)||0)}catch(e){}' +
     'if(!last||Date.now()-last>30000)setTimeout(go,15000);' +

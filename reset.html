@@ -39,7 +39,8 @@
     }
   }catch(e){}
   st.textContent='已清理完成，正在打开最新版…';
-  setTimeout(function(){ location.replace('./index.html?__fresh='+Date.now()+'&__reset=1'); }, 1200);
+  var sc=/[?&]sharecode=[^&]+/.exec(String(location.search||''));
+  setTimeout(function(){ location.replace('./index.html?__fresh='+Date.now()+'&__reset=1'+(sc?'&'+sc[0].replace(/^[?&]/,''):'')); }, 1200);
 })();
 </script>
 </body>
