@@ -1,1 +1,1 @@
-{"live": true, "start_epoch": 1798776815, "last_seen": 1798778865, "room_id": "7725685413142203145", "pending_end": {"start_epoch": 1798776323, "end_epoch": 1798779043, "room_id": "7725685413142203145"}, "consec_err": 0, "last_beat": 1798778752, "by": "actions"}
+{"live": false, "start_epoch": 0, "last_seen": 0, "room_id": "", "pending_end": null, "consec_err": 0, "last_beat": 1798779354, "by": "local"}
