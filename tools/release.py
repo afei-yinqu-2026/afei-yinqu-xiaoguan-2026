@@ -18,7 +18,7 @@ PROTECTED = ['tools/dy_monitor.py', 'tools/release.py', 'tools/cloud_auto_backup
              '.github/workflows/cloud-backup.yml']
 PAGE_GUARDS = ['live-chron-css', 'MIN_LIVE_SEC=600', 'LIVE_AUTO_FEED', 'liveSyncFeed',
                'liveSoloCardHTML', 'liveEnabled', 'liveApplyGates', '#btnCoverLive{display:none}',
-               'afei_admin_trust_v1', 'afei_daily_cover_v1', '__afeiClockOffset', 'purgeShell', 'BD_PERSONAS', 'bdGreetFor', '生日点歌已移除', 'LIVE_AUTO_FALLBACK', 'cloudBackupState']
+               'afei_admin_trust_v1', 'afei_daily_cover_v1', '__afeiClockOffset', 'purgeShell', 'BD_PERSONAS', 'bdGreetFor', '生日点歌已移除', 'LIVE_AUTO_FALLBACK', 'cloudBackupState', 'afeiVaultAuto']
 
 
 def read(f):
