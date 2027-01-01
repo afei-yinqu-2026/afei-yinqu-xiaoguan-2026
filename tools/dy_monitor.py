@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # 【受保护资产 · 任何改版都不得删除或停用本文件】
 # 阿飞抖音开播自动监测（秒级、10分钟以内短播不计入）：
+# 开播起点以直播间公开接口 start_time 为准（fetch_room_start 校准 + 落账前终校），
+# 绝不把「监测恢复后第一次检测到已播的时刻」误当成开播时刻。
 # 北京时间 2027-01-01 00:00 起，把每场开播/关播的年月日时分秒与总时长写入 live_auto.csv，
 # 供 index.html / app.html / plain.html 的「个播」栏管理员台账自动同步。
 # 改版检查清单：保留本文件、保留 live_auto.csv、保留三主页面 live-chron-css 与
@@ -439,7 +441,14 @@ def main():
                 s['start_epoch'] = real_start
     elif pend:
         # 连续两拍确认已下播，正式落账（避免状态抖动误判）
-        record_session(int(pend['start_epoch']), int(pend['end_epoch']), pend.get('room_id') or s.get('room_id') or '')
+        # 落账前再用直播间真实 start_time 兜底校准一次，防止中途断档记晚起点
+        pend_start = int(pend['start_epoch'])
+        final_start = fetch_room_start(pend.get('room_id') or s.get('room_id') or '')
+        if final_start and abs(final_start - pend_start) > 60 and final_start < int(pend['end_epoch']):
+            log('[CALIB-FINAL] 落账前起点校准 %s -> %s（直播间真实开播时间）' % (
+                fmt_bj(pend_start), fmt_bj(final_start)))
+            pend_start = final_start
+        record_session(pend_start, int(pend['end_epoch']), pend.get('room_id') or s.get('room_id') or '')
         s = blank_state()
         log('LIVE CONFIRMED END %s' % fmt_bj(int(pend['end_epoch'])))
     elif s.get('live'):
