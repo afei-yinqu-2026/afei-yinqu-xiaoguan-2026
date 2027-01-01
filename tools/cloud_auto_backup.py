@@ -28,6 +28,7 @@ SPACES = [
     ('跳一跳榜',   'wEHawWlRCH8YyI', 'krdC-nGG8QX23MA8H_fmbPMkDmaRkxXp'),
     ('统计活动',   'd-PzxmLvbmEIwX', 'PAzN-7vbd1rFiTdT1oAFIjt8BuS0TM3l'),
     ('旧统计云',   'lQlsZGgTcULQ52', 'Nyci8Itg-722KfA49PaTcauzeAeOcINX'),
+    ('歌下短句',   '13Bm0DzC4rzZGo', 'wLGVq2gR1UcC7uUZqLi6r91X5OJFJCzO'),
 ]
 
 def bj_now():
