@@ -30,4 +30,5 @@ jobs:
       - name: 续期云端并覆盖备份 飞.json
         env:
           AFEI_VAULT_JSON: ${{ secrets.AFEI_VAULT_JSON }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3.11 tools/cloud_auto_backup.py --push

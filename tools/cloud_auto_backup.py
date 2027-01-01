@@ -6,12 +6,14 @@
 #      再提交到仓库（经国内 deploy 同步后全站拿到最新兜底备份），用户完全不用手动下载上传。
 # 写密钥仅来自环境变量 AFEI_VAULT_JSON（GitHub Actions secrets）或未跟踪的本地 .vault_secret.json；
 # 绝不写入前端页面、公开仓库或日志。
-import json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 import requests
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://jsonstorage.com/'
+GH_REPO = 'afei-yinqu-2026/afei-yinqu-xiaoguan-2026'
+GH_API = 'https://api.github.com/repos/' + GH_REPO + '/contents/'
 VAULT_KEYS = ['auto', 'hist', 'rbac', 'bgm', 'maint']
 # (名称, 空间ID, 写Key来源) —— 来源为 vault 字段名或明文字段（后者在页面里本就公开可读）
 SPACES = [
@@ -132,22 +134,52 @@ def build_feijson(docs):
         return True
     return False
 
-def git(*args):
-    return subprocess.check_output(['git'] + list(args), cwd=REPO, stderr=subprocess.STDOUT).decode('utf-8', 'replace')
+def gh_headers():
+    tok = os.environ.get('GH_TOKEN') or os.environ.get('DY_GH_TOKEN') or ''
+    if not tok:
+        p = os.path.join(REPO, '.dy_gh_token')
+        if os.path.exists(p):
+            tok = open(p, encoding='utf-8').read().strip()
+    if not tok:
+        raise RuntimeError('no-gh-token')
+    return {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'}
+
+def gh_get_file(path):
+    r = SESSION.get(GH_API + path, headers=gh_headers(), params={'ref': 'main'}, timeout=(8, 18))
+    if not r.ok:
+        return None, ''
+    o = r.json()
+    content = ''
+    if o.get('encoding') == 'base64':
+        try:
+            content = base64.b64decode(o.get('content', '')).decode('utf-8', 'replace')
+        except Exception:
+            content = ''
+    return o.get('sha', ''), content
+
+def gh_put_file(path, text, sha, message):
+    body = {'message': message, 'branch': 'main', 'content': base64.b64encode(text.encode('utf-8')).decode('ascii')}
+    if sha: body['sha'] = sha
+    r = SESSION.put(GH_API + path, headers=gh_headers(), data=json.dumps(body).encode('utf-8'), timeout=(8, 18))
+    if not r.ok:
+        raise RuntimeError('api-put-%d' % r.status_code)
 
 def push_changes():
-    try:
-        git('pull', '--rebase', 'origin', 'main')
-    except Exception:
-        pass
-    changed = git('status', '--porcelain', '飞.json', 'cloud-backup-state.json').strip()
-    if not changed:
-        return False
-    git('add', '飞.json', 'cloud-backup-state.json')
+    """用 GitHub Contents API 覆盖提交，不依赖本机 git 凭据，Actions 与本地双活均可运行"""
     msg = '云端自动续期 + 飞.json 自动备份 ' + bj_now()
-    git('commit', '-m', msg)
-    git('push', 'origin', 'main')
-    return True
+    pushed = False
+    for f in ['飞.json', 'cloud-backup-state.json']:
+        p = os.path.join(REPO, f)
+        if not os.path.exists(p):
+            continue
+        text = open(p, encoding='utf-8').read()
+        sha, remote = gh_get_file(f)
+        if text == remote:
+            continue
+        gh_put_file(f, text, sha, msg)
+        pushed = True
+    return pushed
 
 def main():
     vault = load_vault()
