@@ -352,7 +352,7 @@ function offlinePage(hint) {
     '<div class="btns"><button onclick="location.replace(nav(location.pathname+\'?__fresh=\'+Date.now()))">重新加载</button>' +
     '<button class="sec" id="btnFix">清理旧缓存</button></div></div>' +
     '<script>(function(){var K="afei_offline_retry_t:"+location.pathname;' +
-    'function nav(u){try{var m=/[?&]sharecode=[^&]+/.exec(String(location.search||""));if(m&&String(u).indexOf("sharecode=")<0)u+=(String(u).indexOf("?")<0?"?":"&")+m[0].replace(/^[?&]/,"");}catch(e){}return u;}' +
+    'function nav(u){try{var m=/[?&]sharecode=[^&]+/.exec(String(location.search||""));var sc=m?m[0].replace(/^[?&]/,""):"";if(sc)sessionStorage.setItem("afei_sc_v1",sc);else sc=sessionStorage.getItem("afei_sc_v1")||"";u=String(u||"");if(sc&&u.indexOf("sharecode=")<0){var h=u.indexOf("#"),b=h<0?u:u.slice(0,h),hash=h<0?"":u.slice(h);u=b+(b.indexOf("?")<0?"?":"&")+sc+hash;}}catch(e){}return u;}' +
     'function go(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}location.replace(nav(location.pathname+"?__fresh="+Date.now()))}' +
     'window.addEventListener("online",go);' +
     'var last=0;try{last=Number(sessionStorage.getItem(K)||0)}catch(e){}' +
