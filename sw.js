@@ -37,7 +37,7 @@
    - 新版本激活时先把旧缓存里的可用页面迁移过来，清掉旧缓存，再后台补拉最新首页；
    - 旧版留下的坏缓存（头是 gzip 实际是明文、半截 HTML）读取时自动识别并丢弃重取。
    只缓存页面与图标，不碰歌曲、云端数据和联机请求。 */
-const VERSION = '2027-01-01 15:12';
+const VERSION = '2027-01-01 15:28';
 const CACHE = 'afei-shell-' + VERSION.replace(/[ :]/g, '-');
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL('./index.html', SCOPE).href;
