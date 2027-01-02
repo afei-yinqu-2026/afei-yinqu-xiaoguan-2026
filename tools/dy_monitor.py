@@ -10,6 +10,7 @@
 # 运行在 GitHub Actions 时设 DY_STATE_MODE=remote，状态持久化到 monitor-state 分支。
 import asyncio, base64, csv, datetime as dt, io, json, os, subprocess, sys, time
 import requests
+from urllib.parse import quote
 from playwright.async_api import async_playwright
 
 BJ = dt.timezone(dt.timedelta(hours=8))
@@ -182,34 +183,43 @@ def fetch_room_times(rid):
 
 
 def sync_cn_csv():
-    """GitHub 主仓权威台账一有更新，立即同步并发布到国内固定入口，
-    保证站内刷新即见新场次，不依赖人工发布。"""
+    """GitHub 主仓权威台账、云端续期状态与飞.json 备份一有更新，立即同步发布到国内固定入口，
+    保证站内刷新即见新场次与最新备份状态，不依赖人工发布。"""
     deploy = os.path.abspath(REPO + '/../deploy')
     pub = '/root/.codebuddy/skills/sites/scripts/publish.js'
     if not os.path.isdir(deploy) or not os.path.isfile(pub):
         return False
+    base = 'https://raw.githubusercontent.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/main/'
+    targets = [
+        ('live_auto.csv', lambda x: x.startswith('日期,开始')),
+        ('cloud-backup-state.json', lambda x: '"status"' in x and '"t"' in x),
+        ('飞.json', lambda x: x.lstrip().startswith('{')),
+    ]
+    changed = []
     try:
-        raw = requests.get(
-            'https://raw.githubusercontent.com/afei-yinqu-2026/afei-yinqu-xiaoguan-2026/main/live_auto.csv',
-            headers={'Cache-Control': 'no-cache'}, timeout=20).text
-        if not raw.startswith('日期,开始'):
+        for name, valid in targets:
+            raw = requests.get(base + quote(name), headers={'Cache-Control': 'no-cache'}, timeout=20).text
+            if not valid(raw):
+                continue
+            dst = deploy + '/' + name
+            old = ''
+            if os.path.isfile(dst):
+                old = open(dst, encoding='utf-8').read()
+            if raw == old:
+                continue
+            with open(dst, 'w', encoding='utf-8', newline='') as f:
+                f.write(raw)
+            changed.append(name)
+        if not changed:
             return False
-        dst = deploy + '/live_auto.csv'
-        old = ''
-        if os.path.isfile(dst):
-            old = open(dst, encoding='utf-8').read()
-        if raw == old:
-            return False
-        with open(dst, 'w', encoding='utf-8', newline='') as f:
-            f.write(raw)
         r = subprocess.run(['node', pub, '--dir', deploy, '--language', 'static'],
                            capture_output=True, text=True, timeout=90)
         if r.returncode == 0 and '"verified":true' in r.stdout:
-            log('CN CSV 已同步发布到国内入口')
+            log('CN 同步已发布到国内入口: ' + ', '.join(changed))
             return True
-        log('[WARN] CN CSV 发布失败：' + (r.stderr or r.stdout)[:140])
+        log('[WARN] CN 发布失败：' + (r.stderr or r.stdout)[:140])
     except Exception as e:
-        log('[WARN] CN CSV 同步失败：' + str(e)[:140])
+        log('[WARN] CN 同步失败：' + str(e)[:140])
     return False
 
 
