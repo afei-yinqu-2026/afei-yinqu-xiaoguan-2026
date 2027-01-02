@@ -1,6 +1,6 @@
 {
   "app": "音趣小馆-云端自动续期与备份",
-  "t": "2027-01-02 09:12",
+  "t": "2027-01-02 15:09",
   "cloudT": "2027-01-01 21:09",
   "status": "ok",
   "kept": [
@@ -18,7 +18,7 @@
     "歌下短句"
   ],
   "failed": [],
-  "feijsonUpdated": false,
+  "feijsonUpdated": true,
   "feijsonError": "",
   "wheelWsOk": true,
   "spanDays": 30
